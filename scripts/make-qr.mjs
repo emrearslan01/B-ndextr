@@ -1,10 +1,10 @@
 // Print-ready QR code for the site (stand banners, flyers, table cards).
-// Reads SITE_URL from public/js/config.js → qr/bindex-qr.svg + PNGs.
+// Reads SITE_URL from apps/web/src/scripts/config.ts → qr/bindex-qr.svg + PNGs.
 //   npm run qr
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
-import qrcode from '../public/vendor/qrcode.mjs';
-import { SITE_URL } from '../public/js/config.js';
+import qrcode from '../apps/web/src/vendor/qrcode.mjs';
+import { SITE_URL } from '../apps/web/src/scripts/config.ts';
 
 const OUT = 'qr';
 const QUIET = 4; // modules of white border required by the QR spec
