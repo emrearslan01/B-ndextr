@@ -176,13 +176,23 @@ export async function cancelOrder(env: Env, id: string, note: string | undefined
 }
 
 /**
- * Refunds a cancelled order through its payment provider, then marks it refunded.
+ * Refunds an order through its payment provider, then marks it refunded:
+ *   - cancelled: stock was already put back when it was cancelled;
+ *   - delivered: a return (withdrawal right / defect); `restock` puts the
+ *     returned items back on the shelf.
  * A per-order claim makes sure two clicks (or two admins) never refund twice.
  */
-export async function refundOrder(env: Env, id: string, input: { amountKurus: number; note?: string | undefined }, email: string): Promise<{ refundRef: string }> {
+export async function refundOrder(
+  env: Env,
+  id: string,
+  input: { amountKurus: number; note?: string | undefined; restock?: boolean | undefined },
+  email: string,
+): Promise<{ refundRef: string }> {
   const db = getDb(env.DB);
   const order = await loadOrder(db, id);
-  requireTransition(statusOf(order), 'refunded');
+  const from = statusOf(order);
+  requireTransition(from, 'refunded');
+  const restock = from === 'delivered' && input.restock === true;
   if (input.amountKurus > order.totalKurus) {
     throw new HttpError(422, 'validation_error', 'İade tutarı sipariş tutarını aşamaz.', { amountKurus: 'İade tutarı sipariş tutarını aşamaz.' });
   }
@@ -208,9 +218,17 @@ export async function refundOrder(env: Env, id: string, input: { amountKurus: nu
   }
   // The money has moved: from here on the claim is never released.
   await storeResponse(env.DB, 'refund', key, 200, { refundRef });
-  const { applied } = await transitionOrder(env.DB, order.id, 'cancelled', 'refunded', {
+  const { applied } = await transitionOrder(env.DB, order.id, from, 'refunded', {
     actor: actor(email),
-    note: [`İade ${input.amountKurus} kuruş`, `ref ${refundRef}`, input.note].filter(Boolean).join(' · '),
+    stockEffect: restock ? 'restock' : 'none',
+    note: [
+      `İade ${input.amountKurus} kuruş`,
+      `ref ${refundRef}`,
+      from === 'delivered' ? (restock ? 'iade edilen ürünler stoğa eklendi' : 'stok değişmedi') : null,
+      input.note,
+    ]
+      .filter(Boolean)
+      .join(' · '),
     set: { refunded_kurus: input.amountKurus, refunded_at: Date.now() },
     emails: [{ type: 'order_refunded', to: 'customer' }],
   });

@@ -14,7 +14,7 @@ import type { EmailType } from '../mail/types';
  * (duplicate callback, overlapping cron runs) is therefore a no-op.
  */
 
-type StockEffect = 'commit' | 'release' | 'restock' | 'none';
+export type StockEffect = 'commit' | 'release' | 'restock' | 'none';
 
 const STOCK_EFFECTS: Partial<Record<string, StockEffect>> = {
   'pending_payment>paid': 'commit', // reservation becomes a sale
@@ -46,6 +46,8 @@ export interface TransitionOptions {
   paymentRef?: string;
   emails?: Array<{ type: EmailType; to: 'customer' | 'admin' }>;
   adminEmail?: string;
+  /** Overrides the default stock effect of this transition (e.g. restocking a returned order). */
+  stockEffect?: StockEffect;
 }
 
 export interface TransitionResult {
@@ -95,7 +97,7 @@ export function transitionStatements(
   }
 
   const statements: D1PreparedStatement[] = [];
-  const stock = stockStatement(db, STOCK_EFFECTS[`${from}>${to}`] ?? 'none', orderId, { sql: beforeSql, params: beforeParams });
+  const stock = stockStatement(db, opts.stockEffect ?? STOCK_EFFECTS[`${from}>${to}`] ?? 'none', orderId, { sql: beforeSql, params: beforeParams });
   if (stock) statements.push(stock);
 
   const sets: string[] = ['status = ?', "updated_at = (unixepoch('subsec') * 1000)"];

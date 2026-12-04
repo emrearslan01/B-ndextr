@@ -151,6 +151,54 @@ describe('admin order workflow', () => {
     expect(mails.results.map((m) => m.type)).toEqual(expect.arrayContaining(['order_cancelled', 'order_refunded']));
   });
 
+  async function deliveredOrder(qty = 2) {
+    const order = await paidOrder(qty);
+    expect((await post(`/orders/${order.orderId}/status`, { to: 'preparing' })).status).toBe(200);
+    expect((await post(`/orders/${order.orderId}/shipment`, { carrierId: 'yurtici', trackingNumber: 'YK123' })).status).toBe(200);
+    const total = (await orderRow(order.orderId))!['total_kurus'] as number;
+    expect((await post(`/orders/${order.orderId}/refund`, { amountKurus: total })).status).toBe(409); // shipped: not yet
+    expect((await post(`/orders/${order.orderId}/status`, { to: 'delivered' })).status).toBe(200);
+    return { ...order, total };
+  }
+
+  it('refunds a delivered order (returned goods) exactly once and puts them back into stock', async () => {
+    const order = await deliveredOrder(2);
+    expect(await variantRow('BDX-BRD-BLK')).toMatchObject({ stock_qty: 3, reserved_qty: 0 });
+    expect((await post(`/orders/${order.orderId}/refund`, { amountKurus: order.total + 1, restock: true })).status).toBe(422);
+    const [a, b] = await Promise.all([
+      post(`/orders/${order.orderId}/refund`, { amountKurus: order.total, restock: true }),
+      post(`/orders/${order.orderId}/refund`, { amountKurus: order.total, restock: true }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect(await orderRow(order.orderId)).toMatchObject({ status: 'refunded', refunded_kurus: order.total });
+    expect(await variantRow('BDX-BRD-BLK')).toMatchObject({ stock_qty: 5, reserved_qty: 0 });
+    const ev = await env.DB.prepare(`SELECT from_status, to_status, note FROM order_events WHERE order_id = ? AND to_status = 'refunded'`)
+      .bind(order.orderId).all<{ from_status: string; to_status: string; note: string }>();
+    expect(ev.results).toHaveLength(1);
+    expect(ev.results[0]).toMatchObject({ from_status: 'delivered' });
+    expect(ev.results[0]!.note).toContain('stoğa eklendi');
+    const mails = await env.DB.prepare(`SELECT type FROM email_log WHERE order_id = ?`).bind(order.orderId).all<{ type: string }>();
+    expect(mails.results.filter((m) => m.type === 'order_refunded')).toHaveLength(1);
+  });
+
+  it('refunds a delivered order without touching stock when asked (partial amount)', async () => {
+    const order = await deliveredOrder(2);
+    const res = await post(`/orders/${order.orderId}/refund`, { amountKurus: 1000, note: 'Kusurlu ürün' });
+    expect(res.status).toBe(200);
+    expect(await orderRow(order.orderId)).toMatchObject({ status: 'refunded', refunded_kurus: 1000 });
+    expect(await variantRow('BDX-BRD-BLK')).toMatchObject({ stock_qty: 3, reserved_qty: 0 });
+    const ev = await env.DB.prepare(`SELECT note FROM order_events WHERE order_id = ? AND to_status = 'refunded'`).bind(order.orderId).first<{ note: string }>();
+    expect(ev?.note).toContain('stok değişmedi');
+  });
+
+  it('ignores restock for a cancelled order (stock already went back on cancel)', async () => {
+    const order = await paidOrder(2);
+    expect((await post(`/orders/${order.orderId}/cancel`, {})).status).toBe(200);
+    const total = (await orderRow(order.orderId))!['total_kurus'] as number;
+    expect((await post(`/orders/${order.orderId}/refund`, { amountKurus: total, restock: true })).status).toBe(200);
+    expect(await variantRow('BDX-BRD-BLK')).toMatchObject({ stock_qty: 5, reserved_qty: 0 });
+  });
+
   it('only lets shipping happen through the shipment endpoint', async () => {
     const order = await paidOrder();
     expect((await post(`/orders/${order.orderId}/status`, { to: 'shipped' })).status).toBe(400);

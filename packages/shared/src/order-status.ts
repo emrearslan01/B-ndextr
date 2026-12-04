@@ -25,7 +25,8 @@ const TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
   paid: ['preparing', 'cancelled'],
   preparing: ['shipped', 'cancelled'],
   shipped: ['delivered'],
-  delivered: [],
+  // Return under the 14-day withdrawal right (or a defect): refund after delivery.
+  delivered: ['refunded'],
   payment_failed: [],
   expired: [],
   cancelled: ['refunded'],

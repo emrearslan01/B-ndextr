@@ -18,7 +18,10 @@ export async function dashboardStats(db: D1Database, now = Date.now()) {
   const res = await db.batch<Record<string, unknown>>([
     db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(total_kurus), 0) AS kurus FROM orders WHERE paid_at >= ? AND status IN ${PAID_STATUSES}`).bind(today),
     db.prepare(`SELECT COUNT(*) AS n FROM orders WHERE status IN ('paid','preparing')`),
-    db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(total_kurus - refunded_kurus), 0) AS kurus FROM orders WHERE paid_at >= ? AND status IN ${PAID_STATUSES}`).bind(since30),
+    db.prepare(
+      `SELECT COALESCE(SUM(status IN ${PAID_STATUSES}), 0) AS n, COALESCE(SUM(total_kurus - refunded_kurus), 0) AS kurus
+         FROM orders WHERE paid_at >= ? AND status IN ('paid','preparing','shipped','delivered','refunded')`,
+    ).bind(since30),
     db.prepare(`SELECT status, COUNT(*) AS n FROM orders GROUP BY status`),
     db.prepare(
       `SELECT sku, color_name AS colorName, pull_name AS pullName, stock_qty AS stockQty, reserved_qty AS reservedQty, stock_mode AS stockMode

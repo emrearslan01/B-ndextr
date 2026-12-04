@@ -245,6 +245,11 @@ export const shipmentSchema = z.object({
 export const refundSchema = z.object({
   amountKurus: kurus('İade tutarı').positive('İade tutarı sıfırdan büyük olmalı.'),
   note: z.string().trim().max(500).optional(),
+  /**
+   * Delivered orders only (a return): put the returned items back in stock.
+   * Cancelled orders were already restocked when they were cancelled.
+   */
+  restock: z.boolean().optional(),
 });
 
 // ---------------------------------------------------------------------------
