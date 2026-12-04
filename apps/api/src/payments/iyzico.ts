@@ -19,7 +19,8 @@ import { ProviderNotImplementedError, type PaymentProvider } from './provider';
  *    Note: iyzico requires buyer.identityNumber. TCKN is optional in our checkout,
  *    so decide with the accountant/iyzico whether to require it or send the
  *    documented placeholder for buyers who did not enter one.
- *    Return { formHtml: checkoutFormContent } or { redirectUrl: paymentPageUrl }
+ *    Return { redirectUrl: paymentPageUrl } (the checkout page only follows
+ *    redirects; an embedded checkoutFormContent would need CSP changes)
  *    and providerRef = token.
  * 3. verifyCallback: iyzico POSTs `token` to callbackUrl. Never trust the POST
  *    itself: call /payment/iyzipos/checkoutform/auth/ecom/detail with the token,
