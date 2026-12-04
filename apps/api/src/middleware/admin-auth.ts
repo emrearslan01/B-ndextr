@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
-import { adminBypassEnabled, adminOrigins, type AppEnv } from '../env';
+import { adminBypassEnabled, adminOrigins, type AppEnv, type Env } from '../env';
 import { HttpError } from '../lib/errors';
 import { log } from '../lib/log';
 
@@ -46,9 +46,29 @@ export async function verifyAccessJwt(token: string, teamDomain: string, aud: st
   return email;
 }
 
+/**
+ * In production the admin API answers only on the admin panel's host(s), i.e.
+ * requests the panel Worker forwards over its service binding. On the shop's
+ * own domain and on workers.dev it does not exist (404), so a leaked or
+ * mis-scoped Access token cannot be used there. Outside production (local dev,
+ * tests) every host is accepted.
+ */
+export function adminHostAllowed(env: Pick<Env, 'ENVIRONMENT' | 'ADMIN_ORIGINS'>, requestUrl: string): boolean {
+  if (env.ENVIRONMENT !== 'production') return true;
+  const host = new URL(requestUrl).host;
+  return adminOrigins(env).some((o) => {
+    try {
+      return new URL(o).host === host;
+    } catch {
+      return false;
+    }
+  });
+}
+
 export const adminAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   c.header('Cache-Control', 'no-store');
   c.header('X-Robots-Tag', 'noindex, nofollow');
+  if (!adminHostAllowed(c.env, c.req.url)) throw new HttpError(404, 'not_found', 'Bulunamadı.');
 
   // CSRF: state-changing admin calls must be JSON from this origin or the admin panel's (ADMIN_ORIGINS).
   if (!['GET', 'HEAD'].includes(c.req.method)) {

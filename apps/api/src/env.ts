@@ -69,6 +69,7 @@ export function checkConfig(env: Env, implementedProviders: readonly string[]): 
     if (!env.SITE_URL.startsWith('https://')) problems.push('SITE_URL must use https in production');
     if (!env.ADMIN_URL?.startsWith('https://')) problems.push('ADMIN_URL must use https in production');
     if (adminOrigins(env).some((o) => !o.startsWith('https://'))) problems.push('ADMIN_ORIGINS must use https in production');
+    if (adminOrigins(env).length === 0) problems.push('ADMIN_ORIGINS must list the admin panel origin in production');
   }
   if (env.MAIL_TRANSPORT === 'resend' && !env.RESEND_API_KEY) problems.push('RESEND_API_KEY is required for MAIL_TRANSPORT=resend');
   return problems;

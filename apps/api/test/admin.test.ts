@@ -2,6 +2,7 @@ import { env, SELF } from 'cloudflare:test';
 import { exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminBypassEnabled, type Env } from '../src/env';
+import { adminHostAllowed } from '../src/middleware/admin-auth';
 import { BASE, checkoutBody, createOrderOk, orderRow, payWithMock, resetCatalog, setVariant, variantRow } from './helpers';
 
 const TEAM = 'https://bindex-test.cloudflareaccess.com';
@@ -281,5 +282,20 @@ describe('site content API', () => {
 
   it('requires Access like every admin route', async () => {
     expect((await admin('/content', { jwt: null })).status).toBe(401);
+  });
+});
+
+describe('admin API host lock', () => {
+  const prod = { ENVIRONMENT: 'production', ADMIN_ORIGINS: 'https://admin.bindextr.com' } as Env;
+
+  it('in production answers only on the admin panel host', () => {
+    expect(adminHostAllowed(prod, 'https://admin.bindextr.com/api/admin/me')).toBe(true);
+    expect(adminHostAllowed(prod, 'https://bindextr.com/api/admin/me')).toBe(false);
+    expect(adminHostAllowed(prod, 'https://bindex.example.workers.dev/api/admin/me')).toBe(false);
+    expect(adminHostAllowed({ ...prod, ADMIN_ORIGINS: '' }, 'https://admin.bindextr.com/api/admin/me')).toBe(false);
+  });
+
+  it('accepts any host outside production', () => {
+    expect(adminHostAllowed({ ...prod, ENVIRONMENT: 'development' }, 'http://localhost:8787/api/admin/me')).toBe(true);
   });
 });

@@ -29,6 +29,23 @@ describe('configuration guard', () => {
     expect(res.status).toBe(503);
   });
 
+  it('accepts a complete production configuration (once the payment adapter exists)', () => {
+    const live: Env = {
+      ...prod,
+      PAYMENT_PROVIDER: 'iyzico',
+      DEV_ADMIN_BYPASS: undefined,
+      ACCESS_TEAM_DOMAIN: 'bindex.cloudflareaccess.com',
+      ACCESS_AUD: 'aud-tag',
+      TURNSTILE_SITE_KEY: '0x4AAAAAAA',
+      ADMIN_ORIGINS: 'https://admin.bindextr.com',
+      ADMIN_URL: 'https://admin.bindextr.com',
+    };
+    expect(checkConfig(live, ['mock', 'iyzico'])).toEqual([]);
+    const noAdmin = checkConfig({ ...live, ADMIN_ORIGINS: '', ADMIN_URL: 'http://admin.bindextr.com' }, ['mock', 'iyzico']).join(' | ');
+    expect(noAdmin).toMatch(/ADMIN_ORIGINS must list/);
+    expect(noAdmin).toMatch(/ADMIN_URL must use https/);
+  });
+
   it('accepts the test configuration', () => {
     expect(checkConfig(env, ['mock'])).toEqual([]);
   });
