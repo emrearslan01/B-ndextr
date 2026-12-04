@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
+import AddressFields from '../components/AddressFields.astro';
+import LegalModal from '../components/LegalModal.astro';
+---
+<Base title="Ödeme — BINDEX" path="/odeme" noindex footer="compact">
+  <main id="main" class="bx-page">
+    <header class="bx-page__head">
+      <p class="bx-page__eyebrow">Ödeme</p>
+      <h1 class="bx-page__title">Siparişini tamamla.</h1>
+    </header>
+
+    <div class="bx-alert bx-alert--info" data-checkout-empty hidden>
+      Sepetin boş. <a class="bx-link-md" href="/#experience">Renk seç, BINDEX’ini oluştur ›</a>
+    </div>
+
+    <div class="bx-checkout" data-checkout>
+      <form class="bx-form" id="checkout-form" novalidate>
+        <div class="bx-alert bx-alert--error" role="alert" tabindex="-1" data-form-alert hidden></div>
+
+        <fieldset class="bx-fieldset">
+          <legend class="bx-fieldset__legend">İletişim</legend>
+          <div class="bx-grid">
+            <Field name="contact.firstName" label="Ad" autocomplete="given-name" maxlength={60} />
+            <Field name="contact.lastName" label="Soyad" autocomplete="family-name" maxlength={60} />
+            <Field name="contact.email" label="E-posta" type="email" inputmode="email" autocomplete="email" maxlength={254} help="Sipariş onayı ve kargo bilgisi bu adrese gelir." />
+            <Field name="contact.phone" label="Cep telefonu" type="tel" inputmode="tel" autocomplete="tel" maxlength={20} placeholder="05XX XXX XX XX" />
+          </div>
+        </fieldset>
+
+        <fieldset class="bx-fieldset">
+          <legend class="bx-fieldset__legend">Teslimat adresi</legend>
+          <AddressFields prefix="shippingAddress" />
+        </fieldset>
+
+        <fieldset class="bx-fieldset">
+          <legend class="bx-fieldset__legend">Fatura bilgileri</legend>
+          <div class="bx-segment" role="radiogroup" aria-label="Fatura tipi">
+            <label><input type="radio" name="billing.type" value="individual" checked><span>Bireysel</span></label>
+            <label><input type="radio" name="billing.type" value="corporate"><span>Kurumsal</span></label>
+          </div>
+          <div class="bx-grid" data-billing="individual">
+            <Field name="billing.fullName" label="Ad soyad" autocomplete="name" maxlength={120} />
+            <Field name="billing.tckn" label="T.C. kimlik no" inputmode="numeric" maxlength={11} required={false} optional help="Boş bırakırsan fatura 11111111111 ile kesilir." />
+          </div>
+          <div class="bx-grid" data-billing="corporate" hidden>
+            <Field name="billing.companyName" label="Firma unvanı" autocomplete="organization" maxlength={200} wide />
+            <Field name="billing.taxOffice" label="Vergi dairesi" maxlength={80} />
+            <Field name="billing.taxNumber" label="Vergi numarası" inputmode="numeric" maxlength={10} />
+          </div>
+          <label class="bx-check">
+            <input type="checkbox" name="billingSameAsShipping" checked>
+            <span>Fatura adresim teslimat adresimle aynı</span>
+          </label>
+          <div data-billing-address hidden>
+            <AddressFields prefix="billingAddress" />
+          </div>
+        </fieldset>
+
+        <fieldset class="bx-fieldset">
+          <legend class="bx-fieldset__legend">Onaylar</legend>
+          <div class="bx-check-group">
+            <label class="bx-check">
+              <input type="checkbox" name="consents.distanceSales" id="consents-distanceSales" aria-describedby="err-consents-distanceSales">
+              <span><button type="button" class="bx-linkbtn" data-legal="pre">Ön Bilgilendirme Formu</button>’nu ve <button type="button" class="bx-linkbtn" data-legal="contract">Mesafeli Satış Sözleşmesi</button>’ni okudum, onaylıyorum.</span>
+            </label>
+            <p class="bx-error" id="err-consents-distanceSales" aria-live="polite"></p>
+          </div>
+          <div class="bx-check-group">
+            <label class="bx-check">
+              <input type="checkbox" name="consents.kvkk" id="consents-kvkk" aria-describedby="err-consents-kvkk">
+              <span><button type="button" class="bx-linkbtn" data-legal="kvkk">KVKK Aydınlatma Metni</button>’ni okudum.</span>
+            </label>
+            <p class="bx-error" id="err-consents-kvkk" aria-live="polite"></p>
+          </div>
+          <label class="bx-check">
+            <input type="checkbox" name="consents.marketing">
+            <span>Kampanya ve yeniliklerden e-posta/SMS ile haberdar olmak istiyorum. <button type="button" class="bx-linkbtn" data-legal="marketing">Açık rıza metni</button> <span class="bx-label__opt">(isteğe bağlı)</span></span>
+          </label>
+        </fieldset>
+
+        <div class="bx-field">
+          <div class="bx-turnstile" data-turnstile></div>
+          <p class="bx-error" id="err-turnstileToken" aria-live="polite"></p>
+        </div>
+
+        <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit disabled>Ödemeye geç</button>
+        <p class="bx-help">Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır. Kart bilgilerin bize ulaşmaz.</p>
+      </form>
+
+      <aside class="bx-checkout__summary" aria-labelledby="summary-title">
+        <h2 class="bx-checkout__summary-title" id="summary-title">Sipariş özeti</h2>
+        <div data-summary aria-live="polite"><p class="bx-drawer__loading">Sepet yükleniyor…</p></div>
+        <dl class="bx-sum" data-summary-totals hidden>
+          <div class="bx-sum__row"><dt>Ara toplam</dt><dd data-sum-subtotal></dd></div>
+          <div class="bx-sum__row"><dt>Kargo</dt><dd data-sum-shipping></dd></div>
+          <div class="bx-sum__row bx-sum__row--total"><dt>Toplam <span class="bx-sum__note">KDV dahil</span></dt><dd data-sum-total></dd></div>
+          <div class="bx-sum__row"><dt>İçerdiği KDV</dt><dd data-sum-vat></dd></div>
+        </dl>
+        <a class="bx-link-md" href="/#experience">‹ Alışverişe devam et</a>
+      </aside>
+    </div>
+  </main>
+  <LegalModal />
+</Base>
+
+<script>
+  import { initCheckout } from '../scripts/shop/checkout';
+  initCheckout();
+</script>

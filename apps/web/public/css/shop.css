@@ -1,3 +1,7 @@
+/* `hidden` must win over component display rules (grid, flex). */
+[hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:none}
+
 /* ==========================================================================
    BINDEX — shop styles (cart, checkout, content pages)
    Same design language as style.css: white paper, Inter, gold accent, calm
@@ -207,3 +211,11 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-footer__legal a{color:var(--muted)}
 .bx-footer__legal a:hover{color:var(--ink)}
 .bx-footer--compact{padding-top:clamp(56px, 6vw, 88px)}
+
+/* ---- Order timeline ---- */
+.bx-timeline{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--line);padding-left:16px}
+.bx-timeline li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:14px}
+.bx-timeline li::before{content:"";position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.bx-timeline__label{font-weight:600}
+.bx-timeline__at{color:var(--muted)}
+.bx-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}

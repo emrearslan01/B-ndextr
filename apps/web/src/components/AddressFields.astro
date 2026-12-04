@@ -1,0 +1,39 @@
+---
+import { provinceNames } from '@bindex/shared';
+
+interface Props {
+  /** Field name prefix: "shippingAddress" or "billingAddress". */
+  prefix: string;
+}
+const { prefix } = Astro.props;
+const id = (f: string) => `${prefix}-${f}`;
+const provinces = provinceNames();
+---
+<div class="bx-grid">
+  <div class="bx-field">
+    <label class="bx-label" for={id('city')}>İl</label>
+    <select class="bx-select" id={id('city')} name={`${prefix}.city`} autocomplete={prefix === 'shippingAddress' ? 'shipping address-level1' : 'billing address-level1'} aria-describedby={`err-${id('city')}`} required data-province>
+      <option value="">İl seçin</option>
+      {provinces.map((p) => <option value={p}>{p}</option>)}
+    </select>
+    <p class="bx-error" id={`err-${id('city')}`} aria-live="polite"></p>
+  </div>
+  <div class="bx-field">
+    <label class="bx-label" for={id('district')}>İlçe</label>
+    <select class="bx-select" id={id('district')} name={`${prefix}.district`} autocomplete={prefix === 'shippingAddress' ? 'shipping address-level2' : 'billing address-level2'} aria-describedby={`err-${id('district')}`} required disabled data-district>
+      <option value="">Önce il seçin</option>
+    </select>
+    <p class="bx-error" id={`err-${id('district')}`} aria-live="polite"></p>
+  </div>
+  <div class="bx-field bx-field--wide">
+    <label class="bx-label" for={id('addressLine')}>Açık adres</label>
+    <textarea class="bx-textarea" style="min-height:96px" id={id('addressLine')} name={`${prefix}.addressLine`} autocomplete={prefix === 'shippingAddress' ? 'shipping street-address' : 'billing street-address'} aria-describedby={`help-${id('addressLine')} err-${id('addressLine')}`} maxlength="300" required></textarea>
+    <p class="bx-help" id={`help-${id('addressLine')}`}>Mahalle, cadde/sokak, bina ve daire no.</p>
+    <p class="bx-error" id={`err-${id('addressLine')}`} aria-live="polite"></p>
+  </div>
+  <div class="bx-field">
+    <label class="bx-label" for={id('postalCode')}>Posta kodu <span class="bx-label__opt">(isteğe bağlı)</span></label>
+    <input class="bx-input" id={id('postalCode')} name={`${prefix}.postalCode`} inputmode="numeric" maxlength="5" autocomplete={prefix === 'shippingAddress' ? 'shipping postal-code' : 'billing postal-code'} aria-describedby={`err-${id('postalCode')}`}>
+    <p class="bx-error" id={`err-${id('postalCode')}`} aria-live="polite"></p>
+  </div>
+</div>

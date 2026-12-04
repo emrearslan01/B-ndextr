@@ -5,3 +5,4 @@ export * from './validators';
 export * from './schemas';
 export * from './company';
 export * from './catalog';
+export * from './tr-locations';
