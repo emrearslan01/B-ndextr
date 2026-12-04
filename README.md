@@ -47,7 +47,7 @@ pnpm dev                              # build + wrangler dev → http://localhos
 | `pnpm test` | shared + API birim/entegrasyon testleri (Workers runtime, gerçek D1) |
 | `pnpm test:e2e` | Playwright: sepet → ödeme → admin → kargo → takip (1440 ve 390 px); ilk sefer `pnpm exec playwright install chromium` |
 | `pnpm db:generate` | `apps/api/src/db/schema.ts` değişince yeni migration üretir |
-| `pnpm deploy` | build + `wrangler deploy` |
+| `pnpm run deploy` | build + `wrangler deploy` |
 
 ## Nasıl çalışıyor
 
@@ -94,6 +94,7 @@ bölümünde durur, gizli değerler `wrangler secret put` ile girilir.
 | `MAIL_TRANSPORT`, `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | var | `resend`, doğrulanmış gönderici, sipariş bildirim adresi |
 | `TURNSTILE_SITE_KEY` | var | Turnstile panelinden |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | var | Access uygulamasından |
+| `ADMIN_ORIGINS`, `ADMIN_URL` | var | `https://admin.bindextr.com` (yönetim paneli; admin API canlıda yalnızca bu adreste yanıt verir) |
 | `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `PAYMENT_CALLBACK_SECRET` | secret | `wrangler secret put …` |
 | `DEV_ADMIN_BYPASS` | — | **Canlıda tanımlanmaz** |
 
@@ -121,7 +122,7 @@ Worker her istekte yapılandırmayı kontrol eder. Canlıda `DEV_ADMIN_BYPASS` t
    Worker her admin API isteğinde `Cf-Access-Jwt-Assertion` header'ını jose ile doğrular: imza (takım JWKS),
    issuer ve audience. Panel hiçbir yetki taşımaz; bütün veri bu doğrulanmış API'den gelir. Yazma istekleri ayrıca
    `Origin` kontrolünden geçer (bu sitenin kendi adresi ya da `ADMIN_ORIGINS`).
-6. **Deploy**: `pnpm deploy`.
+6. **Deploy**: `pnpm run deploy`.
 7. **Pages'ten Workers'a geçiş**: Mevcut site Cloudflare **Pages**'te. Yeni sistem tek bir **Worker** olarak deploy edilir.
    1. Worker'ı deploy et.
    2. `workers.dev` adresinde test et.
@@ -148,17 +149,8 @@ Tutar karşılaştırması, çift bildirim, geç gelen bildirim ve iade kilidi s
 
 ## Canlıya almadan önce kontrol listesi
 
-- [ ] `packages/shared/src/company.ts` içindeki şirket bilgilerini doldur (unvan, adres, MERSİS, vergi, KEP, telefon).
-- [ ] Tüm `/yasal/*` metinlerini avukata onaylat. Metinler `apps/web/src/legal/documents.ts` içinde ve `[HUKUKİ METİN – avukat onayı gerekli]` uyarısı taşıyor.
-- [ ] Kargo ücretini ve ücretsiz kargo eşiğini ayarla: panelde **Ayarlar**. Seed değeri **0 ₺** ve yalnızca yer tutucu.
-- [ ] Kargo firmalarının takip bağlantılarını gerçek bir takip numarasıyla dene. Seed'deki Yurtiçi/Aras URL şablonları doğrulanmadı.
-- [ ] İl/ilçe listesini (`packages/shared/src/data/tr-il-ilce.json`, 81 il / 973 ilçe) güncel resmi listeyle karşılaştır.
-- [ ] Varyant fiyatlarını, stok modunu ve tahmini kargo metnini kontrol et: panelde **Ürünler ve stok**.
-- [ ] Site metinlerini panelde **Site metinleri**'nden gözden geçir (iletişim e-postası, Instagram/LinkedIn, fuar bilgisi).
-- [ ] Ödeme adapter'ını yaz ve sandbox'ta tam akışı dene (başarılı, başarısız, iade).
-- [ ] Resend domain doğrulaması, Turnstile hostname'i, Access policy ve AUD.
-- [ ] `wrangler.toml` `[vars]` canlı değerleri; `DEV_ADMIN_BYPASS` canlıda **yok**.
-- [ ] Kendine küçük tutarlı gerçek bir sipariş ver: onay e-postası, admin bildirimi, kargo e-postası ve takip sayfası.
+Adım adım canlıya alma rehberi, kontrol listesi, geri alma yolları ve açık kararlar:
+**[CANLIYA-ALMA.md](CANLIYA-ALMA.md)**. Mağaza ve yönetim paneli birlikte anlatılıyor.
 
 ## Yardımcı scriptler
 
