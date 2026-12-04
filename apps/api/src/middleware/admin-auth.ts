@@ -53,7 +53,7 @@ export const adminAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   // CSRF: state-changing admin calls must be same-origin JSON requests.
   if (!['GET', 'HEAD'].includes(c.req.method)) {
     const origin = c.req.header('Origin');
-    if (origin && origin !== new URL(c.env.SITE_URL).origin) throw new HttpError(403, 'forbidden_origin', 'İzin verilmeyen istek kaynağı.');
+    if (origin && origin !== new URL(c.req.url).origin) throw new HttpError(403, 'forbidden_origin', 'İzin verilmeyen istek kaynağı.');
     if (c.req.method !== 'DELETE' && !(c.req.header('Content-Type') ?? '').startsWith('application/json')) {
       throw new HttpError(415, 'unsupported_media_type', 'İstek JSON olmalı.');
     }
