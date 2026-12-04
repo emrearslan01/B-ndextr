@@ -73,10 +73,6 @@ export default function securityHeaders(): AstroIntegration {
 /
   Cache-Control: public, max-age=0, must-revalidate
 
-/admin/*
-  Cache-Control: no-store
-  X-Robots-Tag: noindex, nofollow
-
 /odeme*
   Cache-Control: no-store
 

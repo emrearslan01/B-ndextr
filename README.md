@@ -1,7 +1,7 @@
 # BINDEX — e-ticaret
 
 Tek ürünlü (BINDEX organizer, 6 varyant) Türkiye e-ticaret sitesi. Tanıtım sayfası, 3D showroom ve
-configurator birebir korunur. Bunlara sepet, ödeme, sipariş takibi, yönetim paneli ve yasal sayfalar eklendi.
+configurator birebir korunur. Bunlara sepet, ödeme, sipariş takibi, yasal sayfalar ve ayrı bir yönetim paneli (`bindex-admin` reposu) eklendi.
 
 | Katman | Teknoloji |
 | --- | --- |
@@ -35,7 +35,7 @@ pnpm dev                              # build + wrangler dev → http://localhos
 
 - **Ödeme**: `PAYMENT_PROVIDER=mock` test ödeme sayfası açar, "Başarılı öde" / "Başarısız" seçilir. Sonuç, imzalı bir callback ile gelir.
 - **E-posta**: `MAIL_TRANSPORT=console` e-postayı terminale yazar ve `email_log`'a kaydeder; hiçbir şey gönderilmez.
-- **Admin**: `DEV_ADMIN_BYPASS=true` lokalde Access'i atlar (`dev@localhost` olarak). Panel: `/admin`.
+- **Yönetim paneli**: ayrı repo, [`emrearslan01/bindex-admin`](https://github.com/emrearslan01/bindex-admin) (React). Bu Worker çalışırken orada `pnpm dev` → http://localhost:5173. `DEV_ADMIN_BYPASS=true` lokalde Access'i atlar (`dev@localhost` olarak); `ADMIN_ORIGINS` panelin adresine yazma izni verir.
 - **Cron**: lokalde kendiliğinden çalışmaz. Tetiklemek için `curl "http://localhost:8787/cdn-cgi/local/scheduled"`.
 - Sadece arayüz geliştirmek için `pnpm dev:web` (Astro dev sunucusu, API yok).
 
@@ -68,8 +68,14 @@ her zaman sunucuda hesaplanır.
 `paid | preparing → cancelled → refunded`. Her geçiş `order_events`'e yazılır; admin işlemlerinin aktörü `admin:<e-posta>` olur.
 
 **E-posta outbox.** E-postalar, siparişi değiştiren batch'in içinde `email_log`'a yazılır. Gönderim önce hemen
-(`waitUntil`) denenir. Başarısız olursa cron artan aralıklarla en fazla 5 kez tekrar dener. Admin panelindeki
+(`waitUntil`) denenir. Başarısız olursa cron artan aralıklarla en fazla 5 kez tekrar dener. Yönetim panelinin
 "E-postalar" sayfasından elle de tekrar gönderilebilir.
+
+**Site metinleri.** Ana sayfa, alt bilgi, iletişim, SSS ve ana sayfa SEO metinleri panelden değiştirilir. Alanların
+listesi, varsayılanları ve kuralları `packages/shared/src/content.ts` içinde. Astro sayfaları varsayılan metni basar ve
+öğeyi `data-content="<anahtar>"` ile işaretler; Worker HTML'i sunarken kaydedilmiş metni HTMLRewriter ile yerleştirir
+(`apps/api/src/site.ts`). Bu yüzden değişiklik yeniden derleme olmadan, birkaç saniye içinde yayına girer ve arama
+motorları da gerçek metni görür. Bir sorun olursa sayfa derlendiği hâliyle, varsayılan metinlerle sunulur.
 
 **Kişisel veri.** Loglarda ad, adres, telefon, TCKN ve e-posta yer almaz (`apps/api/src/lib/log.ts` bunları
 maskeler). IP adresi yalnızca tek yönlü özet (hash) olarak rate limit anahtarında kullanılır. Sipariş takibi
@@ -105,13 +111,16 @@ Worker her istekte yapılandırmayı kontrol eder. Canlıda `DEV_ADMIN_BYPASS` t
    ```
 3. **Turnstile**: Cloudflare panelinden bir widget oluştur (hostname `bindextr.com`). Site key'i `[vars]`'a, secret key'i secret olarak gir.
 4. **Resend**: `bindextr.com` alan adını ekle ve verilen SPF/DKIM DNS kayıtlarını Cloudflare DNS'e gir. Domain "Verified" olunca API anahtarı oluştur. `MAIL_FROM` bu domainden olmalı.
-5. **Cloudflare Access**: Zero Trust → Access → Applications → Self-hosted.
-   - Domain'ler: `bindextr.com/admin*` ve `bindextr.com/api/admin/*`.
-   - Policy: yalnızca yönetici e-postalarına izin ver.
+5. **Yönetim paneli ve Cloudflare Access**: panel ayrı bir Worker'dır (repo: `bindex-admin`, ör. `admin.bindextr.com`).
+   `/api/admin/*` isteklerini service binding ile bu Worker'a iletir.
+   - Zero Trust → Access → Applications → Self-hosted: domain `admin.bindextr.com`; policy yalnızca yönetici e-postaları.
    - Uygulamanın **AUD** etiketini `ACCESS_AUD`'a, takım alanını (`<takım>.cloudflareaccess.com`) `ACCESS_TEAM_DOMAIN`'e yaz.
+   - `ADMIN_ORIGINS` ve `ADMIN_URL`'yi panelin adresine ayarla (`wrangler.toml` `[vars]`).
+   - Önce bu Worker'ı, sonra paneli deploy et (ayrıntılar panelin README'sinde).
 
    Worker her admin API isteğinde `Cf-Access-Jwt-Assertion` header'ını jose ile doğrular: imza (takım JWKS),
-   issuer ve audience. Admin sayfaları veri içermez; bütün veri bu doğrulanmış API'den gelir.
+   issuer ve audience. Panel hiçbir yetki taşımaz; bütün veri bu doğrulanmış API'den gelir. Yazma istekleri ayrıca
+   `Origin` kontrolünden geçer (bu sitenin kendi adresi ya da `ADMIN_ORIGINS`).
 6. **Deploy**: `pnpm deploy`.
 7. **Pages'ten Workers'a geçiş**: Mevcut site Cloudflare **Pages**'te. Yeni sistem tek bir **Worker** olarak deploy edilir.
    1. Worker'ı deploy et.
@@ -141,10 +150,11 @@ Tutar karşılaştırması, çift bildirim, geç gelen bildirim ve iade kilidi s
 
 - [ ] `packages/shared/src/company.ts` içindeki şirket bilgilerini doldur (unvan, adres, MERSİS, vergi, KEP, telefon).
 - [ ] Tüm `/yasal/*` metinlerini avukata onaylat. Metinler `apps/web/src/legal/documents.ts` içinde ve `[HUKUKİ METİN – avukat onayı gerekli]` uyarısı taşıyor.
-- [ ] Kargo ücretini ve ücretsiz kargo eşiğini ayarla: `/admin/ayarlar`. Seed değeri **0 ₺** ve yalnızca yer tutucu.
+- [ ] Kargo ücretini ve ücretsiz kargo eşiğini ayarla: panelde **Ayarlar**. Seed değeri **0 ₺** ve yalnızca yer tutucu.
 - [ ] Kargo firmalarının takip bağlantılarını gerçek bir takip numarasıyla dene. Seed'deki Yurtiçi/Aras URL şablonları doğrulanmadı.
 - [ ] İl/ilçe listesini (`packages/shared/src/data/tr-il-ilce.json`, 81 il / 973 ilçe) güncel resmi listeyle karşılaştır.
-- [ ] Varyant fiyatlarını, stok modunu ve tahmini kargo metnini kontrol et: `/admin/urunler`.
+- [ ] Varyant fiyatlarını, stok modunu ve tahmini kargo metnini kontrol et: panelde **Ürünler ve stok**.
+- [ ] Site metinlerini panelde **Site metinleri**'nden gözden geçir (iletişim e-postası, Instagram/LinkedIn, fuar bilgisi).
 - [ ] Ödeme adapter'ını yaz ve sandbox'ta tam akışı dene (başarılı, başarısız, iade).
 - [ ] Resend domain doğrulaması, Turnstile hostname'i, Access policy ve AUD.
 - [ ] `wrangler.toml` `[vars]` canlı değerleri; `DEV_ADMIN_BYPASS` canlıda **yok**.

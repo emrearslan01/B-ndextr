@@ -14,7 +14,7 @@ async function stubTurnstile(page: Page): Promise<void> {
   );
 }
 
-test('buy → pay (mock) → see it in admin → ship → shipping mail queued', async ({ page }, info) => {
+test('buy → pay (mock) → admin API ships → shipping mail queued → tracking', async ({ page }, info) => {
   const shot = (name: string) => page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png`, fullPage: true });
   await stubTurnstile(page);
 
@@ -69,23 +69,27 @@ test('buy → pay (mock) → see it in admin → ship → shipping mail queued',
   expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toBe('[]');
   await shot('result');
 
-  // 5. Admin (DEV_ADMIN_BYPASS=true locally): find, prepare, ship.
-  await page.goto(`/admin?q=${publicNo}`);
-  await page.getByRole('link', { name: publicNo }).click();
-  await expect(page.locator('.ad-title')).toHaveText(`Sipariş ${publicNo}`);
-  await expect(page.getByText('Örnek Teknoloji A.Ş.')).toBeVisible();
-  await page.getByRole('button', { name: 'Hazırlanıyor olarak işaretle' }).click();
-  await page.locator('#ship-tracking').fill('E2E123456');
-  await page.getByRole('button', { name: 'Kargoya ver' }).click();
-  await expect(page.locator('[data-admin-ok]')).toContainText('Kargoya verildi');
-  await expect(page.getByText('Hazırlanıyor → Kargoya verildi')).toBeVisible();
-  await shot('admin-order');
+  // 5. Admin API (DEV_ADMIN_BYPASS=true locally), the same calls the separate
+  //    admin panel (bindex-admin repo) makes: find, prepare, ship.
+  const admin = page.request;
+  const list = await (await admin.get(`/api/admin/orders?q=${publicNo}`)).json();
+  expect(list.items).toHaveLength(1);
+  const id: string = list.items[0].id;
+  const detail = await (await admin.get(`/api/admin/orders/${id}`)).json();
+  expect(detail.order.billingCompany).toBe('Örnek Teknoloji A.Ş.');
+  expect((await admin.post(`/api/admin/orders/${id}/status`, { data: { to: 'preparing' } })).ok()).toBeTruthy();
+  const shipped = await admin.post(`/api/admin/orders/${id}/shipment`, { data: { carrierId: detail.carriers[0].id, trackingNumber: 'E2E123456' } });
+  expect(shipped.ok()).toBeTruthy();
+  const after = await shipped.json();
+  expect(after.order.status).toBe('shipped');
+  expect(after.events.some((e: { fromStatus: string; toStatus: string }) => e.fromStatus === 'preparing' && e.toStatus === 'shipped')).toBeTruthy();
 
   // 6. Mail log has the confirmation and the shipping mail for this order.
-  await page.goto('/admin/epostalar');
-  const rows = page.locator('tbody tr', { hasText: publicNo });
-  await expect(rows.filter({ hasText: /Siparişin alındı/ })).toHaveCount(1);
-  await expect(rows.filter({ hasText: /Siparişin kargoda/ })).toHaveCount(1);
+  await expect(async () => {
+    const mails = await (await admin.get('/api/admin/emails')).json();
+    const mine = mails.items.filter((m: { publicNo: string }) => m.publicNo === publicNo).map((m: { type: string }) => m.type);
+    expect(mine).toEqual(expect.arrayContaining(['order_confirmation', 'order_shipped']));
+  }).toPass({ timeout: 10_000 });
 
   // 7. The customer sees the shipment in order tracking.
   await page.goto('/siparis-takip');

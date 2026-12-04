@@ -1,6 +1,6 @@
 // BINDEX — service worker.
 // Caches static, rarely changing files so the landing page works on unreliable
-// fair Wi-Fi. It never touches the API, checkout, order or admin pages: prices,
+// fair Wi-Fi. It never touches the API, checkout, or order pages: prices,
 // stock and orders must always come from the network.
 const VERSION = 'bindex-v2';
 
@@ -23,7 +23,7 @@ const PRECACHE = [
 ];
 
 // Paths the worker must never serve from cache.
-const NEVER = /^\/(api|admin|odeme|siparis-takip)(\/|$)/;
+const NEVER = /^\/(api|odeme|siparis-takip)(\/|$)/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
