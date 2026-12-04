@@ -7,6 +7,8 @@ import { randomToken } from './lib/crypto';
 import { securityHeaders } from './middleware/security-headers';
 import { IMPLEMENTED_PROVIDERS } from './payments/registry';
 import { productRoutes } from './routes/products';
+import { checkoutRoutes, orderRoutes } from './routes/orders';
+import { paymentRoutes } from './routes/payments';
 
 let configProblems: string[] | null = null;
 let configFor: Env | null = null;
@@ -38,6 +40,9 @@ export function createApp() {
   api.get('/health', (c) => c.json({ ok: true }));
   api.get('/config', (c) => c.json({ turnstileSiteKey: c.env.TURNSTILE_SITE_KEY }));
   api.route('/products', productRoutes);
+  api.route('/checkout', checkoutRoutes);
+  api.route('/orders', orderRoutes);
+  api.route('/payments', paymentRoutes);
 
   app.route('/api', api);
 
