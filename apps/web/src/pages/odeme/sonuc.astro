@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Sipariş sonucu — BINDEX" path="/odeme/sonuc" noindex footer="compact">
+  <main id="main" class="bx-page bx-page--narrow">
+    <div class="bx-page--center" data-result-state="loading">
+      <p class="bx-page__lead" role="status">Sipariş durumun kontrol ediliyor…</p>
+    </div>
+    <div data-result hidden>
+      <header class="bx-page__head" style="text-align:center">
+        <p class="bx-page__eyebrow" data-result-eyebrow></p>
+        <h1 class="bx-page__title" data-result-title tabindex="-1"></h1>
+        <p class="bx-page__lead" style="margin-inline:auto" data-result-lead></p>
+      </header>
+      <div class="bx-actions" data-result-actions></div>
+      <div style="margin-top:32px" data-result-order></div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { initResult } from '../../scripts/shop/result';
+  initResult();
+</script>

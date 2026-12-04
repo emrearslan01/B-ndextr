@@ -1,12 +1,27 @@
 {
   "name": "bindex",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "BINDEX – premium deri organizer tanıtım sitesi (statik, Cloudflare Pages)",
+  "description": "BINDEX – tek ürünlü e-ticaret sitesi (Astro + Hono, tek Cloudflare Worker)",
   "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "npx wrangler pages dev public",
-    "deploy": "npx wrangler pages deploy public --project-name=b-ndextr",
+    "build": "pnpm --filter @bindex/web build",
+    "dev": "pnpm build && pnpm db:migrate:local && wrangler dev",
+    "dev:web": "pnpm --filter @bindex/web dev",
+    "deploy": "pnpm build && wrangler deploy",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test",
+    "check": "pnpm typecheck && pnpm test",
+    "db:generate": "pnpm --filter @bindex/api db:generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:local": "wrangler d1 execute DB --local --file apps/api/seed/seed.sql",
+    "db:seed:remote": "wrangler d1 execute DB --remote --file apps/api/seed/seed.sql",
     "images": "node scripts/optimize-images.mjs",
     "icons": "node scripts/make-icons.mjs",
     "shots": "node scripts/screenshots.mjs",
@@ -14,9 +29,10 @@
   },
   "devDependencies": {
     "@fontsource/inter": "^5.3.0",
-    "playwright": "^1.64.1",
+    "@playwright/test": "^1.65.2",
     "qrcode-generator": "^2.0.4",
     "sharp": "^0.35.5",
-    "wrangler": "^4.157.0"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { faq } from '../lib/content';
+---
+<Base title="Sıkça sorulan sorular — BINDEX" description="BINDEX sipariş, ön sipariş, kargo, fatura ve iade hakkında sık sorulan sorular." path="/sss">
+  <main id="main" class="bx-page bx-page--narrow">
+    <header class="bx-page__head">
+      <p class="bx-page__eyebrow">Yardım</p>
+      <h1 class="bx-page__title">Sıkça sorulan sorular.</h1>
+    </header>
+    <div class="bx-faq" data-content-faq="faq.items" set:html={faq('faq.items')} />
+    <p class="bx-page__lead">Cevabını bulamadın mı? <a class="bx-link-md" href="/iletisim">Bize yaz ›</a></p>
+  </main>
+</Base>

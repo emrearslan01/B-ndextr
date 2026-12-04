@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# Local development settings. Copy to .dev.vars (git-ignored):
+#     cp .dev.vars.example .dev.vars
+# `wrangler dev` loads .dev.vars and lets it override [vars] in wrangler.toml.
+# In production, public values live in wrangler.toml [vars] and secrets are
+# set with `wrangler secret put NAME`. Never commit real secrets.
+# ---------------------------------------------------------------------------
+
+# production | staging | development | test. Production refuses to start with
+# DEV_ADMIN_BYPASS, PAYMENT_PROVIDER=mock or MAIL_TRANSPORT=console.
+ENVIRONMENT=development
+
+# Public origin, used in e-mail links and payment callbacks.
+SITE_URL=http://localhost:8787
+
+# Active payment provider: mock (local test page) | iyzico | paytr (adapters not
+# implemented yet — see README "Gerçek ödeme sağlayıcısı").
+PAYMENT_PROVIDER=mock
+
+# Secret used to sign payment callbacks (mock) — at least 32 random characters.
+# Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+PAYMENT_CALLBACK_SECRET=change-me-local-callback-secret-0123456789
+
+# console = mails are printed to the terminal and written to email_log, nothing is sent.
+# resend  = real delivery through Resend (needs RESEND_API_KEY and a verified domain).
+MAIL_TRANSPORT=console
+MAIL_FROM="BINDEX <siparis@bindextr.com>"
+ADMIN_NOTIFY_EMAIL=siparis@bindextr.com
+# Resend API key (secret). Only needed with MAIL_TRANSPORT=resend.
+RESEND_API_KEY=
+
+# Cloudflare Turnstile. These are Cloudflare's official test keys: the widget
+# always passes locally. Production keys come from the Turnstile dashboard.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Cloudflare Access (admin). Team domain, e.g. bindex.cloudflareaccess.com, and
+# the Application Audience (AUD) tag of the Access application.
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+
+# Local only: skip the Access JWT check for /api/admin/* and act as
+# dev@localhost. The Worker refuses to start if this is set in production.
+DEV_ADMIN_BYPASS=true
+
+# Separate admin panel (bindex-admin repo). Its origin may call /api/admin/*
+# (comma separated), and admin e-mails link to ADMIN_URL.
+ADMIN_ORIGINS=http://localhost:5173
+ADMIN_URL=http://localhost:5173

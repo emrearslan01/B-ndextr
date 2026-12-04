@@ -1,11 +1,11 @@
 // Visual + console check across breakpoints. Requires the dev server:
-//   npm run dev          (in one terminal)
-//   npm run shots        (in another)  → screenshots/
+//   pnpm dev             (in one terminal)
+//   pnpm shots           (in another)  → screenshots/
 // BASE_URL env var overrides the target (e.g. the live Pages URL).
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:8788/';
+const BASE = process.env.BASE_URL || 'http://localhost:8787/';
 const OUT = 'screenshots';
 const WIDTHS = (process.env.WIDTHS || '360,390,768,1024,1440,1920,3840').split(',').map(Number);
 const DETAIL = [390, 1440]; // widths that get the scroll-by-scroll 3D check

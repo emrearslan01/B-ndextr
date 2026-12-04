@@ -3,7 +3,7 @@
 import sharp from 'sharp';
 import { writeFile, mkdir } from 'node:fs/promises';
 
-const OUT = 'public/assets/icons';
+const OUT = 'apps/web/public/assets/icons';
 const INK = '#1D1D1F';
 const ACCENT = '#8A6B3E';
 

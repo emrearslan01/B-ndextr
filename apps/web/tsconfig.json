@@ -1,0 +1,9 @@
+{
+  "extends": ["../../tsconfig.base.json", "astro/tsconfigs/strict"],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "allowJs": false
+  },
+  "include": [".astro/types.d.ts", "src", "astro.config.ts", "integrations"],
+  "exclude": ["dist"]
+}

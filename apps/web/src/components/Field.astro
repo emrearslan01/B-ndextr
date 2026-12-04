@@ -1,0 +1,25 @@
+---
+/** Text input with label, optional help and an error slot wired via aria-describedby. */
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel';
+  autocomplete?: string;
+  inputmode?: 'text' | 'email' | 'tel' | 'numeric';
+  maxlength?: number;
+  required?: boolean;
+  optional?: boolean;
+  help?: string;
+  wide?: boolean;
+  placeholder?: string;
+}
+const { name, label, type = 'text', autocomplete, inputmode, maxlength, required = true, optional = false, help, wide = false, placeholder } = Astro.props;
+const id = name.replace(/\./g, '-');
+const describedBy = [help ? `help-${id}` : null, `err-${id}`].filter(Boolean).join(' ');
+---
+<div class:list={['bx-field', { 'bx-field--wide': wide }]}>
+  <label class="bx-label" for={id}>{label}{optional && <span class="bx-label__opt"> (isteğe bağlı)</span>}</label>
+  <input class="bx-input" id={id} name={name} type={type} autocomplete={autocomplete} inputmode={inputmode} maxlength={maxlength} required={required} placeholder={placeholder} aria-describedby={describedBy}>
+  {help && <p class="bx-help" id={`help-${id}`}>{help}</p>}
+  <p class="bx-error" id={`err-${id}`} aria-live="polite"></p>
+</div>
