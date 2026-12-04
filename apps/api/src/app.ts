@@ -9,6 +9,7 @@ import { IMPLEMENTED_PROVIDERS } from './payments/registry';
 import { productRoutes } from './routes/products';
 import { checkoutRoutes, orderRoutes } from './routes/orders';
 import { paymentRoutes } from './routes/payments';
+import { adminRoutes } from './routes/admin';
 
 let configProblems: string[] | null = null;
 let configFor: Env | null = null;
@@ -43,6 +44,7 @@ export function createApp() {
   api.route('/checkout', checkoutRoutes);
   api.route('/orders', orderRoutes);
   api.route('/payments', paymentRoutes);
+  api.route('/admin', adminRoutes);
 
   app.route('/api', api);
 

@@ -1,0 +1,190 @@
+import { env, SELF } from 'cloudflare:test';
+import { exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adminBypassEnabled, type Env } from '../src/env';
+import { BASE, checkoutBody, createOrderOk, orderRow, payWithMock, resetCatalog, setVariant, variantRow } from './helpers';
+
+const TEAM = 'https://bindex-test.cloudflareaccess.com';
+const AUD = 'test-aud';
+let key: CryptoKey;
+let otherKey: CryptoKey;
+let jwks: unknown;
+
+beforeAll(async () => {
+  const pair = await generateKeyPair('RS256', { extractable: true });
+  key = pair.privateKey;
+  const publicJwk = { ...(await exportJWK(pair.publicKey)), kid: 'k1', alg: 'RS256', use: 'sig' };
+  jwks = { keys: [publicJwk] };
+  otherKey = (await generateKeyPair('RS256')).privateKey;
+});
+
+function mockNetwork() {
+  const real = globalThis.fetch;
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (url === `${TEAM}/cdn-cgi/access/certs`) return Response.json(jwks);
+    if (url.startsWith('https://challenges.cloudflare.com/turnstile/')) return Response.json({ success: true, action: 'checkout' });
+    return real(input, init);
+  });
+}
+
+async function token(opts: { email?: string; aud?: string; iss?: string; signWith?: CryptoKey; expired?: boolean } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  return new SignJWT({ email: opts.email ?? 'Yonetici@Bindex.test' })
+    .setProtectedHeader({ alg: 'RS256', kid: 'k1' })
+    .setIssuer(opts.iss ?? TEAM)
+    .setAudience(opts.aud ?? AUD)
+    .setIssuedAt(now - 60)
+    .setExpirationTime(opts.expired ? now - 120 : now + 600)
+    .sign(opts.signWith ?? key);
+}
+
+async function admin(path: string, init: RequestInit & { jwt?: string | null } = {}) {
+  const headers = new Headers(init.headers);
+  const jwt = init.jwt === undefined ? await token() : init.jwt;
+  if (jwt) headers.set('Cf-Access-Jwt-Assertion', jwt);
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  return SELF.fetch(`${BASE}/api/admin${path}`, { ...init, headers });
+}
+const post = (path: string, body: unknown) => admin(path, { method: 'POST', body: JSON.stringify(body) });
+
+beforeEach(async () => {
+  await resetCatalog();
+  mockNetwork();
+  vi.spyOn(console, 'log').mockImplementation(() => undefined);
+});
+afterEach(() => vi.restoreAllMocks());
+
+async function paidOrder(qty = 2) {
+  await setVariant('BDX-BRD-BLK', { stock_mode: 'in_stock', stock_qty: 5, reserved_qty: 0 });
+  const order = await createOrderOk(checkoutBody({ items: [{ sku: 'BDX-BRD-BLK', qty }] }));
+  const { callback } = await payWithMock(order.payment.redirectUrl!, 'paid');
+  await callback();
+  return order;
+}
+
+describe('Cloudflare Access verification', () => {
+  it('rejects requests without a token', async () => {
+    const res = await admin('/me', { jwt: null });
+    expect(res.status).toBe(401);
+  });
+
+  it.each([
+    ['wrong audience', { aud: 'other-app' }],
+    ['wrong issuer', { iss: 'https://evil.cloudflareaccess.com' }],
+    ['foreign signing key', { foreign: true }],
+    ['expired token', { expired: true }],
+  ])('rejects a token with %s', async (_label, opts) => {
+    const jwt = 'foreign' in opts ? await token({ signWith: otherKey }) : await token(opts as Parameters<typeof token>[0]);
+    expect((await admin('/me', { jwt })).status).toBe(401);
+  });
+
+  it('accepts a valid token and uses its e-mail as the admin identity', async () => {
+    const res = await admin('/me');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ email: 'yonetici@bindex.test' });
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('refuses cross-origin and non-JSON writes', async () => {
+    const order = await createOrderOk();
+    const cross = await admin(`/orders/${order.orderId}/notes`, { method: 'POST', body: JSON.stringify({ note: 'x' }), headers: { Origin: 'https://evil.example' } });
+    expect(cross.status).toBe(403);
+    const form = await admin(`/orders/${order.orderId}/notes`, { method: 'POST', body: 'note=x', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    expect(form.status).toBe(415);
+  });
+
+  it('never allows the bypass in production', () => {
+    const base = { DEV_ADMIN_BYPASS: 'true' } as Env;
+    expect(adminBypassEnabled({ ...base, ENVIRONMENT: 'production' })).toBe(false);
+    expect(adminBypassEnabled({ ...base, ENVIRONMENT: 'development' })).toBe(true);
+    expect(adminBypassEnabled({ ...base, DEV_ADMIN_BYPASS: '1', ENVIRONMENT: 'development' })).toBe(false);
+  });
+});
+
+describe('admin order workflow', () => {
+  it('lists, searches and paginates orders', async () => {
+    const order = await createOrderOk();
+    const res = await admin(`/orders?q=${order.publicNo}`);
+    const body = await res.json<{ items: Array<{ publicNo: string; statusLabel: string }>; total: number }>();
+    expect(body.total).toBe(1);
+    expect(body.items[0]).toMatchObject({ publicNo: order.publicNo, statusLabel: 'Ödeme bekleniyor' });
+    expect((await admin('/orders?status=nope')).status).toBe(422);
+  });
+
+  it('prepares, ships with a tracking link and e-mails the customer', async () => {
+    const order = await paidOrder();
+    expect((await post(`/orders/${order.orderId}/shipment`, { carrierId: 'yurtici', trackingNumber: 'YK123' })).status).toBe(409); // must be preparing first
+    expect((await post(`/orders/${order.orderId}/status`, { to: 'preparing' })).status).toBe(200);
+    const res = await post(`/orders/${order.orderId}/shipment`, { carrierId: 'yurtici', trackingNumber: 'YK123' });
+    expect(res.status).toBe(200);
+    const detail = await res.json<{ order: Record<string, unknown>; events: Array<{ toStatus: string; actor: string }>; emails: Array<{ type: string }> }>();
+    expect(detail.order).toMatchObject({ status: 'shipped', carrierName: 'Yurtiçi Kargo', trackingNumber: 'YK123' });
+    expect(detail.order['trackingUrl']).toBe('https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code=YK123');
+    expect(detail.order).not.toHaveProperty('accessTokenHash');
+    expect(detail.events.find((e) => e.toStatus === 'shipped')?.actor).toBe('admin:yonetici@bindex.test');
+    expect(detail.emails.map((e) => e.type)).toContain('order_shipped');
+
+    expect((await post(`/orders/${order.orderId}/status`, { to: 'delivered' })).status).toBe(200);
+    expect((await orderRow(order.orderId))?.['status']).toBe('delivered');
+    expect((await post(`/orders/${order.orderId}/status`, { to: 'preparing' })).status).toBe(409);
+  });
+
+  it('cancels a paid order back into stock and refunds it exactly once', async () => {
+    const order = await paidOrder(2);
+    expect(await variantRow('BDX-BRD-BLK')).toMatchObject({ stock_qty: 3, reserved_qty: 0 });
+
+    expect((await post(`/orders/${order.orderId}/refund`, { amountKurus: 100 })).status).toBe(409); // not cancelled yet
+    expect((await post(`/orders/${order.orderId}/cancel`, { note: 'Müşteri istedi' })).status).toBe(200);
+    expect(await variantRow('BDX-BRD-BLK')).toMatchObject({ stock_qty: 5, reserved_qty: 0 });
+
+    const total = (await orderRow(order.orderId))!['total_kurus'] as number;
+    expect((await post(`/orders/${order.orderId}/refund`, { amountKurus: total + 1 })).status).toBe(422);
+    const [a, b] = await Promise.all([
+      post(`/orders/${order.orderId}/refund`, { amountKurus: total }),
+      post(`/orders/${order.orderId}/refund`, { amountKurus: total }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect(await orderRow(order.orderId)).toMatchObject({ status: 'refunded', refunded_kurus: total });
+    const mails = await env.DB.prepare(`SELECT type FROM email_log WHERE order_id = ? ORDER BY id`).bind(order.orderId).all<{ type: string }>();
+    expect(mails.results.map((m) => m.type)).toEqual(expect.arrayContaining(['order_cancelled', 'order_refunded']));
+  });
+
+  it('only lets shipping happen through the shipment endpoint', async () => {
+    const order = await paidOrder();
+    expect((await post(`/orders/${order.orderId}/status`, { to: 'shipped' })).status).toBe(400);
+  });
+});
+
+describe('catalogue and settings', () => {
+  it('updates a variant and refuses stock below reserved units', async () => {
+    await setVariant('BDX-GRN-GLD', { stock_mode: 'in_stock', stock_qty: 5, reserved_qty: 0 });
+    await createOrderOk(checkoutBody({ items: [{ sku: 'BDX-GRN-GLD', qty: 3 }] }));
+    const update = (stockQty: number) =>
+      admin('/variants/BDX-GRN-GLD', { method: 'PATCH', body: JSON.stringify({ priceKurus: 379900, stockQty, stockMode: 'in_stock', preorderEtaText: null, active: true }) });
+    const low = await update(2);
+    expect(low.status).toBe(409);
+    expect((await low.json<{ error: { fields: Record<string, string> } }>()).error.fields['stockQty']).toBeTruthy();
+    expect((await update(10)).status).toBe(200);
+    const pub = await SELF.fetch(`${BASE}/api/products`).then((r) => r.json<{ product: { variants: Array<{ sku: string; priceKurus: number }> } }>());
+    expect(pub.product.variants.find((v) => v.sku === 'BDX-GRN-GLD')?.priceKurus).toBe(379900);
+  });
+
+  it('validates and saves settings atomically', async () => {
+    const current = await admin('/settings').then((r) => r.json<Record<string, unknown>>());
+    const bad = await admin('/settings', { method: 'PUT', body: JSON.stringify({ ...current, vatRateBp: -1 }) });
+    expect(bad.status).toBe(422);
+    const ok = await admin('/settings', { method: 'PUT', body: JSON.stringify({ ...current, shippingFeeKurus: 9900, freeShippingThresholdKurus: 500000 }) });
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ shippingFeeKurus: 9900, freeShippingThresholdKurus: 500000 });
+    const row = await env.DB.prepare(`SELECT updated_by FROM settings WHERE key = 'shippingFeeKurus'`).first<{ updated_by: string }>();
+    expect(row?.updated_by).toBe('yonetici@bindex.test');
+  });
+
+  it('shows the e-mail log', async () => {
+    await paidOrder();
+    const res = await admin('/emails');
+    const body = await res.json<{ items: Array<{ type: string; publicNo: string }> }>();
+    expect(body.items.some((i) => i.type === 'order_confirmation')).toBe(true);
+  });
+});
