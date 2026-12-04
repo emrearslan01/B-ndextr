@@ -1,0 +1,37 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Ayarlar" active="settings">
+  <form class="bx-form" data-settings novalidate hidden>
+    <section class="ad-card">
+      <h2>Vergi ve kargo</h2>
+      <div class="bx-grid bx-grid--3">
+        <div class="bx-field">
+          <label class="bx-label" for="vatRate">KDV oranı (%)</label>
+          <input class="bx-input" id="vatRate" name="vatRate" inputmode="decimal" required>
+          <p class="bx-help">Fiyatlar KDV dahildir; oran yeni siparişlere kopyalanır.</p>
+        </div>
+        <div class="bx-field">
+          <label class="bx-label" for="shippingFee">Kargo ücreti (₺)</label>
+          <input class="bx-input" id="shippingFee" name="shippingFee" inputmode="decimal" required>
+        </div>
+        <div class="bx-field">
+          <label class="bx-label" for="threshold">Ücretsiz kargo eşiği (₺) <span class="bx-label__opt">(boş = yok)</span></label>
+          <input class="bx-input" id="threshold" name="threshold" inputmode="decimal">
+        </div>
+      </div>
+    </section>
+    <section class="ad-card">
+      <h2>Kargo firmaları</h2>
+      <p class="ad-small">Takip bağlantısında <code>{'{trackingNumber}'}</code> yer tutucusu kullanın. Bağlantıları canlıya almadan önce gerçek bir takip numarasıyla deneyin.</p>
+      <div class="ad-carriers" data-carriers></div>
+      <div><button type="button" class="bx-btn bx-btn--ghost" data-add-carrier>Kargo firması ekle</button></div>
+    </section>
+    <div><button type="submit" class="bx-btn bx-btn--accent" data-save>Ayarları kaydet</button></div>
+  </form>
+</Admin>
+
+<script>
+  import { initSettings } from '../../scripts/admin/settings';
+  initSettings();
+</script>

@@ -1,0 +1,23 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="E-posta kayıtları" active="emails">
+  <div class="ad-toolbar">
+    <div class="bx-field">
+      <label class="bx-label" for="e-status">Durum</label>
+      <select class="bx-select" id="e-status" data-email-status>
+        <option value="">Tümü</option>
+        <option value="pending">Bekliyor</option>
+        <option value="sending">Gönderiliyor</option>
+        <option value="sent">Gönderildi</option>
+        <option value="failed">Başarısız</option>
+      </select>
+    </div>
+  </div>
+  <div class="ad-table-wrap" data-emails><p class="ad-empty">Yükleniyor…</p></div>
+</Admin>
+
+<script>
+  import { initEmails } from '../../scripts/admin/emails';
+  initEmails();
+</script>

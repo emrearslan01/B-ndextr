@@ -1,0 +1,12 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Sipariş" active="orders">
+  <p><a class="bx-link-md" href="/admin">‹ Tüm siparişler</a></p>
+  <div data-order aria-live="polite"><p class="ad-empty">Yükleniyor…</p></div>
+</Admin>
+
+<script>
+  import { initOrderDetail } from '../../scripts/admin/order-detail';
+  initOrderDetail();
+</script>

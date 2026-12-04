@@ -1,0 +1,12 @@
+---
+import Admin from '../../layouts/Admin.astro';
+---
+<Admin title="Ürünler ve stok" active="products">
+  <p class="ad-small">Ön sipariş: stok sayılmaz, tahmini kargo metni gösterilir. Stokta: yalnızca boş stok kadar satılır. Satışta değil: sepete eklenemez. “Ayrılmış” adet, ödemesi beklenen siparişlerde tutulur.</p>
+  <div class="ad-table-wrap" data-variants><p class="ad-empty">Yükleniyor…</p></div>
+</Admin>
+
+<script>
+  import { initVariants } from '../../scripts/admin/variants';
+  initVariants();
+</script>
