@@ -1,5 +1,6 @@
 ---
 import { COMPANY } from '@bindex/shared';
+import { html, text } from '../lib/content';
 
 interface Props {
   variant: 'full' | 'compact';
@@ -16,8 +17,8 @@ const year = new Date().getFullYear();
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="12.5" y="1.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="1.5" y="12.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="12.5" y="12.5" width="8" height="8" rx="2" fill="var(--accent)"/></svg>
         <span>BINDEX</span>
       </div>
-      <p class="bx-footer__tagline">Her şey, tek fermuarda.</p>
-      <p class="bx-footer__desc">Laptop, tablet ve belgeler için premium organizer.</p>
+      <p class="bx-footer__tagline" data-content="footer.tagline" set:html={html('footer.tagline')} />
+      <p class="bx-footer__desc" data-content="footer.desc" set:html={html('footer.desc')} />
     </div>
 
     <nav class={`${reveal}${full ? 'bx-r2 ' : ''}bx-footer__nav`} aria-label="Alt menü">
@@ -36,15 +37,15 @@ const year = new Date().getFullYear();
       </div>
       <div class="bx-footer__col">
         <p class="bx-footer__head">İletişim</p>
-        <a href={`mailto:${COMPANY.email}`} data-config="email">{COMPANY.email}</a>
-        <a href="#contact" data-config="instagram" rel="noopener">Instagram</a>
-        <a href="#contact" data-config="linkedin" rel="noopener">LinkedIn</a>
+        <a href={`mailto:${text('contact.email')}`} data-content="contact.email" data-content-attr="href=mailto:{contact.email}">{text('contact.email')}</a>
+        <a href={text('contact.instagram')} data-content-attr="href={contact.instagram}" rel="noopener">Instagram</a>
+        <a href={text('contact.linkedin')} data-content-attr="href={contact.linkedin}" rel="noopener">LinkedIn</a>
       </div>
       {full && (
         <div class="bx-footer__col">
           <p class="bx-footer__head">Fuar</p>
-          <p class="bx-footer__info" data-config="fairLocation">Hol 3 · Stand B12</p>
-          <p class="bx-footer__info" data-config="fairDates">14–17 Kasım 2026</p>
+          <p class="bx-footer__info" data-content="fair.location" set:html={html('fair.location')} />
+          <p class="bx-footer__info" data-content="fair.dates" set:html={html('fair.dates')} />
         </div>
       )}
     </nav>

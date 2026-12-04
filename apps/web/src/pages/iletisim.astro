@@ -1,14 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Field from '../components/Field.astro';
-import { COMPANY } from '@bindex/shared';
+import { html, text } from '../lib/content';
 ---
 <Base title="İletişim — BINDEX" description="BINDEX ekibine soru, öneri ve sipariş talepleriniz için yazın." path="/iletisim">
   <main id="main" class="bx-page bx-page--narrow">
     <header class="bx-page__head">
       <p class="bx-page__eyebrow">İletişim</p>
       <h1 class="bx-page__title">Bize yaz.</h1>
-      <p class="bx-page__lead">Siparişin, kurumsal alım ya da ürün hakkında sorun için formu doldur; genellikle bir iş günü içinde dönüyoruz. Doğrudan <a class="bx-link-md" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> adresine de yazabilirsin.</p>
+      <p class="bx-page__lead"><span data-content="contact.lead" set:html={html('contact.lead')} /> Doğrudan <a class="bx-link-md" href={`mailto:${text('contact.email')}`} data-content="contact.email" data-content-attr="href=mailto:{contact.email}">{text('contact.email')}</a> adresine de yazabilirsin.</p>
     </header>
     <form class="bx-form" id="contact-form" novalidate>
       <div class="bx-alert bx-alert--error" role="alert" tabindex="-1" data-form-alert hidden></div>

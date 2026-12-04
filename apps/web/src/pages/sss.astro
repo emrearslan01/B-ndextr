@@ -1,17 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { COMPANY } from '@bindex/shared';
-
-const faqs: Array<{ q: string; a: string }> = [
-  { q: 'Ön sipariş ne demek, ürünüm ne zaman kargoya verilir?', a: 'Ön siparişli renklerde ürün siparişinden sonra hazırlanır. Tahmini kargo süresi ürünün yanında, ödeme sayfasında ve sipariş onayı e-postasında yazar. Kargoya verdiğimiz gün takip numarasını e-postayla göndeririz.' },
-  { q: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?', a: 'Kredi kartı ve banka kartıyla ödeme alıyoruz. Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır; kart bilgilerin bize ulaşmaz ve saklanmaz.' },
-  { q: 'Fiyatlara KDV dahil mi? Fatura alabilir miyim?', a: 'Tüm fiyatlara KDV dahildir. Ödeme sırasında bireysel ya da kurumsal fatura bilgilerini girebilirsin; faturan sipariş kargoya verildiğinde e-posta adresine gönderilir.' },
-  { q: 'Kargo ücreti ne kadar?', a: 'Güncel kargo ücreti sepet ve ödeme sayfasında, ödemeden önce gösterilir.' },
-  { q: 'Siparişimi nasıl takip ederim?', a: 'Sipariş Takip sayfasına sipariş numaranı (BDX-2026-000123 gibi) ve siparişte kullandığın e-posta adresini girerek durumunu görebilirsin.' },
-  { q: 'İade edebilir miyim?', a: `Ürünü teslim aldıktan sonra ${COMPANY.withdrawalDays} gün içinde gerekçe göstermeden cayma hakkını kullanabilirsin. Ayrıntılar İade ve Değişim sayfasında.` },
-  { q: 'Siparişimi iptal edebilir miyim?', a: 'Siparişin kargoya verilmediyse sipariş numaranla bize yaz; iptal edip ödemenin tamamını iade ederiz.' },
-  { q: 'Kurumsal / toplu alım yapıyor musunuz?', a: 'Evet. Adet ve teslim tarihi bilgisiyle İletişim formundan yazarsan teklif hazırlarız.' },
-];
+import { faq } from '../lib/content';
 ---
 <Base title="Sıkça sorulan sorular — BINDEX" description="BINDEX sipariş, ön sipariş, kargo, fatura ve iade hakkında sık sorulan sorular." path="/sss">
   <main id="main" class="bx-page bx-page--narrow">
@@ -19,14 +8,7 @@ const faqs: Array<{ q: string; a: string }> = [
       <p class="bx-page__eyebrow">Yardım</p>
       <h1 class="bx-page__title">Sıkça sorulan sorular.</h1>
     </header>
-    <div class="bx-faq">
-      {faqs.map((f) => (
-        <details>
-          <summary>{f.q}</summary>
-          <p class="bx-faq__a">{f.a}</p>
-        </details>
-      ))}
-    </div>
+    <div class="bx-faq" data-content-faq="faq.items" set:html={faq('faq.items')} />
     <p class="bx-page__lead">Cevabını bulamadın mı? <a class="bx-link-md" href="/iletisim">Bize yaz ›</a></p>
   </main>
 </Base>

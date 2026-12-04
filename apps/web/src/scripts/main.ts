@@ -1,5 +1,5 @@
 // BINDEX — landing page entry point
-import { SITE_URL, SITE_LABEL, ACCENT, CONTENT } from './config';
+import { SITE_URL, SITE_LABEL, ACCENT } from './config';
 import { initScrollFx } from './scroll-fx';
 import { initShowroom } from './showroom';
 import { initProductOffer } from './shop/offer';
@@ -11,22 +11,7 @@ function applyConfig(): void {
 
   const set = <E extends HTMLElement = HTMLAnchorElement>(key: string, fn: (el: E) => void) =>
     document.querySelectorAll<E>(`[data-config="${key}"]`).forEach(fn);
-  set('email', (el) => {
-    el.textContent = CONTENT.email;
-    el.href = 'mailto:' + CONTENT.email;
-  });
-  set('instagram', (el) => {
-    el.href = CONTENT.instagram;
-  });
-  set('linkedin', (el) => {
-    el.href = CONTENT.linkedin;
-  });
-  set<HTMLElement>('fairLocation', (el) => {
-    el.textContent = CONTENT.fairLocation;
-  });
-  set<HTMLElement>('fairDates', (el) => {
-    el.textContent = CONTENT.fairDates;
-  });
+  // E-mail, social links and fair info come from the admin panel (server-rendered).
   set('siteLink', (el) => {
     el.href = SITE_URL;
     el.textContent = SITE_LABEL + ' ›';

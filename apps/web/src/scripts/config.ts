@@ -13,20 +13,11 @@ export const SITE_LABEL = new URL(SITE_URL).host;
 /** Brand accent. Mirrored in css/style.css (--accent); set here to override at runtime. */
 export const ACCENT = '#8A6B3E';
 
-/** Texts/links that the page fills in from config ([data-config="..."]). */
-export const CONTENT = {
-  /**
-   * Closing section price line. {price} is replaced with the lowest variant price
-   * from the API (e.g. "₺3.499'dan"); if the API is unreachable the static text
-   * in the HTML stays.
-   */
-  priceTemplate: '{price} başlayan fiyatlarla. Fuara özel ön sipariş fırsatıyla.',
-  email: 'hello@bindex.com',
-  instagram: '#contact', // e.g. 'https://instagram.com/bindex'
-  linkedin: '#contact', // e.g. 'https://www.linkedin.com/company/bindex'
-  fairLocation: 'Hol 3 · Stand B12',
-  fairDates: '14–17 Kasım 2026',
-};
+/**
+ * Closing section price line, used only if the page has no data-template (the
+ * editable version from the admin panel). {price} is the lowest variant price.
+ */
+export const PRICE_TEMPLATE_FALLBACK = '{price} başlayan fiyatlarla. Fuara özel ön sipariş fırsatıyla.';
 
 export interface LeatherColor {
   id: string;

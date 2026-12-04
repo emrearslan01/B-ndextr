@@ -1,5 +1,5 @@
 import { formatFromPrice, formatKurus, type ProductsResponse, type PublicVariant } from '@bindex/shared';
-import { CONTENT, DEFAULT_SELECTION } from '../config';
+import { DEFAULT_SELECTION, PRICE_TEMPLATE_FALLBACK } from '../config';
 import type { Selection } from '../showroom';
 import { getProducts } from './api';
 import { addToCart } from './cart';
@@ -63,7 +63,9 @@ export function initProductOffer(section: HTMLElement | null): void {
       data = res;
       render();
       document.querySelectorAll<HTMLElement>('[data-config="priceText"]').forEach((el) => {
-        el.textContent = CONTENT.priceTemplate.replace('{price}', formatFromPrice(res.product.minPriceKurus));
+        // The template is editable in the admin panel; the Worker puts it in data-template.
+        const template = el.dataset.template || PRICE_TEMPLATE_FALLBACK;
+        el.textContent = template.replace('{price}', formatFromPrice(res.product.minPriceKurus));
       });
     })
     .catch(() => {

@@ -15,6 +15,9 @@ interface Props {
   logoHref?: string;
   /** Hide the cart button (admin, payment result…). */
   showCart?: boolean;
+  /** Content keys that make the title / description editable in the admin panel. */
+  titleKey?: string;
+  descriptionKey?: string;
 }
 
 const {
@@ -25,6 +28,8 @@ const {
   footer = 'compact',
   logoHref = '/',
   showCart = true,
+  titleKey,
+  descriptionKey,
 } = Astro.props;
 const canonical = path ? new URL(path, 'https://bindextr.com').toString() : undefined;
 ---
@@ -34,8 +39,8 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 <meta charset="utf-8">
 <script is:inline>document.documentElement.classList.remove('no-js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
-<meta name="description" content={description}>
+<title data-content={titleKey}>{title}</title>
+<meta name="description" content={description} data-content-attr={descriptionKey ? `content={${descriptionKey}}` : undefined}>
 <meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="light">
 {noindex && <meta name="robots" content="noindex, nofollow">}

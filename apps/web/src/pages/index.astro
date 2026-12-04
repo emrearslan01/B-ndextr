@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import { html, text } from '../lib/content';
 ---
 <Base
-  title="BINDEX — Her şey, tek fermuarda. Premium deri organizer"
-  description="BINDEX: laptop, tablet, belgeler ve kablolar için Saffiano dokulu premium deri organizer. 16 inç uyum, 6 bölme, 780 g. Gece Siyahı, Bordo ve Orman Yeşili."
+  title={text('seo.home.title')}
+  description={text('seo.home.description')}
+  titleKey="seo.home.title"
+  descriptionKey="seo.home.description"
   footer="full"
   logoHref="#top"
 >
@@ -13,16 +16,16 @@ import Base from '../layouts/Base.astro';
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BINDEX">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="BINDEX — Her şey, tek fermuarda.">
-<meta property="og:description" content="Laptop, tablet, belgeler ve kablolar için tasarlanmış premium deri organizer. Saffiano dokulu deri, kusursuz düzen.">
+<meta property="og:title" content={text('seo.home.shareTitle')} data-content-attr="content={seo.home.shareTitle}">
+<meta property="og:description" content={text('seo.home.shareDescription')} data-content-attr="content={seo.home.shareDescription}">
 <meta property="og:url" content="https://bindextr.com/">
 <meta property="og:image" content="https://bindextr.com/assets/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="BINDEX organizer siyah, bordo ve yeşil renklerde">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="BINDEX — Her şey, tek fermuarda.">
-<meta name="twitter:description" content="Laptop, tablet, belgeler ve kablolar için premium deri organizer.">
+<meta name="twitter:title" content={text('seo.home.shareTitle')} data-content-attr="content={seo.home.shareTitle}">
+<meta name="twitter:description" content={text('seo.home.shareDescription')} data-content-attr="content={seo.home.shareDescription}">
 <meta name="twitter:image" content="https://bindextr.com/assets/img/og-image.jpg">
 <meta name="twitter:image:alt" content="BINDEX organizer siyah, bordo ve yeşil renklerde">
 <link rel="preload" as="image" type="image/avif" fetchpriority="high"
@@ -34,10 +37,10 @@ import Base from '../layouts/Base.astro';
 
   <!-- HERO -->
   <section id="top" class="bx-hero">
-    <p class="bx-in bx-eyebrow bx-hero__eyebrow">Yeni</p>
+    <p class="bx-in bx-eyebrow bx-hero__eyebrow" data-content="hero.eyebrow" set:html={html('hero.eyebrow')}></p>
     <h1 class="bx-title bx-hero__title">BINDEX</h1>
-    <p class="bx-in bx-d1 bx-hero__lead">Her şey, tek fermuarda.</p>
-    <p class="bx-in bx-d1 bx-body bx-hero__body">Laptop, tablet, belgeler ve kablolar için tasarlanmış premium organizer. Saffiano dokulu deri, kusursuz düzen.</p>
+    <p class="bx-in bx-d1 bx-hero__lead" data-content="hero.lead" set:html={html('hero.lead')}></p>
+    <p class="bx-in bx-d1 bx-body bx-hero__body" data-content="hero.body" set:html={html('hero.body')}></p>
     <div class="bx-in bx-d2 bx-hero__ctas">
       <a href="#features" class="bx-btn bx-btn--accent">Keşfet</a>
       <a href="#contact" class="bx-link-lg">Standımızda dene ›</a>
@@ -53,7 +56,7 @@ import Base from '../layouts/Base.astro';
 
   <!-- INTRO -->
   <section class="bx-intro" aria-label="Tanıtım">
-    <p class="bx-intro__text"><span class="bx-ink">Laptop bir yerde, şarj aleti başka yerde, belgeler çantanın dibinde. BINDEX hepsini tek, zarif bir kılıfta topluyor.</span></p>
+    <p class="bx-intro__text"><span class="bx-ink" data-content="intro.text" set:html={html('intro.text')}></span></p>
   </section>
 
   <!-- 3D: sayfa sabitlenir, scroll'la ürün döner -->
@@ -75,16 +78,16 @@ import Base from '../layouts/Base.astro';
       <!-- Başlıklar: masaüstünde solda, mobilde configurator'ın üstünde -->
       <div class="bx3-caps">
         <div class="bx3-cap bx3-c1">
-          <p class="bx3-cap__eyebrow">360° tasarım</p>
-          <p class="bx3-cap__title">Her açıdan <br>kusursuz.</p>
+          <p class="bx3-cap__eyebrow" data-content="showroom.cap1.eyebrow" set:html={html('showroom.cap1.eyebrow')}></p>
+          <p class="bx3-cap__title" data-content="showroom.cap1.title" set:html={html('showroom.cap1.title')}></p>
         </div>
         <div class="bx3-cap bx3-c2">
-          <p class="bx3-cap__eyebrow">Çift yönlü fermuar</p>
-          <p class="bx3-cap__title">Üç kenardan <br>açılır.</p>
+          <p class="bx3-cap__eyebrow" data-content="showroom.cap2.eyebrow" set:html={html('showroom.cap2.eyebrow')}></p>
+          <p class="bx3-cap__title" data-content="showroom.cap2.title" set:html={html('showroom.cap2.title')}></p>
         </div>
         <div class="bx3-cap bx3-c3">
-          <p class="bx3-cap__eyebrow">4,4 cm</p>
-          <p class="bx3-cap__title">İnce profil. <br>Her çantaya sığar.</p>
+          <p class="bx3-cap__eyebrow" data-content="showroom.cap3.eyebrow" set:html={html('showroom.cap3.eyebrow')}></p>
+          <p class="bx3-cap__title" data-content="showroom.cap3.title" set:html={html('showroom.cap3.title')}></p>
         </div>
       </div>
 
@@ -119,16 +122,16 @@ import Base from '../layouts/Base.astro';
     <section class="bx-feat bx-feat--order" aria-labelledby="h-duzen">
       <div class="bx-split">
         <div class="bx-split__text">
-          <p class="bx-reveal bx-eyebrow">Düzen</p>
-          <h2 id="h-duzen" class="bx-reveal bx-r2 bx-h2">Her şeyin<br>yeri belli.</h2>
-          <p class="bx-reveal bx-r3 bx-body bx-split__body">Altı ayrı bölme, her eşya için özel bir yer. Fermuarı aç, aradığın şey <strong>tam önünde</strong>.</p>
+          <p class="bx-reveal bx-eyebrow" data-content="order.eyebrow" set:html={html('order.eyebrow')}></p>
+          <h2 id="h-duzen" class="bx-reveal bx-r2 bx-h2" data-content="order.title" set:html={html('order.title')}></h2>
+          <p class="bx-reveal bx-r3 bx-body bx-split__body" data-content="order.body" set:html={html('order.body')}></p>
         </div>
         <div class="bx-reveal bx-split__media bx-order-card">
           <ul class="bx-parallax bx-order" aria-label="Bölmeler">
-            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: var(--accent)"></span><span class="bx-order__name">Laptop bölmesi</span><span class="bx-order__meta">16"'ya kadar</span></li>
-            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: #C8B48F"></span><span class="bx-order__name">Tablet cebi</span><span class="bx-order__meta">13"</span></li>
-            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: #1D1D1F"></span><span class="bx-order__name">Belge cebi</span><span class="bx-order__meta">A4</span></li>
-            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: #6E6E73"></span><span class="bx-order__name">Kablo &amp; kalem</span><span class="bx-order__meta">3 yuva</span></li>
+            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: var(--accent)"></span><span class="bx-order__name" data-content="order.item1.name" set:html={html('order.item1.name')}></span><span class="bx-order__meta" data-content="order.item1.meta" set:html={html('order.item1.meta')}></span></li>
+            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: #C8B48F"></span><span class="bx-order__name" data-content="order.item2.name" set:html={html('order.item2.name')}></span><span class="bx-order__meta" data-content="order.item2.meta" set:html={html('order.item2.meta')}></span></li>
+            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: #1D1D1F"></span><span class="bx-order__name" data-content="order.item3.name" set:html={html('order.item3.name')}></span><span class="bx-order__meta" data-content="order.item3.meta" set:html={html('order.item3.meta')}></span></li>
+            <li class="bx-order__row"><span class="bx-order__dot" style="--dot: #6E6E73"></span><span class="bx-order__name" data-content="order.item4.name" set:html={html('order.item4.name')}></span><span class="bx-order__meta" data-content="order.item4.meta" set:html={html('order.item4.meta')}></span></li>
           </ul>
         </div>
       </div>
@@ -145,11 +148,11 @@ import Base from '../layouts/Base.astro';
           </picture>
         </div>
         <div class="bx-pin-head">
-          <p class="bx-eyebrow">Malzeme</p>
-          <h2 id="h-malzeme" class="bx-material__title">Saffiano deri.<br>Zamansız.</h2>
+          <p class="bx-eyebrow" data-content="material.eyebrow" set:html={html('material.eyebrow')}></p>
+          <h2 id="h-malzeme" class="bx-material__title" data-content="material.title" set:html={html('material.title')}></h2>
         </div>
         <div class="bx-pin-cap">
-          <p>Çizilmeye dayanıklı çapraz dokulu deri, el dikişli kenarlar. Yıllar geçtikçe daha da güzelleşir.</p>
+          <p data-content="material.body" set:html={html('material.body')}></p>
         </div>
       </div>
     </section>
@@ -165,9 +168,9 @@ import Base from '../layouts/Base.astro';
           </picture>
         </div>
         <div class="bx-split__text">
-          <p class="bx-reveal bx-eyebrow bx-eyebrow--ink">Koruma</p>
-          <h2 id="h-koruma" class="bx-reveal bx-r2 bx-h2">Laptopun<br>güvende.</h2>
-          <p class="bx-reveal bx-r3 bx-body bx-split__body">Yüksek yoğunluklu iç dolgu darbeleri emer, mikrofiber astar ekranı çizilmeye karşı korur. Çift yönlü fermuar her iki taraftan da kolayca açılır.</p>
+          <p class="bx-reveal bx-eyebrow bx-eyebrow--ink" data-content="protection.eyebrow" set:html={html('protection.eyebrow')}></p>
+          <h2 id="h-koruma" class="bx-reveal bx-r2 bx-h2" data-content="protection.title" set:html={html('protection.title')}></h2>
+          <p class="bx-reveal bx-r3 bx-body bx-split__body" data-content="protection.body" set:html={html('protection.body')}></p>
         </div>
       </div>
     </section>
@@ -175,24 +178,24 @@ import Base from '../layouts/Base.astro';
     <!-- FEATURE 4: Detaylar -->
     <section class="bx-details" aria-labelledby="h-detaylar">
       <div class="bx-center-head">
-        <p class="bx-reveal bx-eyebrow">Detaylar</p>
-        <h2 id="h-detaylar" class="bx-reveal bx-r2 bx-h2c">İnce profil.<br>Büyük kapasite.</h2>
+        <p class="bx-reveal bx-eyebrow" data-content="details.eyebrow" set:html={html('details.eyebrow')}></p>
+        <h2 id="h-detaylar" class="bx-reveal bx-r2 bx-h2c" data-content="details.title" set:html={html('details.title')}></h2>
       </div>
       <dl class="bx-stats">
         <div class="bx-reveal bx-stat">
-          <dt class="bx-stat__label">Laptop uyumu</dt>
+          <dt class="bx-stat__label" data-content="details.stat1.label" set:html={html('details.stat1.label')}></dt>
           <dd class="bx-stat__num">16<span>inç</span></dd>
-          <dd class="bx-stat__text">13", 14" ve 16" laptoplara tam oturur.</dd>
+          <dd class="bx-stat__text" data-content="details.stat1.text" set:html={html('details.stat1.text')}></dd>
         </div>
         <div class="bx-reveal bx-r2 bx-stat">
-          <dt class="bx-stat__label">Bölme</dt>
+          <dt class="bx-stat__label" data-content="details.stat2.label" set:html={html('details.stat2.label')}></dt>
           <dd class="bx-stat__num">6</dd>
-          <dd class="bx-stat__text">Laptop, tablet, belge, kablo, kalem ve kartlar için ayrı yerler.</dd>
+          <dd class="bx-stat__text" data-content="details.stat2.text" set:html={html('details.stat2.text')}></dd>
         </div>
         <div class="bx-reveal bx-r3 bx-stat">
-          <dt class="bx-stat__label">Ağırlık</dt>
+          <dt class="bx-stat__label" data-content="details.stat3.label" set:html={html('details.stat3.label')}></dt>
           <dd class="bx-stat__num">780<span>g</span></dd>
-          <dd class="bx-stat__text">Tüm gün taşıyabileceğin kadar hafif, yıllarca dayanacak kadar sağlam.</dd>
+          <dd class="bx-stat__text" data-content="details.stat3.text" set:html={html('details.stat3.text')}></dd>
         </div>
       </dl>
     </section>
@@ -200,9 +203,9 @@ import Base from '../layouts/Base.astro';
     <!-- COLORS -->
     <section id="colors" class="bx-colors" aria-labelledby="h-renkler">
       <div class="bx-center-head">
-        <p class="bx-reveal bx-eyebrow bx-eyebrow--ink">Renkler</p>
-        <h2 id="h-renkler" class="bx-reveal bx-r2 bx-h2c">Üç renk. Tek karakter.</h2>
-        <p class="bx-reveal bx-r3 bx-body bx-colors__body">Her biri aynı özenle, aynı deriden. Tek fark, senin tarzın.</p>
+        <p class="bx-reveal bx-eyebrow bx-eyebrow--ink" data-content="colors.eyebrow" set:html={html('colors.eyebrow')}></p>
+        <h2 id="h-renkler" class="bx-reveal bx-r2 bx-h2c" data-content="colors.title" set:html={html('colors.title')}></h2>
+        <p class="bx-reveal bx-r3 bx-body bx-colors__body" data-content="colors.body" set:html={html('colors.body')}></p>
       </div>
       <div class="bx-colors__grid">
         <figure class="bx-reveal bx-color">
@@ -216,7 +219,7 @@ import Base from '../layouts/Base.astro';
           <figcaption class="bx-color__cap">
             <span aria-hidden="true" class="bx-color__dot" style="--dot: #1C1C1E"></span>
             <span class="bx-color__name">Gece Siyahı</span>
-            <span class="bx-color__desc">Sarı fermuar detayıyla.</span>
+            <span class="bx-color__desc" data-content="colors.black.desc" set:html={html('colors.black.desc')}></span>
           </figcaption>
         </figure>
         <figure class="bx-reveal bx-r2 bx-color">
@@ -230,7 +233,7 @@ import Base from '../layouts/Base.astro';
           <figcaption class="bx-color__cap">
             <span aria-hidden="true" class="bx-color__dot" style="--dot: #8E1B1F"></span>
             <span class="bx-color__name">Bordo</span>
-            <span class="bx-color__desc">Cesur ve zamansız.</span>
+            <span class="bx-color__desc" data-content="colors.red.desc" set:html={html('colors.red.desc')}></span>
           </figcaption>
         </figure>
         <figure class="bx-reveal bx-r3 bx-color">
@@ -244,7 +247,7 @@ import Base from '../layouts/Base.astro';
           <figcaption class="bx-color__cap">
             <span aria-hidden="true" class="bx-color__dot" style="--dot: #1F4A33"></span>
             <span class="bx-color__name">Orman Yeşili</span>
-            <span class="bx-color__desc">Sakin, derin, asil.</span>
+            <span class="bx-color__desc" data-content="colors.green.desc" set:html={html('colors.green.desc')}></span>
           </figcaption>
         </figure>
       </div>
@@ -254,8 +257,8 @@ import Base from '../layouts/Base.astro';
   <!-- CLOSING -->
   <section class="bx-closing" aria-labelledby="h-kapanis">
     <span class="bx-reveal bx-closing__rule" aria-hidden="true"></span>
-    <h2 id="h-kapanis" class="bx-zoom bx-closing__title">Düzen, artık<br>taşınabilir.</h2>
-    <p class="bx-reveal bx-r2 bx-closing__body" data-config="priceText">₺3.499'dan başlayan fiyatlarla. Fuara özel ön sipariş fırsatıyla.</p>
+    <h2 id="h-kapanis" class="bx-zoom bx-closing__title" data-content="closing.title" set:html={html('closing.title')}></h2>
+    <p class="bx-reveal bx-r2 bx-closing__body" data-config="priceText" data-content-attr="data-template={closing.priceTemplate}" data-template={text('closing.priceTemplate')}>₺3.499'dan başlayan fiyatlarla. Fuara özel ön sipariş fırsatıyla.</p>
     <div class="bx-reveal bx-r3 bx-closing__ctas">
       <a href="#experience" class="bx-btn bx-btn--ink">Ön sipariş ver</a>
       <a href="#experience" class="bx-link-md">3D olarak incele ›</a>
