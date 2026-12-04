@@ -1,0 +1,76 @@
+---
+import { COMPANY } from '@bindex/shared';
+
+interface Props {
+  variant: 'full' | 'compact';
+}
+const { variant } = Astro.props;
+const full = variant === 'full';
+const reveal = full ? 'bx-reveal ' : '';
+const year = new Date().getFullYear();
+---
+<footer id="contact" class:list={['bx-footer', { 'bx-footer--compact': !full }]}>
+  <div class="bx-footer__top">
+    <div class={`${reveal}bx-footer__brand`}>
+      <div class="bx-footer__logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="12.5" y="1.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="1.5" y="12.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="12.5" y="12.5" width="8" height="8" rx="2" fill="var(--accent)"/></svg>
+        <span>BINDEX</span>
+      </div>
+      <p class="bx-footer__tagline">Her şey, tek fermuarda.</p>
+      <p class="bx-footer__desc">Laptop, tablet ve belgeler için premium organizer.</p>
+    </div>
+
+    <nav class={`${reveal}${full ? 'bx-r2 ' : ''}bx-footer__nav`} aria-label="Alt menü">
+      <div class="bx-footer__col">
+        <p class="bx-footer__head">Ürün</p>
+        <a href={full ? '#features' : '/#features'}>Özellikler</a>
+        <a href={full ? '#experience' : '/#experience'}>3D inceleme</a>
+        <a href={full ? '#colors' : '/#colors'}>Renkler</a>
+      </div>
+      <div class="bx-footer__col">
+        <p class="bx-footer__head">Yardım</p>
+        <a href="/siparis-takip">Sipariş takibi</a>
+        <a href="/sss">Sıkça sorulan sorular</a>
+        <a href="/yasal/iade-ve-degisim">İade ve değişim</a>
+        <a href="/iletisim">İletişim formu</a>
+      </div>
+      <div class="bx-footer__col">
+        <p class="bx-footer__head">İletişim</p>
+        <a href={`mailto:${COMPANY.email}`} data-config="email">{COMPANY.email}</a>
+        <a href="#contact" data-config="instagram" rel="noopener">Instagram</a>
+        <a href="#contact" data-config="linkedin" rel="noopener">LinkedIn</a>
+      </div>
+      {full && (
+        <div class="bx-footer__col">
+          <p class="bx-footer__head">Fuar</p>
+          <p class="bx-footer__info" data-config="fairLocation">Hol 3 · Stand B12</p>
+          <p class="bx-footer__info" data-config="fairDates">14–17 Kasım 2026</p>
+        </div>
+      )}
+    </nav>
+
+    {full && (
+      <div class="bx-reveal bx-r3 bx-qr">
+        <div class="bx-qr__code" data-qr>
+          <!-- main.ts, config.ts içindeki SITE_URL'den gerçek QR kodunu üretir -->
+          <svg role="img" aria-label="Site linki QR kodu" width="132" height="132" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#FFFFFF"/><path fill="#1D1D1F" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#FFFFFF" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="#1D1D1F" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"/></svg>
+        </div>
+        <div class="bx-qr__text">
+          <p class="bx-qr__title">Telefonunla aç.</p>
+          <p class="bx-qr__desc">QR'ı okut, BINDEX yanında gelsin.</p>
+          <a href="https://bindextr.com/" class="bx-qr__link" data-config="siteLink">bindextr.com ›</a>
+        </div>
+      </div>
+    )}
+  </div>
+
+  <div class="bx-footer__bottom">
+    <span>© {year} {COMPANY.brand}. Tüm hakları saklıdır.</span>
+    <nav class="bx-footer__legal" aria-label="Yasal metinler">
+      <a href="/yasal/mesafeli-satis-sozlesmesi">Mesafeli Satış Sözleşmesi</a>
+      <a href="/yasal/on-bilgilendirme-formu">Ön Bilgilendirme</a>
+      <a href="/yasal/kvkk-aydinlatma-metni">KVKK</a>
+      <a href="/yasal/gizlilik-ve-cerez-politikasi">Gizlilik ve Çerezler</a>
+    </nav>
+  </div>
+</footer>

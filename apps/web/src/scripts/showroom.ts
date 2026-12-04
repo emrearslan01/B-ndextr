@@ -8,11 +8,27 @@
 // as the section pins.
 // ==========================================================================
 
-import { COLORS, PULLS, DEFAULT_SELECTION, SHOWROOM } from './config.js';
-import { pinProgress } from './scroll-fx.js';
+import { COLORS, PULLS, DEFAULT_SELECTION, SHOWROOM, type LeatherColor, type PullColor } from './config';
+import { pinProgress } from './scroll-fx';
+
+// Three.js r149 is loaded at runtime as a UMD global (vendor/three.min.js). That build
+// ships no type declarations, so the scene code below treats the library as untyped.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Three = any;
+declare global {
+  interface Window {
+    THREE?: Three;
+  }
+}
+
+/** Detail of the `bx:selection` event the configurator dispatches on every change. */
+export interface Selection {
+  color: LeatherColor;
+  pull: PullColor;
+}
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 function hasWebGL() {
   try {
@@ -21,9 +37,9 @@ function hasWebGL() {
   } catch (_) { return false; }
 }
 
-function loadScript(src) {
+function loadScript(src: string): Promise<void> {
   if (window.THREE) return Promise.resolve();
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src; s.async = true;
     s.onload = () => resolve();
@@ -35,15 +51,15 @@ function loadScript(src) {
 // --------------------------------------------------------------------------
 // Configurator (UI) — works with or without WebGL
 // --------------------------------------------------------------------------
-function createConfigurator(section, onChange) {
+function createConfigurator(section: HTMLElement, onChange: (color: LeatherColor, pull: PullColor) => void) {
   const state = { ...DEFAULT_SELECTION };
-  const colorWrap = section.querySelector('[data-swatches="colors"]');
-  const pullWrap = section.querySelector('[data-swatches="pulls"]');
-  const colorName = section.querySelector('[data-bind="colorName"]');
-  const pullName = section.querySelector('[data-bind="pullName"]');
+  const colorWrap = section.querySelector<HTMLElement>('[data-swatches="colors"]')!;
+  const pullWrap = section.querySelector<HTMLElement>('[data-swatches="pulls"]')!;
+  const colorName = section.querySelector<HTMLElement>('[data-bind="colorName"]')!;
+  const pullName = section.querySelector<HTMLElement>('[data-bind="pullName"]')!;
   const live = section.querySelector('[data-bind="liveStatus"]');
 
-  const makeButton = (item, kind) => {
+  const makeButton = (item: LeatherColor | PullColor, kind: 'color' | 'pull') => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'bx3-swatch' + (kind === 'pull' ? ' bx3-swatch--pull' : '');
@@ -62,29 +78,31 @@ function createConfigurator(section, onChange) {
   };
 
   // Arrow keys move focus within a swatch group (Tab still moves between groups)
-  const roving = (wrap) => wrap.addEventListener('keydown', (e) => {
-    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    if (!(e.key in keys)) return;
+  const roving = (wrap: HTMLElement) => wrap.addEventListener('keydown', (e) => {
+    const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    const step = keys[e.key];
+    if (step === undefined) return;
     const btns = Array.from(wrap.querySelectorAll('button'));
-    const i = btns.indexOf(document.activeElement);
+    const i = btns.indexOf(document.activeElement as HTMLButtonElement);
     if (i < 0) return;
     e.preventDefault();
-    btns[(i + keys[e.key] + btns.length) % btns.length].focus();
+    btns[(i + step + btns.length) % btns.length]?.focus();
   });
 
   colorWrap.replaceChildren(...COLORS.map((c) => makeButton(c, 'color')));
   pullWrap.replaceChildren(...PULLS.map((p) => makeButton(p, 'pull')));
   roving(colorWrap); roving(pullWrap);
 
-  function render(announce) {
-    const c = COLORS.find((x) => x.id === state.color) || COLORS[0];
-    const p = PULLS.find((x) => x.id === state.pull) || PULLS[0];
+  function render(announce: boolean) {
+    const c = COLORS.find((x) => x.id === state.color) ?? COLORS[0]!;
+    const p = PULLS.find((x) => x.id === state.pull) ?? PULLS[0]!;
     colorWrap.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === c.id)));
     pullWrap.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
     colorName.textContent = c.name;
     pullName.textContent = p.name;
     if (announce && live) live.textContent = `Seçim: ${c.name}, ${p.name} çekecek`;
     onChange(c, p);
+    section.dispatchEvent(new CustomEvent<Selection>('bx:selection', { detail: { color: c, pull: p }, bubbles: true }));
   }
 
   return { render, get state() { return state; } };
@@ -93,9 +111,9 @@ function createConfigurator(section, onChange) {
 // --------------------------------------------------------------------------
 // Procedural textures (generated on a 2D canvas)
 // --------------------------------------------------------------------------
-function saffianoBump(T) {
+function saffianoBump(T: Three) {
   const tc = document.createElement('canvas'); tc.width = tc.height = 512;
-  const g = tc.getContext('2d');
+  const g = tc.getContext('2d')!;
   g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 14000; i++) {
     const x = Math.random() * 512, y = Math.random() * 512, l = 3 + Math.random() * 7, d = Math.random() < 0.5 ? 1 : -1;
@@ -108,16 +126,16 @@ function saffianoBump(T) {
   return bump;
 }
 
-function oakFloor(T) {
+function oakFloor(T: Three) {
   const wc = document.createElement('canvas'); wc.width = wc.height = 1024;
-  const wg = wc.getContext('2d');
+  const wg = wc.getContext('2d')!;
   const planks = 8, pw = 1024 / planks;
-  const tones = [[184, 140, 96], [172, 128, 86], [194, 152, 106], [163, 121, 80], [178, 136, 92], [189, 146, 100]];
+  const tones: Array<[number, number, number]> = [[184, 140, 96], [172, 128, 86], [194, 152, 106], [163, 121, 80], [178, 136, 92], [189, 146, 100]];
   for (let i = 0; i < planks; i++) {
     let y0 = -Math.random() * 600;
     while (y0 < 1024) {
       const len = 380 + Math.random() * 520;
-      const tone = tones[Math.floor(Math.random() * tones.length)];
+      const tone = tones[Math.floor(Math.random() * tones.length)]!;
       const j = (Math.random() - 0.5) * 14;
       wg.fillStyle = 'rgb(' + Math.round(tone[0] + j) + ',' + Math.round(tone[1] + j) + ',' + Math.round(tone[2] + j) + ')';
       wg.fillRect(i * pw, y0, pw, len);
@@ -154,9 +172,9 @@ function oakFloor(T) {
   return wood;
 }
 
-function logoTexture(T) {
+function logoTexture(T: Three) {
   const lc = document.createElement('canvas'); lc.width = 512; lc.height = 64;
-  const lg = lc.getContext('2d');
+  const lg = lc.getContext('2d')!;
   lg.fillStyle = 'rgba(255,255,255,0.9)'; lg.font = '700 34px Inter, -apple-system, sans-serif'; lg.textBaseline = 'middle';
   const word = 'BINDEX', sp = 16; let total = 0;
   for (const ch of word) total += lg.measureText(ch).width + sp;
@@ -165,9 +183,9 @@ function logoTexture(T) {
   return new T.CanvasTexture(lc);
 }
 
-function contactShadowTexture(T) {
+function contactShadowTexture(T: Three) {
   const sc = document.createElement('canvas'); sc.width = sc.height = 256;
-  const sg = sc.getContext('2d');
+  const sg = sc.getContext('2d')!;
   const grd = sg.createRadialGradient(128, 128, 0, 128, 128, 128);
   grd.addColorStop(0, 'rgba(40,24,10,0.55)'); grd.addColorStop(0.5, 'rgba(40,24,10,0.18)'); grd.addColorStop(1, 'rgba(40,24,10,0)');
   sg.fillStyle = grd; sg.fillRect(0, 0, 256, 256);
@@ -178,7 +196,7 @@ function contactShadowTexture(T) {
 // Procedural product model. Replace with a GLTF model via SHOWROOM.modelUrl
 // (see README). Returns a Group centred on the origin, ~2.7 × 4.0 units.
 // --------------------------------------------------------------------------
-function rr(T, w, h, r) {
+function rr(T: Three, w: number, h: number, r: number) {
   const s = new T.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
   s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
@@ -187,9 +205,9 @@ function rr(T, w, h, r) {
   return s;
 }
 
-function buildCase(T, mats, bump) {
+function buildCase(T: Three, mats: Record<'leather' | 'band' | 'teeth' | 'metal' | 'pullMat', Three>) {
   const { leather, band, teeth, metal, pullMat } = mats;
-  const slab = (w, h, r, depth, bev) => {
+  const slab = (w: number, h: number, r: number, depth: number, bev: number) => {
     const geo = new T.ExtrudeGeometry(rr(T, w - bev * 2, h - bev * 2, Math.max(r - bev, 0.02)), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 28 });
     geo.center(); return geo;
   };
@@ -206,7 +224,7 @@ function buildCase(T, mats, bump) {
   tapeGeo.center();
   model.add(new T.Mesh(tapeGeo, band));
   // zipper teeth
-  const pts = rr(T, W - 0.035, H - 0.035, R - 0.015).getSpacedPoints(420).map((p) => new T.Vector3(p.x, p.y, 0));
+  const pts = rr(T, W - 0.035, H - 0.035, R - 0.015).getSpacedPoints(420).map((p: Three) => new T.Vector3(p.x, p.y, 0));
   const curve = new T.CatmullRomCurve3(pts, true);
   model.add(new T.Mesh(new T.TubeGeometry(curve, 420, 0.026, 8, true), teeth));
 
@@ -221,8 +239,8 @@ function buildCase(T, mats, bump) {
   pocket.position.set(0, pY, 0.445); model.add(pocket);
 
   // stitching
-  const stitch = (w, h, r, y, z) => {
-    const sp = rr(T, w, h, r).getSpacedPoints(360).map((p) => new T.Vector3(p.x, p.y + y, z));
+  const stitch = (w: number, h: number, r: number, y: number, z: number) => {
+    const sp = rr(T, w, h, r).getSpacedPoints(360).map((p: Three) => new T.Vector3(p.x, p.y + y, z));
     const geo = new T.BufferGeometry().setFromPoints(sp);
     const line = new T.LineLoop(geo, new T.LineDashedMaterial({ color: 0xffffff, dashSize: 0.045, gapSize: 0.035, transparent: true, opacity: 0.28 }));
     line.computeLineDistances(); model.add(line);
@@ -241,16 +259,16 @@ function buildCase(T, mats, bump) {
   tab.rotation.y = Math.PI / 2; tab.position.set(-W / 2 - 0.07, -H / 2 + 0.16, 0); tab.rotation.z = 0.08;
   model.add(tab);
 
-  model.traverse((o) => { if (o.isMesh && o !== logo) o.castShadow = true; });
+  model.traverse((o: Three) => { if (o.isMesh && o !== logo) o.castShadow = true; });
   return model;
 }
 
 // --------------------------------------------------------------------------
 // Scene
 // --------------------------------------------------------------------------
-async function createScene(canvas, section) {
-  const T = window.THREE;
-  const lin = (hex) => new T.Color(hex).convertSRGBToLinear();
+async function createScene(canvas: HTMLCanvasElement, section: HTMLElement) {
+  const T: Three = window.THREE;
+  const lin = (hex: number) => new T.Color(hex).convertSRGBToLinear();
   const mobileGPU = Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth < 700;
 
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -269,7 +287,7 @@ async function createScene(canvas, section) {
   const pm = new T.PMREMGenerator(renderer);
   const env = new T.Scene();
   env.add(new T.Mesh(new T.BoxGeometry(30, 30, 30), new T.MeshBasicMaterial({ color: new T.Color(0.35, 0.34, 0.33), side: T.BackSide })));
-  const soft = (w, h, c, x, y, z, rx, ry) => {
+  const soft = (w: number, h: number, c: Three, x: number, y: number, z: number, rx: number, ry: number) => {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide }));
     m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
   };
@@ -279,7 +297,7 @@ async function createScene(canvas, section) {
   soft(10, 3, new T.Color(1.6, 1.6, 1.6), 0, -1, 12, 0, 0);
   scene.environment = pm.fromScene(env, 0.04).texture;
   pm.dispose();
-  env.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  env.traverse((o: Three) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
 
   // pendant spotlight (position set in resize so the lamp sits at the top of the frame)
   const SPOT_ANGLE = 0.36;
@@ -307,7 +325,7 @@ async function createScene(canvas, section) {
   };
 
   const spin = new T.Group();
-  const model = buildCase(T, mats, bump);
+  const model = buildCase(T, mats);
   model.position.y = 0.1;
   spin.add(model);
   scene.add(spin);
@@ -364,11 +382,11 @@ async function createScene(canvas, section) {
     start: performance.now(),
     target: { leather: lin(0x1E1E20), band: lin(0x111112), pull: lin(0xE9B21B) }
   };
-  const cleanup = [];
+  const cleanup: Array<() => void> = [];
 
   // ---- sizing
   const resize = () => {
-    const r = canvas.parentElement.getBoundingClientRect();
+    const r = canvas.parentElement!.getBoundingClientRect();
     const w = Math.max(1, r.width), h = Math.max(1, r.height);
     // cap pixel ratio (≤2) and total pixel budget (~4K) so fair TVs stay smooth
     const budget = Math.sqrt(8.3e6 / (w * h));
@@ -398,8 +416,8 @@ async function createScene(canvas, section) {
     if (!t.running) renderer.render(scene, camera);
   };
   resize();
-  if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(resize); ro.observe(canvas.parentElement!);
     cleanup.push(() => ro.disconnect());
   } else {
     window.addEventListener('resize', resize);
@@ -408,12 +426,12 @@ async function createScene(canvas, section) {
 
   // ---- drag to rotate (touch: horizontal only — vertical swipes keep scrolling the page)
   let lastX = 0, lastY = 0, pointerType = 'mouse';
-  const down = (e) => {
+  const down = (e: PointerEvent) => {
     if (e.button !== undefined && e.button !== 0) return;
     t.dragging = true; pointerType = e.pointerType; lastX = e.clientX; lastY = e.clientY; t.vel = 0;
     try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
   };
-  const move = (e) => {
+  const move = (e: PointerEvent) => {
     if (!t.dragging) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
     t.dragYaw += dx * 0.009; t.vel = dx * 0.009;
@@ -471,25 +489,29 @@ async function createScene(canvas, section) {
 
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
-      t.visible = es[0].isIntersecting;
-      t.visible ? start() : stop();
+      t.visible = es[0]?.isIntersecting ?? false;
+      if (t.visible) start();
+      else stop();
     });
     io.observe(canvas);
     cleanup.push(() => io.disconnect());
   } else {
     t.visible = true;
   }
-  const onVis = () => (document.hidden ? stop() : start());
+  const onVis = () => {
+    if (document.hidden) stop();
+    else start();
+  };
   document.addEventListener('visibilitychange', onVis);
   cleanup.push(() => document.removeEventListener('visibilitychange', onVis));
 
   // WebGL context loss (e.g. GPU reset on a fair kiosk): stop cleanly
-  const onLost = (e) => { e.preventDefault(); stop(); };
+  const onLost = (e: Event) => { e.preventDefault(); stop(); };
   canvas.addEventListener('webglcontextlost', onLost);
   cleanup.push(() => canvas.removeEventListener('webglcontextlost', onLost));
 
   return {
-    setColors(color, pull, immediate) {
+    setColors(color: LeatherColor, pull: PullColor, immediate: boolean) {
       t.target = { leather: lin(color.leather), band: lin(color.band), pull: lin(pull.hex) };
       if (immediate) {
         mats.leather.color.copy(t.target.leather);
@@ -506,13 +528,13 @@ async function createScene(canvas, section) {
 // --------------------------------------------------------------------------
 // Public entry
 // --------------------------------------------------------------------------
-export function initShowroom(section) {
+export function initShowroom(section: HTMLElement | null): void {
   if (!section) return;
-  const stage = section.querySelector('.bx3-stage');
-  const canvas = section.querySelector('.bx3-canvas');
-  const fallback = section.querySelector('.bx3-fallback');
-  let scene = null;
-  let current = null;
+  const stage = section.querySelector<HTMLElement>('.bx3-stage')!;
+  const canvas = section.querySelector<HTMLCanvasElement>('.bx3-canvas')!;
+  const fallback = section.querySelector<HTMLElement>('.bx3-fallback')!;
+  let scene: Awaited<ReturnType<typeof createScene>> | null = null;
+  let current: Selection | null = null;
 
   const showFallback = () => {
     stage.classList.add('bx3--fallback');
@@ -539,7 +561,7 @@ export function initShowroom(section) {
     try {
       await loadScript(SHOWROOM.threeSrc);
       scene = await createScene(canvas, section);
-      scene.setColors(current.color, current.pull, true);
+      if (current) scene.setColors(current.color, current.pull, true);
     } catch (e) {
       console.warn('BINDEX 3D init failed, showing photo fallback', e);
       showFallback();

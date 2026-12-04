@@ -1,14 +1,13 @@
-<!doctype html>
-<html lang="tr" class="no-js">
-<head>
-<meta charset="utf-8">
-<script>document.documentElement.classList.remove('no-js')</script>
-<script nomodule>document.documentElement.classList.add('no-js')</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BINDEX — Her şey, tek fermuarda. Premium deri organizer</title>
-<meta name="description" content="BINDEX: laptop, tablet, belgeler ve kablolar için Saffiano dokulu premium deri organizer. 16 inç uyum, 6 bölme, 780 g. Gece Siyahı, Bordo ve Orman Yeşili.">
-<meta name="theme-color" content="#FFFFFF">
-<meta name="color-scheme" content="light">
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="BINDEX — Her şey, tek fermuarda. Premium deri organizer"
+  description="BINDEX: laptop, tablet, belgeler ve kablolar için Saffiano dokulu premium deri organizer. 16 inç uyum, 6 bölme, 780 g. Gece Siyahı, Bordo ve Orman Yeşili."
+  footer="full"
+  logoHref="#top"
+>
+<Fragment slot="head">
 <link rel="canonical" href="https://bindextr.com/">
 
 <meta property="og:type" content="website">
@@ -26,33 +25,10 @@
 <meta name="twitter:description" content="Laptop, tablet, belgeler ve kablolar için premium deri organizer.">
 <meta name="twitter:image" content="https://bindextr.com/assets/img/og-image.jpg">
 <meta name="twitter:image:alt" content="BINDEX organizer siyah, bordo ve yeşil renklerde">
-
-<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-
-<link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/avif" fetchpriority="high"
-  imagesrcset="assets/img/bindex-colors-640.avif 640w, assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w"
+  imagesrcset="/assets/img/bindex-colors-640.avif 640w, /assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w"
   imagesizes="(min-width: 1240px) 1200px, calc(100vw - 40px)">
-<link rel="stylesheet" href="css/style.css">
-<link rel="modulepreload" href="js/main.js">
-<script type="module" src="js/main.js"></script>
-</head>
-<body>
-<a class="skip-link" href="#main">İçeriğe geç</a>
-
-<div class="bx-root">
-
-  <!-- NAV -->
-  <header class="bx-nav">
-    <a href="#top" aria-label="BINDEX ana sayfa" class="bx-nav__logo">
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="12.5" y="1.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="12.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="12.5" y="12.5" width="8" height="8" rx="2" fill="var(--accent)"/></svg>
-      <span>BINDEX</span>
-    </a>
-  </header>
+</Fragment>
 
   <main id="main">
 
@@ -68,9 +44,9 @@
     </div>
     <div class="bx-hero-out bx-hero__media">
       <picture>
-        <source type="image/avif" srcset="assets/img/bindex-colors-640.avif 640w, assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1240px) 1200px, calc(100vw - 40px)">
-        <source type="image/webp" srcset="assets/img/bindex-colors-640.webp 640w, assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1240px) 1200px, calc(100vw - 40px)">
-        <img src="assets/img/bindex-colors.png" width="1774" height="887" fetchpriority="high" decoding="async" alt="BINDEX organizer siyah, bordo ve yeşil renklerde">
+        <source type="image/avif" srcset="/assets/img/bindex-colors-640.avif 640w, /assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1240px) 1200px, calc(100vw - 40px)">
+        <source type="image/webp" srcset="/assets/img/bindex-colors-640.webp 640w, /assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1240px) 1200px, calc(100vw - 40px)">
+        <img src="/assets/img/bindex-colors.png" width="1774" height="887" fetchpriority="high" decoding="async" alt="BINDEX organizer siyah, bordo ve yeşil renklerde">
       </picture>
     </div>
   </section>
@@ -90,9 +66,9 @@
       <!-- WebGL yoksa zarif fallback: ürün fotoğrafı, seçilen renge kayar -->
       <div class="bx3-fallback" hidden>
         <picture>
-          <source type="image/avif" srcset="assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 900px) 1400px, 300vw">
-          <source type="image/webp" srcset="assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 900px) 1400px, 300vw">
-          <img src="assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX organizer, seçili renk">
+          <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 900px) 1400px, 300vw">
+          <source type="image/webp" srcset="/assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 900px) 1400px, 300vw">
+          <img src="/assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX organizer, seçili renk">
         </picture>
       </div>
 
@@ -127,6 +103,10 @@
             <p class="bx3-opt__label" id="bx-pull-label">ÇEKECEK · <span class="bx3-opt__value" data-bind="pullName">Sarı</span></p>
             <div class="bx3-swatches" role="group" aria-labelledby="bx-pull-label" data-swatches="pulls"></div>
           </div>
+          <div class="bx3-buy" data-offer hidden>
+            <p class="bx3-buy__price"><span data-offer-price></span> <span class="bx3-buy__status" data-offer-status></span></p>
+            <button type="button" class="bx-btn bx-btn--accent bx3-buy__btn" data-offer-add disabled>Sepete ekle</button>
+          </div>
         </div>
         <p class="sr-only" aria-live="polite" data-bind="liveStatus"></p>
       </div>
@@ -159,9 +139,9 @@
       <div class="bx-pin-stage">
         <div class="bx-grow">
           <picture>
-            <source type="image/avif" srcset="assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(orientation: portrait) 200vh, 100vw">
-            <source type="image/webp" srcset="assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(orientation: portrait) 200vh, 100vw">
-            <img src="assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="Bordo Saffiano deri BINDEX yakın plan">
+            <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(orientation: portrait) 200vh, 100vw">
+            <source type="image/webp" srcset="/assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(orientation: portrait) 200vh, 100vw">
+            <img src="/assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="Bordo Saffiano deri BINDEX yakın plan">
           </picture>
         </div>
         <div class="bx-pin-head">
@@ -179,9 +159,9 @@
       <div class="bx-split bx-split--reverse">
         <div class="bx-reveal bx-split__media bx-photo-card">
           <picture>
-            <source type="image/avif" srcset="assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1000px) 900px, calc(170vw - 60px)">
-            <source type="image/webp" srcset="assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1000px) 900px, calc(170vw - 60px)">
-            <img class="bx-kb" style="object-position: 0% 50%" src="assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="Siyah BINDEX, sarı fermuar detayı">
+            <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1000px) 900px, calc(170vw - 60px)">
+            <source type="image/webp" srcset="/assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1000px) 900px, calc(170vw - 60px)">
+            <img class="bx-kb" style="object-position: 0% 50%" src="/assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="Siyah BINDEX, sarı fermuar detayı">
           </picture>
         </div>
         <div class="bx-split__text">
@@ -228,9 +208,9 @@
         <figure class="bx-reveal bx-color">
           <div class="bx-color__media">
             <picture>
-              <source type="image/avif" srcset="assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
-              <source type="image/webp" srcset="assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
-              <img class="bx-kb" style="object-position: 0% 50%" src="assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX Gece Siyahı">
+              <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
+              <source type="image/webp" srcset="/assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
+              <img class="bx-kb" style="object-position: 0% 50%" src="/assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX Gece Siyahı">
             </picture>
           </div>
           <figcaption class="bx-color__cap">
@@ -242,9 +222,9 @@
         <figure class="bx-reveal bx-r2 bx-color">
           <div class="bx-color__media">
             <picture>
-              <source type="image/avif" srcset="assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
-              <source type="image/webp" srcset="assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
-              <img class="bx-kb" style="object-position: 50% 50%" src="assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX Bordo">
+              <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
+              <source type="image/webp" srcset="/assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
+              <img class="bx-kb" style="object-position: 50% 50%" src="/assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX Bordo">
             </picture>
           </div>
           <figcaption class="bx-color__cap">
@@ -256,9 +236,9 @@
         <figure class="bx-reveal bx-r3 bx-color">
           <div class="bx-color__media">
             <picture>
-              <source type="image/avif" srcset="assets/img/bindex-colors-1024.avif 1024w, assets/img/bindex-colors-1440.avif 1440w, assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
-              <source type="image/webp" srcset="assets/img/bindex-colors-1024.webp 1024w, assets/img/bindex-colors-1440.webp 1440w, assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
-              <img class="bx-kb" style="object-position: 100% 50%" src="assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX Orman Yeşili">
+              <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1440.avif 1440w, /assets/img/bindex-colors-1774.avif 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
+              <source type="image/webp" srcset="/assets/img/bindex-colors-1024.webp 1024w, /assets/img/bindex-colors-1440.webp 1440w, /assets/img/bindex-colors-1774.webp 1774w" sizes="(min-width: 1120px) 1100px, (min-width: 800px) calc(100vw - 40px), calc(340vw - 140px)">
+              <img class="bx-kb" style="object-position: 100% 50%" src="/assets/img/bindex-colors.png" width="1774" height="887" loading="lazy" decoding="async" alt="BINDEX Orman Yeşili">
             </picture>
           </div>
           <figcaption class="bx-color__cap">
@@ -277,63 +257,14 @@
     <h2 id="h-kapanis" class="bx-zoom bx-closing__title">Düzen, artık<br>taşınabilir.</h2>
     <p class="bx-reveal bx-r2 bx-closing__body" data-config="priceText">₺3.499'dan başlayan fiyatlarla. Fuara özel ön sipariş fırsatıyla.</p>
     <div class="bx-reveal bx-r3 bx-closing__ctas">
-      <a href="#contact" class="bx-btn bx-btn--ink">Ön sipariş ver</a>
+      <a href="#experience" class="bx-btn bx-btn--ink">Ön sipariş ver</a>
       <a href="#experience" class="bx-link-md">3D olarak incele ›</a>
     </div>
   </section>
 
   </main>
 
-  <!-- FOOTER -->
-  <footer id="contact" class="bx-footer">
-    <div class="bx-footer__top">
-      <div class="bx-reveal bx-footer__brand">
-        <div class="bx-footer__logo">
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="12.5" y="1.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="1.5" y="12.5" width="8" height="8" rx="2" stroke="#1D1D1F" stroke-width="1.6"/><rect x="12.5" y="12.5" width="8" height="8" rx="2" fill="var(--accent)"/></svg>
-          <span>BINDEX</span>
-        </div>
-        <p class="bx-footer__tagline">Her şey, tek fermuarda.</p>
-        <p class="bx-footer__desc">Laptop, tablet ve belgeler için premium organizer.</p>
-      </div>
-
-      <nav class="bx-reveal bx-r2 bx-footer__nav" aria-label="Alt menü">
-        <div class="bx-footer__col">
-          <p class="bx-footer__head">Ürün</p>
-          <a href="#features">Özellikler</a>
-          <a href="#experience">3D inceleme</a>
-          <a href="#colors">Renkler</a>
-        </div>
-        <div class="bx-footer__col">
-          <p class="bx-footer__head">İletişim</p>
-          <a href="mailto:hello@bindex.com" data-config="email">hello@bindex.com</a>
-          <a href="#contact" data-config="instagram" rel="noopener">Instagram</a>
-          <a href="#contact" data-config="linkedin" rel="noopener">LinkedIn</a>
-        </div>
-        <div class="bx-footer__col">
-          <p class="bx-footer__head">Fuar</p>
-          <p class="bx-footer__info" data-config="fairLocation">Hol 3 · Stand B12</p>
-          <p class="bx-footer__info" data-config="fairDates">14–17 Kasım 2026</p>
-        </div>
-      </nav>
-
-      <div class="bx-reveal bx-r3 bx-qr">
-        <div class="bx-qr__code" data-qr>
-          <!-- main.js, config.js içindeki SITE_URL'den gerçek QR kodunu üretir -->
-          <svg role="img" aria-label="Site linki QR kodu" width="132" height="132" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#FFFFFF"/><path fill="#1D1D1F" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"/><path fill="#FFFFFF" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"/><path fill="#1D1D1F" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"/></svg>
-        </div>
-        <div class="bx-qr__text">
-          <p class="bx-qr__title">Telefonunla aç.</p>
-          <p class="bx-qr__desc">QR'ı okut, BINDEX yanında gelsin.</p>
-          <a href="https://bindextr.com/" class="bx-qr__link" data-config="siteLink">bindextr.com ›</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="bx-footer__bottom">
-      <span>© 2026 BINDEX. Tüm hakları saklıdır.</span>
-      <span>Gizlilik · Kullanım Koşulları</span>
-    </div>
-  </footer>
-</div>
-</body>
-</html>
+<script>
+  import '../scripts/main';
+</script>
+</Base>

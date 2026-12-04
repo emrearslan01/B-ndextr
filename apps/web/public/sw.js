@@ -1,30 +1,29 @@
-// BINDEX — service worker: makes the site work offline after the first visit
-// (fair Wi-Fi is unreliable). Bump VERSION whenever you deploy new assets.
-const VERSION = 'bindex-v1';
+// BINDEX — service worker.
+// Caches static, rarely changing files so the landing page works on unreliable
+// fair Wi-Fi. It never touches the API, checkout, order or admin pages: prices,
+// stock and orders must always come from the network.
+const VERSION = 'bindex-v2';
 
 const PRECACHE = [
-  './',
-  'index.html',
-  'css/style.css',
-  'js/main.js',
-  'js/config.js',
-  'js/scroll-fx.js',
-  'js/showroom.js',
-  'vendor/three.min.js',
-  'vendor/qrcode.mjs',
-  'assets/fonts/inter-latin-300-normal.woff2',
-  'assets/fonts/inter-latin-400-normal.woff2',
-  'assets/fonts/inter-latin-500-normal.woff2',
-  'assets/fonts/inter-latin-600-normal.woff2',
-  'assets/fonts/inter-latin-700-normal.woff2',
-  'assets/fonts/inter-latin-ext-300-normal.woff2',
-  'assets/fonts/inter-latin-ext-400-normal.woff2',
-  'assets/fonts/inter-latin-ext-500-normal.woff2',
-  'assets/fonts/inter-latin-ext-600-normal.woff2',
-  'assets/fonts/inter-latin-ext-700-normal.woff2',
-  'assets/icons/favicon.svg',
-  'assets/icons/apple-touch-icon.png'
+  '/vendor/three.min.js',
+  '/css/style.css',
+  '/css/shop.css',
+  '/assets/fonts/inter-latin-300-normal.woff2',
+  '/assets/fonts/inter-latin-400-normal.woff2',
+  '/assets/fonts/inter-latin-500-normal.woff2',
+  '/assets/fonts/inter-latin-600-normal.woff2',
+  '/assets/fonts/inter-latin-700-normal.woff2',
+  '/assets/fonts/inter-latin-ext-300-normal.woff2',
+  '/assets/fonts/inter-latin-ext-400-normal.woff2',
+  '/assets/fonts/inter-latin-ext-500-normal.woff2',
+  '/assets/fonts/inter-latin-ext-600-normal.woff2',
+  '/assets/fonts/inter-latin-ext-700-normal.woff2',
+  '/assets/icons/favicon.svg',
+  '/assets/icons/apple-touch-icon.png',
 ];
+
+// Paths the worker must never serve from cache.
+const NEVER = /^\/(api|admin|odeme|siparis-takip)(\/|$)/;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -32,36 +31,35 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
+
+const put = (req, res) => {
+  if (res.ok && res.type === 'basic') {
+    const copy = res.clone();
+    caches.open(VERSION).then((c) => c.put(req, copy));
+  }
+  return res;
+};
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || NEVER.test(url.pathname)) return;
 
-  // Fingerprint-free but rarely changing files: cache first.
-  const cacheFirst = /\/(assets|vendor)\//.test(url.pathname);
-
-  if (cacheFirst) {
-    e.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
-        return res;
-      }))
-    );
+  // Fingerprinted build output and static assets: cache first.
+  if (/^\/(assets|vendor|_astro)\//.test(url.pathname)) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res))));
     return;
   }
 
-  // HTML / CSS / JS: network first so updates show up, cache when offline.
-  e.respondWith(
-    fetch(req).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined)))
-  );
+  // The landing page and stylesheets: network first, cached copy when offline.
+  if (url.pathname === '/' || url.pathname.startsWith('/css/')) {
+    e.respondWith(fetch(req).then((res) => put(req, res)).catch(() => caches.match(req)));
+  }
 });

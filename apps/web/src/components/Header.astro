@@ -1,0 +1,19 @@
+---
+interface Props {
+  logoHref: string;
+  showCart: boolean;
+}
+const { logoHref, showCart } = Astro.props;
+---
+<header class="bx-nav">
+  <a href={logoHref} aria-label="BINDEX ana sayfa" class="bx-nav__logo">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="12.5" y="1.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="1.5" y="12.5" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/><rect x="12.5" y="12.5" width="8" height="8" rx="2" fill="var(--accent)"/></svg>
+    <span>BINDEX</span>
+  </a>
+  {showCart && (
+    <button type="button" class="bx-cart-btn" data-cart-open aria-haspopup="dialog" aria-controls="bx-cart" aria-label="Sepet">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="bx-cart-badge" data-cart-count hidden>0</span>
+    </button>
+  )}
+</header>

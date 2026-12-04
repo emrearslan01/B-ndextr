@@ -1,0 +1,23 @@
+---
+// Right-hand cart drawer. Content is rendered by src/scripts/shop/drawer.ts.
+---
+<dialog id="bx-cart" class="bx-drawer" aria-labelledby="bx-cart-title">
+  <div class="bx-drawer__panel">
+    <div class="bx-drawer__head">
+      <h2 id="bx-cart-title" class="bx-drawer__title">Sepetin</h2>
+      <button type="button" class="bx-icon-btn" data-cart-close aria-label="Sepeti kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="bx-drawer__body" data-cart-body aria-live="polite"></div>
+    <div class="bx-drawer__foot" data-cart-foot hidden>
+      <dl class="bx-sum">
+        <div class="bx-sum__row"><dt>Ara toplam</dt><dd data-cart-subtotal></dd></div>
+        <div class="bx-sum__row"><dt>Kargo</dt><dd data-cart-shipping></dd></div>
+        <div class="bx-sum__row bx-sum__row--total"><dt>Toplam <span class="bx-sum__note">KDV dahil</span></dt><dd data-cart-total></dd></div>
+      </dl>
+      <p class="bx-drawer__hint" data-cart-hint hidden></p>
+      <a href="/odeme" class="bx-btn bx-btn--accent bx-btn--block">Ödemeye geç</a>
+    </div>
+  </div>
+</dialog>

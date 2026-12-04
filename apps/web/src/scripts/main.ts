@@ -1,25 +1,40 @@
-// BINDEX — entry point
-import { SITE_URL, SITE_LABEL, ACCENT, CONTENT } from './config.js';
-import { initScrollFx } from './scroll-fx.js';
-import { initShowroom } from './showroom.js';
+// BINDEX — landing page entry point
+import { SITE_URL, SITE_LABEL, ACCENT, CONTENT } from './config';
+import { initScrollFx } from './scroll-fx';
+import { initShowroom } from './showroom';
+import { initProductOffer } from './shop/offer';
 import qrcode from '../vendor/qrcode.mjs';
 
 // ---- config → page
-function applyConfig() {
+function applyConfig(): void {
   document.documentElement.style.setProperty('--accent', ACCENT);
 
-  const set = (key, fn) => document.querySelectorAll(`[data-config="${key}"]`).forEach(fn);
-  set('priceText', (el) => { el.textContent = CONTENT.priceText; });
-  set('email', (el) => { el.textContent = CONTENT.email; el.href = 'mailto:' + CONTENT.email; });
-  set('instagram', (el) => { el.href = CONTENT.instagram; });
-  set('linkedin', (el) => { el.href = CONTENT.linkedin; });
-  set('fairLocation', (el) => { el.textContent = CONTENT.fairLocation; });
-  set('fairDates', (el) => { el.textContent = CONTENT.fairDates; });
-  set('siteLink', (el) => { el.href = SITE_URL; el.textContent = SITE_LABEL + ' ›'; });
+  const set = <E extends HTMLElement = HTMLAnchorElement>(key: string, fn: (el: E) => void) =>
+    document.querySelectorAll<E>(`[data-config="${key}"]`).forEach(fn);
+  set('email', (el) => {
+    el.textContent = CONTENT.email;
+    el.href = 'mailto:' + CONTENT.email;
+  });
+  set('instagram', (el) => {
+    el.href = CONTENT.instagram;
+  });
+  set('linkedin', (el) => {
+    el.href = CONTENT.linkedin;
+  });
+  set<HTMLElement>('fairLocation', (el) => {
+    el.textContent = CONTENT.fairLocation;
+  });
+  set<HTMLElement>('fairDates', (el) => {
+    el.textContent = CONTENT.fairDates;
+  });
+  set('siteLink', (el) => {
+    el.href = SITE_URL;
+    el.textContent = SITE_LABEL + ' ›';
+  });
 }
 
 // ---- QR code (SVG, generated locally from SITE_URL)
-function renderQR() {
+function renderQR(): void {
   const host = document.querySelector('[data-qr]');
   if (!host) return;
   try {
@@ -43,16 +58,8 @@ function renderQR() {
   }
 }
 
-// ---- offline support for the fair (cache everything after first visit)
-function registerServiceWorker() {
-  if (!('serviceWorker' in navigator) || location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
-  });
-}
-
 applyConfig();
 renderQR();
 initScrollFx();
-initShowroom(document.querySelector('#experience'));
-registerServiceWorker();
+initShowroom(document.querySelector<HTMLElement>('#experience'));
+initProductOffer(document.querySelector<HTMLElement>('#experience'));
