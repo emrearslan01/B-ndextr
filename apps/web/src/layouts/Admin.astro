@@ -3,7 +3,7 @@ import Base from './Base.astro';
 
 interface Props {
   title: string;
-  active: 'orders' | 'products' | 'settings' | 'emails';
+  active: 'orders' | 'products' | 'settings' | 'emails' | 'messages';
 }
 const { title, active } = Astro.props;
 const nav = [
@@ -11,6 +11,7 @@ const nav = [
   { id: 'products', href: '/admin/urunler', label: 'Ürünler' },
   { id: 'settings', href: '/admin/ayarlar', label: 'Ayarlar' },
   { id: 'emails', href: '/admin/epostalar', label: 'E-postalar' },
+  { id: 'messages', href: '/admin/mesajlar', label: 'Mesajlar' },
 ] as const;
 ---
 <Base title={`${title} — BINDEX Yönetim`} noindex footer="none" showCart={false} logoHref="/admin">

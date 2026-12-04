@@ -95,6 +95,14 @@ export const adminRoutes = new Hono<AppEnv>()
     return c.json(await listEmails(getDb(c.env.DB), status, page));
   })
 
+  .get('/messages', async (c) => {
+    const page = parseOrThrow(z.coerce.number().int().min(1).default(1), c.req.query('page'));
+    const { results } = await c.env.DB.prepare(`SELECT id, name, email, subject, message, created_at AS createdAt FROM contact_messages ORDER BY id DESC LIMIT 50 OFFSET ?`)
+      .bind((page - 1) * 50)
+      .all();
+    return c.json({ items: results, page });
+  })
+
   .post('/emails/:id/retry', async (c) => {
     const id = parseOrThrow(z.coerce.number().int().positive(), c.req.param('id'));
     const orderId = await requeueEmail(c.env, id);

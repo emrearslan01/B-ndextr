@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
+import { COMPANY } from '@bindex/shared';
+---
+<Base title="İletişim — BINDEX" description="BINDEX ekibine soru, öneri ve sipariş talepleriniz için yazın." path="/iletisim">
+  <main id="main" class="bx-page bx-page--narrow">
+    <header class="bx-page__head">
+      <p class="bx-page__eyebrow">İletişim</p>
+      <h1 class="bx-page__title">Bize yaz.</h1>
+      <p class="bx-page__lead">Siparişin, kurumsal alım ya da ürün hakkında sorun için formu doldur; genellikle bir iş günü içinde dönüyoruz. Doğrudan <a class="bx-link-md" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> adresine de yazabilirsin.</p>
+    </header>
+    <form class="bx-form" id="contact-form" novalidate>
+      <div class="bx-alert bx-alert--error" role="alert" tabindex="-1" data-form-alert hidden></div>
+      <div class="bx-grid">
+        <Field name="name" label="Ad soyad" autocomplete="name" maxlength={120} />
+        <Field name="email" label="E-posta" type="email" inputmode="email" autocomplete="email" maxlength={254} />
+        <Field name="subject" label="Konu" maxlength={150} wide help="Sipariş hakkındaysa sipariş numaranı (BDX-…) da yaz." />
+        <div class="bx-field bx-field--wide">
+          <label class="bx-label" for="message">Mesaj</label>
+          <textarea class="bx-textarea" id="message" name="message" maxlength="4000" required aria-describedby="err-message"></textarea>
+          <p class="bx-error" id="err-message" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="bx-help">Formdaki bilgilerini yalnızca sana yanıt vermek için kullanırız. <a class="bx-link-md" href="/yasal/kvkk-aydinlatma-metni">KVKK Aydınlatma Metni</a></p>
+      <div class="bx-field">
+        <div class="bx-turnstile" data-turnstile></div>
+        <p class="bx-error" id="err-turnstileToken" aria-live="polite"></p>
+      </div>
+      <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit>Gönder</button>
+    </form>
+    <div class="bx-alert bx-alert--ok" role="status" tabindex="-1" data-contact-ok hidden>Mesajın bize ulaştı. Teşekkürler, en kısa sürede dönüş yapacağız.</div>
+  </main>
+</Base>
+
+<script>
+  import { initContact } from '../scripts/shop/contact';
+  initContact();
+</script>

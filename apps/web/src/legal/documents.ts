@@ -141,3 +141,56 @@ export function kvkkNotice(): string {
 export function marketingConsentText(): string {
   return `<p>${esc(COMPANY.brand)} tarafından kampanya, yeni ürün ve duyurulara ilişkin ticari elektronik iletilerin tarafıma e-posta ve SMS yoluyla gönderilmesine izin veriyorum. Bu izni dilediğim zaman ücretsiz olarak geri alabilirim. [HUKUKİ METİN – avukat onayı gerekli]</p>`;
 }
+
+export function privacyAndCookies(): string {
+  return `
+<h2>1. Genel</h2>
+<p>Bu politika, ${esc(COMPANY.siteUrl.replace(/^https?:\/\//, ''))} sitesini ziyaret ettiğinizde ve sipariş verdiğinizde kişisel verilerinizin nasıl işlendiğini açıklar. Ayrıntılar için KVKK Aydınlatma Metni’ne bakınız.</p>
+<h2>2. Çerezler ve yerel depolama</h2>
+<p>Sitede reklam, analitik veya üçüncü taraf takip çerezi kullanılmaz. Yalnızca hizmetin çalışması için zorunlu olan teknik depolama kullanılır:</p>
+<table>
+<tr><th>Sepet (localStorage, <code>bindex.cart.v1</code>)</th><td>Sepetinizdeki ürün kodları ve adetleri. Fiyat veya kişisel veri içermez; siz silene kadar tarayıcınızda kalır.</td></tr>
+<tr><th>Ödeme oturumu (sessionStorage)</th><td>Sipariş numarası ve sipariş sonucunu görmenizi sağlayan tek kullanımlık anahtar. Sekme kapanınca silinir.</td></tr>
+<tr><th>Cloudflare Turnstile</th><td>Ödeme ve iletişim formunda robot doğrulaması için Cloudflare tarafından işlenen teknik veriler. [Cloudflare gizlilik politikasına bağlantı]</td></tr>
+<tr><th>Çevrimdışı önbellek (Service Worker)</th><td>Sitenin hızlı açılması için görseller ve stil dosyaları. Kişisel veri içermez.</td></tr>
+</table>
+<p>Zorunlu teknik depolama için onay alınmaz; tarayıcı ayarlarınızdan dilediğiniz zaman silebilirsiniz.</p>
+<h2>3. Hizmet sağlayıcılar</h2>
+<p>[Barındırma: Cloudflare, Inc. (yurt dışı). E-posta: Resend (yurt dışı). Ödeme: lisanslı ödeme kuruluşu. Kargo: anlaşmalı kargo firmaları. Yurt dışına aktarımın hukuki dayanağı.]</p>
+<h2>4. İletişim</h2>
+<p>Sorularınız için ${esc(COMPANY.email)}.</p>`;
+}
+
+export function returnsPolicy(): string {
+  return `
+<h2>Cayma hakkı</h2>
+<p>Ürünü teslim aldığınız tarihten itibaren ${COMPANY.withdrawalDays} gün içinde herhangi bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz. Bunun için sipariş numaranızla birlikte ${esc(COMPANY.email)} adresine yazmanız yeterlidir.</p>
+<h2>İade süreci</h2>
+<ol>
+<li>Cayma bildiriminizi iletin; size iade adresini ve kargo bilgisini gönderelim.</li>
+<li>Ürünü, cayma bildiriminden itibaren 10 gün içinde faturasıyla birlikte kargoya verin.</li>
+<li>Ürün bize ulaştıktan sonra, cayma bildiriminizden itibaren en geç 14 gün içinde ödemeniz aynı karta iade edilir.</li>
+</ol>
+<p>[İade kargo ücretinin kimde olduğu, ürünün olağan kullanım dışında zarar görmesi halinde sorumluluk ve değişim koşulları.]</p>
+<h2>Ön siparişler</h2>
+<p>Ön siparişli ürünlerde tahmini kargo tarihi ürün sayfasında ve sipariş onayında yazar. Ürün kargoya verilmeden önce siparişinizi iptal etmek isterseniz bize yazın; ödemenizin tamamı iade edilir.</p>
+<h2>Ayıplı ürün</h2>
+<p>[6502 sayılı Kanun kapsamında ayıplı mal halinde seçimlik haklar ve başvuru yolu.]</p>`;
+}
+
+export interface LegalDoc {
+  slug: string;
+  title: string;
+  description: string;
+  html: () => string;
+}
+
+/** Every document published under /yasal/<slug>. */
+export const LEGAL_DOCS: readonly LegalDoc[] = [
+  { slug: 'on-bilgilendirme-formu', title: 'Ön Bilgilendirme Formu', description: 'Mesafeli satış öncesi ön bilgilendirme formu.', html: () => preInformationForm(null) },
+  { slug: 'mesafeli-satis-sozlesmesi', title: 'Mesafeli Satış Sözleşmesi', description: 'BINDEX mesafeli satış sözleşmesi.', html: () => distanceSalesContract(null) },
+  { slug: 'kvkk-aydinlatma-metni', title: 'KVKK Aydınlatma Metni', description: 'Kişisel verilerin işlenmesine ilişkin aydınlatma metni.', html: kvkkNotice },
+  { slug: 'gizlilik-ve-cerez-politikasi', title: 'Gizlilik ve Çerez Politikası', description: 'Gizlilik ve çerez politikası.', html: privacyAndCookies },
+  { slug: 'iade-ve-degisim', title: 'İade ve Değişim', description: 'Cayma hakkı, iade ve değişim koşulları.', html: returnsPolicy },
+  { slug: 'ticari-ileti-izni', title: 'Ticari Elektronik İleti Açık Rıza Metni', description: 'Kampanya ve duyuru iletileri için açık rıza metni.', html: marketingConsentText },
+];

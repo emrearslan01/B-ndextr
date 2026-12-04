@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /odeme
+Disallow: /siparis-takip
 
 Sitemap: https://bindextr.com/sitemap.xml

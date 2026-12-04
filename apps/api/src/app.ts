@@ -10,6 +10,7 @@ import { productRoutes } from './routes/products';
 import { checkoutRoutes, orderRoutes } from './routes/orders';
 import { paymentRoutes } from './routes/payments';
 import { adminRoutes } from './routes/admin';
+import { contactRoutes } from './routes/contact';
 
 let configProblems: string[] | null = null;
 let configFor: Env | null = null;
@@ -45,6 +46,7 @@ export function createApp() {
   api.route('/orders', orderRoutes);
   api.route('/payments', paymentRoutes);
   api.route('/admin', adminRoutes);
+  api.route('/contact', contactRoutes);
 
   app.route('/api', api);
 

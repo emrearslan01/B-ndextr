@@ -5,12 +5,12 @@ import type { CheckoutInput } from '@bindex/shared';
 export const BASE = 'https://bindex.test';
 
 /** Makes Turnstile's siteverify answer `success` without touching the network. */
-export function mockTurnstile(success = true) {
+export function mockTurnstile(success = true, action = 'checkout') {
   const realFetch = globalThis.fetch;
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (url.startsWith('https://challenges.cloudflare.com/turnstile/')) {
-      return Response.json(success ? { success: true, action: 'checkout' } : { success: false, 'error-codes': ['invalid-input-response'] });
+      return Response.json(success ? { success: true, action } : { success: false, 'error-codes': ['invalid-input-response'] });
     }
     return realFetch(input, init);
   });
