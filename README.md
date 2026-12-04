@@ -65,7 +65,7 @@ her zaman sunucuda hesaplanır.
 
 **Durum makinesi** (`packages/shared/src/order-status.ts`):
 `pending_payment → paid | payment_failed | expired`, `paid → preparing → shipped → delivered`,
-`paid | preparing → cancelled → refunded`. Her geçiş `order_events`'e yazılır; admin işlemlerinin aktörü `admin:<e-posta>` olur.
+`paid | preparing → cancelled → refunded` (stok iptalde geri döner), `delivered → refunded` (ürün iade edildi; stoğa geri eklenip eklenmeyeceğini yönetici seçer). Her geçiş `order_events`'e yazılır; admin işlemlerinin aktörü `admin:<e-posta>` olur.
 
 **E-posta outbox.** E-postalar, siparişi değiştiren batch'in içinde `email_log`'a yazılır. Gönderim önce hemen
 (`waitUntil`) denenir. Başarısız olursa cron artan aralıklarla en fazla 5 kez tekrar dener. Yönetim panelinin

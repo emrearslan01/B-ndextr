@@ -12,8 +12,9 @@ Kod tarafı hazır. Aşağıda ✅ olanlar yapıldı ve test edildi. ⬜ olanlar
 | | Ne | Nasıl doğrulandı |
 | --- | --- | --- |
 | ✅ | Site, sepet, ödeme akışı, sipariş takibi, iletişim, SSS, yasal sayfalar | Playwright: satın al → öde (mock) → kargola → takip, 1440 px ve 390 px |
-| ✅ | Sipariş, stok, e-posta, iade mantığı | 77 API testi, 139 paylaşılan kod testi |
-| ✅ | Yönetim paneli, bütün ekranlar | 18 E2E testi gerçek backend'e karşı. Hem geliştirme sunucusunda hem **canlıdaki gibi derlenmiş Worker'da** (service binding ile) çalıştırıldı |
+| ✅ | Sipariş, stok, e-posta, iade mantığı | 80 API testi, 140 paylaşılan kod testi |
+| ✅ | Teslimattan sonra iade (14 günlük cayma hakkı, kusurlu ürün) | Panelde teslim edilmiş siparişte "İade (ürün geri geldi)": tutar seçilir, ürünlerin stoğa geri eklenip eklenmeyeceği sorulur. API testi + panel E2E |
+| ✅ | Yönetim paneli, bütün ekranlar | 20 E2E testi gerçek backend'e karşı. Hem geliştirme sunucusunda hem **canlıdaki gibi derlenmiş Worker'da** (service binding ile) çalıştırıldı |
 | ✅ | Site metinlerinin panelden değiştirilmesi | E2E: panelde kaydet → sitede görünür |
 | ✅ | Yanlış ayarla açılmama | Canlıda mock ödeme, console e-posta, `DEV_ADMIN_BYPASS`, eksik secret ya da eksik Access/panel ayarı varsa API 503 döner ve nedeni loga yazılır (test edildi) |
 | ✅ | Admin API yalnızca panel adresinden | Canlıda `bindextr.com/api/admin/*` ve workers.dev adresi 404 döner. Erişim yalnızca `admin.bindextr.com` üzerinden, Access JWT doğrulamasıyla (test edildi) |
@@ -102,7 +103,8 @@ Sıra önemli: panel, mağaza Worker'ına service binding ile bağlanır. Bu yü
    - yönetici bildirimi (içindeki bağlantı panelde siparişi açmalı),
    - panelden kargola → kargo e-postası,
    - sipariş takip sayfası,
-   - panelden iptal ve iade.
+   - panelden iptal ve iade,
+   - teslim edilmiş bir siparişte "İade (ürün geri geldi)".
 
 ## Bir şey ters giderse
 
@@ -119,11 +121,7 @@ Sıra önemli: panel, mağaza Worker'ına service binding ile bağlanır. Bu yü
 
 Bunlar kod değil, iş/hukuk kararı. Cevaplanınca uygulanır.
 
-1. **Teslimattan sonra iade (14 günlük cayma hakkı)**:
-   - Şu an iade yalnızca iptal edilmiş siparişte yapılabiliyor.
-   - Teslim edilmiş bir siparişte müşteri cayma hakkını kullanırsa panelde bunun bir yolu yok.
-   - Önerim: "Teslim edildi → İade edildi" adımını ekleyelim. Panelde "İade (ürün geri geldi)" düğmesi olsun; ürün stoğa geri eklensin mi diye sorsun.
-2. **iyzico ve T.C. kimlik no**:
+1. **iyzico ve T.C. kimlik no**:
    - iyzico ödeme isteğinde `identityNumber` alanı zorunlu, bizim ödeme formunda TCKN isteğe bağlı.
    - Seçenekler: TCKN'yi zorunlu yapmak ya da iyzico'nun kabul ettiği varsayılan değeri göndermek.
    - Bu ikincisi iyzico'ya teyit ettirilmeli.

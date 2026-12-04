@@ -193,6 +193,10 @@ export async function refundOrder(
   const from = statusOf(order);
   requireTransition(from, 'refunded');
   const restock = from === 'delivered' && input.restock === true;
+  // Only stock-tracked lines (reserved = 1) go back into stock; pre-order lines never left it.
+  const restockUnits = restock
+    ? ((await env.DB.prepare(`SELECT COALESCE(SUM(qty), 0) AS n FROM order_items WHERE order_id = ? AND reserved = 1`).bind(order.id).first<{ n: number }>())?.n ?? 0)
+    : 0;
   if (input.amountKurus > order.totalKurus) {
     throw new HttpError(422, 'validation_error', 'İade tutarı sipariş tutarını aşamaz.', { amountKurus: 'İade tutarı sipariş tutarını aşamaz.' });
   }
@@ -224,7 +228,7 @@ export async function refundOrder(
     note: [
       `İade ${input.amountKurus} kuruş`,
       `ref ${refundRef}`,
-      from === 'delivered' ? (restock ? 'iade edilen ürünler stoğa eklendi' : 'stok değişmedi') : null,
+      from === 'delivered' ? (restockUnits > 0 ? `${restockUnits} adet stoğa eklendi` : 'stok değişmedi') : null,
       input.note,
     ]
       .filter(Boolean)

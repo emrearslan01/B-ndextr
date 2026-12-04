@@ -176,7 +176,7 @@ describe('admin order workflow', () => {
       .bind(order.orderId).all<{ from_status: string; to_status: string; note: string }>();
     expect(ev.results).toHaveLength(1);
     expect(ev.results[0]).toMatchObject({ from_status: 'delivered' });
-    expect(ev.results[0]!.note).toContain('stoğa eklendi');
+    expect(ev.results[0]!.note).toContain('2 adet stoğa eklendi');
     const mails = await env.DB.prepare(`SELECT type FROM email_log WHERE order_id = ?`).bind(order.orderId).all<{ type: string }>();
     expect(mails.results.filter((m) => m.type === 'order_refunded')).toHaveLength(1);
   });
