@@ -39,3 +39,23 @@ describe('formatRateBp', () => {
     expect(formatRateBp(150)).toBe('%1,5');
   });
 });
+
+import { ablativeSuffix, formatFromPrice } from '../src/money';
+
+describe('ablativeSuffix', () => {
+  it.each([
+    [3499, 'dan'],
+    [2000, 'den'],
+    [40, 'tan'],
+    [100, 'den'],
+    [1_000_000, 'dan'],
+    [5, 'ten'],
+    [6, 'dan'],
+    [70, 'ten'],
+  ])('%i → %s', (n, s) => expect(ablativeSuffix(n)).toBe(s));
+
+  it('builds the landing price phrase', () => {
+    expect(formatFromPrice(349900)).toBe("₺3.499'dan");
+    expect(formatFromPrice(299950)).toBe("₺2.999,50'dan");
+  });
+});

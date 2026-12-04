@@ -52,3 +52,32 @@ export function formatRateBp(bp: number): string {
   const pct = bp / 100;
   return `%${Number.isInteger(pct) ? pct : pct.toLocaleString('tr-TR')}`;
 }
+
+// Turkish ablative suffix (-dan/-den/-tan/-ten) for a whole number, chosen by how the
+// number is read aloud: 3.499 → "dokuz" → 'dan; 2.000 → "bin" → 'den; 40 → "kırk" → 'tan.
+const UNITS = ['', 'den', 'den', 'ten', 'ten', 'ten', 'dan', 'den', 'den', 'dan'] as const;
+const TENS = ['', 'dan', 'den', 'dan', 'tan', 'den', 'tan', 'ten', 'den', 'dan'] as const;
+
+export function ablativeSuffix(n: number): string {
+  if (!Number.isSafeInteger(n) || n < 0) throw new RangeError(`invalid number ${n}`);
+  if (n === 0) return 'dan'; // sıfır
+  const units = n % 10;
+  if (units) return UNITS[units] ?? 'den';
+  const tens = Math.floor(n / 10) % 10;
+  if (tens) return TENS[tens] ?? 'den';
+  if (Math.floor(n / 100) % 10) return 'den'; // yüz
+  if (n % 1_000_000 !== 0) return 'den'; // bin
+  if (n % 1_000_000_000 !== 0) return 'dan'; // milyon
+  return 'dan'; // milyar
+}
+
+/** 349900 → "₺3.499" (drops ",00" for whole lira amounts). */
+export function formatKurusShort(kurus: Kurus): string {
+  const full = formatKurus(kurus);
+  return kurus % 100 === 0 ? full.replace(/,00$/, '') : full;
+}
+
+/** 349900 → "₺3.499'dan" */
+export function formatFromPrice(kurus: Kurus): string {
+  return `${formatKurusShort(kurus)}'${ablativeSuffix(Math.floor(kurus / 100))}`;
+}
