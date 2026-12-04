@@ -263,7 +263,18 @@ export const contactMessages = sqliteTable('contact_messages', {
   email: text('email').notNull(),
   subject: text('subject').notNull(),
   message: text('message').notNull(),
+  /** Set when an admin marks the message as answered. */
+  handledAt: integer('handled_at'),
+  handledBy: text('handled_by'),
   createdAt: createdAt(),
+});
+
+/** Editable site texts (see packages/shared/src/content.ts). Missing keys fall back to the defaults. */
+export const siteContent = sqliteTable('site_content', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+  updatedAt: updatedAt(),
+  updatedBy: text('updated_by'),
 });
 
 export type OrderRow = typeof orders.$inferSelect;

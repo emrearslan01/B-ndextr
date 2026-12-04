@@ -16,8 +16,9 @@ directory = "apps/web/dist"
 binding = "ASSETS"
 html_handling = "drop-trailing-slash"
 not_found_handling = "404-page"
-# The Worker only runs for the API; every other path is a static file.
-run_worker_first = ["/api/*"]
+# The Worker runs for the API and for HTML pages (it fills in the site texts
+# saved in the admin panel). Static files (JS, CSS, images) skip it.
+run_worker_first = ["/*", "!/_astro/*", "!/assets/*", "!/css/*", "!/vendor/*", "!/sw.js", "!/robots.txt", "!/sitemap.xml", "!/site.webmanifest"]
 
 [[d1_databases]]
 binding = "DB"
@@ -63,3 +64,7 @@ TURNSTILE_SITE_KEY = ""
 # Application Audience (AUD) tag of the Access application that protects /admin.
 ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""
+# Separate admin panel (bindex-admin). It may call /api/admin/* from these
+# origins (comma separated); admin e-mails link to ADMIN_URL.
+ADMIN_ORIGINS = "https://admin.bindextr.com"
+ADMIN_URL = "https://admin.bindextr.com"

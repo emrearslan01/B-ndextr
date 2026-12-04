@@ -11,6 +11,7 @@ import { checkoutRoutes, orderRoutes } from './routes/orders';
 import { paymentRoutes } from './routes/payments';
 import { adminRoutes } from './routes/admin';
 import { contactRoutes } from './routes/contact';
+import { serveSite } from './site';
 
 let configProblems: string[] | null = null;
 let configFor: Env | null = null;
@@ -30,13 +31,18 @@ export function createApp() {
 
   app.use('*', async (c, next) => {
     c.set('requestId', c.req.header('CF-Ray') ?? randomToken(8));
+    await next();
+  });
+  // The config guard protects the API (payments, admin, mail). The static site
+  // itself is harmless and stays up so customers never see a blank page.
+  app.use('/api/*', async (c, next) => {
     if (configErrors(c.env).length > 0) {
       // Refuse to serve anything with an unsafe or incomplete configuration.
       return c.json({ error: { code: 'misconfigured', message: 'Hizmet geçici olarak kullanılamıyor.' } }, 503);
     }
     await next();
   });
-  app.use('*', securityHeaders);
+  app.use('/api/*', securityHeaders);
 
   const api = new Hono<AppEnv>();
   api.get('/health', (c) => c.json({ ok: true }));
@@ -49,6 +55,11 @@ export function createApp() {
   api.route('/contact', contactRoutes);
 
   app.route('/api', api);
+
+  app.all('/api/*', (c) => c.json({ error: { code: 'not_found', message: 'Bulunamadı.' } }, 404));
+  // Everything else is the static site; HTML pages get the saved site texts.
+  // Static files carry their headers from dist/_headers.
+  app.all('*', serveSite);
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Bulunamadı.' } }, 404));
 
