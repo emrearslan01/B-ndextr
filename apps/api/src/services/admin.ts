@@ -77,7 +77,8 @@ export async function listOrders(db: Db, q: z.output<typeof orderListQuerySchema
         city: orders.shipCity,
         totalKurus: orders.totalKurus,
         createdAt: orders.createdAt,
-        itemCount: sql<number>`(SELECT COALESCE(SUM(qty), 0) FROM order_items WHERE order_id = ${orders.id})`,
+        // Qualified on purpose: an unqualified "id" inside the subquery would bind to order_items.id.
+        itemCount: sql<number>`(SELECT COALESCE(SUM(oi.qty), 0) FROM order_items oi WHERE oi.order_id = "orders"."id")`,
       })
       .from(orders)
       .where(where)

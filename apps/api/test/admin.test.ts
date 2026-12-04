@@ -104,11 +104,11 @@ describe('Cloudflare Access verification', () => {
 
 describe('admin order workflow', () => {
   it('lists, searches and paginates orders', async () => {
-    const order = await createOrderOk();
+    const order = await createOrderOk(checkoutBody({ items: [{ sku: 'BDX-BRD-BLK', qty: 3 }] }));
     const res = await admin(`/orders?q=${order.publicNo}`);
-    const body = await res.json<{ items: Array<{ publicNo: string; statusLabel: string }>; total: number }>();
+    const body = await res.json<{ items: Array<{ publicNo: string; statusLabel: string; itemCount: number }>; total: number }>();
     expect(body.total).toBe(1);
-    expect(body.items[0]).toMatchObject({ publicNo: order.publicNo, statusLabel: 'Ödeme bekleniyor' });
+    expect(body.items[0]).toMatchObject({ publicNo: order.publicNo, statusLabel: 'Ödeme bekleniyor', itemCount: 3 });
     expect((await admin('/orders?status=nope')).status).toBe(422);
   });
 
