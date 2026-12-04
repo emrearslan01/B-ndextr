@@ -27,6 +27,8 @@ export default defineConfig(async () => {
             PAYMENT_CALLBACK_SECRET: 'test-callback-secret-0123456789abcdef',
             ACCESS_TEAM_DOMAIN: 'bindex-test.cloudflareaccess.com',
             ACCESS_AUD: 'test-aud',
+            ADMIN_ORIGINS: 'http://admin.test',
+            ADMIN_URL: 'http://admin.test',
             // .dev.vars is read too: make sure the local bypass never leaks into tests.
             DEV_ADMIN_BYPASS: 'false',
             TEST_MIGRATIONS: migrations,

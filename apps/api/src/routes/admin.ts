@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { orderListQuerySchema, refundSchema, settingsSchema, shipmentSchema, skuSchema, statusChangeSchema, variantUpdateSchema } from '@bindex/shared';
+import { ORDER_STATUSES, contentUpdateSchema, orderListQuerySchema, refundSchema, settingsSchema, shipmentSchema, skuSchema, statusChangeSchema, variantUpdateSchema } from '@bindex/shared';
 import type { AppEnv } from '../env';
 import { getDb } from '../db/client';
 import { parseOrThrow, readJson } from '../lib/errors';
@@ -20,10 +20,21 @@ import {
   updateVariant,
 } from '../services/admin';
 import { getSettings, saveSettings } from '../services/settings';
+import { adminContent, saveContent } from '../services/content';
+import { dashboardStats, ordersCsv } from '../services/dashboard';
 
 const idParam = z.uuid('Geçersiz sipariş kimliği.');
 const noteSchema = z.object({ note: z.string().trim().min(1, 'Not boş olamaz.').max(500, 'Not en fazla 500 karakter.') });
 const cancelSchema = z.object({ note: z.string().trim().max(500).optional() });
+const csvQuerySchema = z.object({
+  status: z.enum(ORDER_STATUSES).optional(),
+  from: z.coerce.number().int().positive().optional(),
+  to: z.coerce.number().int().positive().optional(),
+});
+const messageListSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  open: z.enum(['1', '0']).optional(),
+});
 const emailListSchema = z.object({
   status: z.enum(['pending', 'sending', 'sent', 'failed']).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -33,6 +44,15 @@ const emailListSchema = z.object({
 export const adminRoutes = new Hono<AppEnv>()
   .use('*', adminAuth)
   .get('/me', (c) => c.json({ email: c.get('adminEmail') }))
+
+  .get('/stats', async (c) => c.json(await dashboardStats(c.env.DB)))
+
+  // Registered before /orders/:id so "orders.csv" is never read as an id.
+  .get('/orders.csv', async (c) => {
+    const csv = await ordersCsv(c.env.DB, parseOrThrow(csvQuerySchema, c.req.query()));
+    const stamp = new Date().toISOString().slice(0, 10);
+    return c.body(csv, 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="bindex-siparisler-${stamp}.csv"` });
+  })
 
   .get('/orders', async (c) => c.json(await listOrders(getDb(c.env.DB), parseOrThrow(orderListQuerySchema, c.req.query()))))
 
@@ -96,11 +116,34 @@ export const adminRoutes = new Hono<AppEnv>()
   })
 
   .get('/messages', async (c) => {
-    const page = parseOrThrow(z.coerce.number().int().min(1).default(1), c.req.query('page'));
-    const { results } = await c.env.DB.prepare(`SELECT id, name, email, subject, message, created_at AS createdAt FROM contact_messages ORDER BY id DESC LIMIT 50 OFFSET ?`)
-      .bind((page - 1) * 50)
-      .all();
-    return c.json({ items: results, page });
+    const { page, open } = parseOrThrow(messageListSchema, c.req.query());
+    const filter = open === '1' ? 'WHERE handled_at IS NULL' : open === '0' ? 'WHERE handled_at IS NOT NULL' : '';
+    const [list, total] = await c.env.DB.batch<Record<string, unknown>>([
+      c.env.DB.prepare(
+        `SELECT id, name, email, subject, message, created_at AS createdAt, handled_at AS handledAt, handled_by AS handledBy
+           FROM contact_messages ${filter} ORDER BY id DESC LIMIT 50 OFFSET ?`,
+      ).bind((page - 1) * 50),
+      c.env.DB.prepare(`SELECT COUNT(*) AS n FROM contact_messages ${filter}`),
+    ]);
+    return c.json({ items: list?.results ?? [], page, pageSize: 50, total: Number(total?.results[0]?.n ?? 0) });
+  })
+
+  .post('/messages/:id/handled', async (c) => {
+    const id = parseOrThrow(z.coerce.number().int().positive(), c.req.param('id'));
+    const { handled } = parseOrThrow(z.object({ handled: z.boolean() }), await readJson(c.req.raw));
+    const res = await c.env.DB.prepare(`UPDATE contact_messages SET handled_at = ?, handled_by = ? WHERE id = ?`)
+      .bind(handled ? Date.now() : null, handled ? c.get('adminEmail') : null, id)
+      .run();
+    if (!res.meta.changes) return c.json({ error: { code: 'not_found', message: 'Mesaj bulunamadı.' } }, 404);
+    return c.json({ ok: true });
+  })
+
+  .get('/content', async (c) => c.json({ items: await adminContent(c.env.DB) }))
+
+  .put('/content', async (c) => {
+    const values = parseOrThrow(contentUpdateSchema, await readJson(c.req.raw));
+    await saveContent(c.env.DB, values, c.get('adminEmail'));
+    return c.json({ items: await adminContent(c.env.DB) });
   })
 
   .post('/emails/:id/retry', async (c) => {

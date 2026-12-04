@@ -41,7 +41,8 @@ async function deliverRow(env: Env, row: EmailRow): Promise<void> {
     const db = getDb(env.DB);
     const order = await getOrderById(db, row.order_id);
     if (!order) throw new Error('order not found');
-    const rendered = renderEmail(row.type as EmailType, { order, items: await getOrderItems(db, order.id), siteUrl: env.SITE_URL });
+    const adminUrl = (env.ADMIN_URL || env.SITE_URL).replace(/\/+$/, '');
+    const rendered = renderEmail(row.type as EmailType, { order, items: await getOrderItems(db, order.id), siteUrl: env.SITE_URL, adminUrl });
     const sent = await sendMail(env, { ...rendered, to: row.recipient, idempotencyKey: `bindex-email-${row.id}` });
     await env.DB.prepare(`UPDATE email_log SET status = 'sent', subject = ?, provider_message_id = ?, last_error = NULL, updated_at = ? WHERE id = ?`)
       .bind(rendered.subject, sent.providerMessageId, Date.now(), row.id)

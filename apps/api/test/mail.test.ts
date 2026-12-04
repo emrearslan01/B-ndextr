@@ -37,7 +37,7 @@ const items = [
 
 describe('mail templates', () => {
   it.each(EMAIL_TYPES)('%s renders a subject, HTML and text', (type) => {
-    const m = renderEmail(type, { order, items, siteUrl: 'https://bindex.test' });
+    const m = renderEmail(type, { order, items, siteUrl: 'https://bindex.test', adminUrl: 'https://admin.bindex.test' });
     expect(m.subject).toContain('BDX-2026-000042');
     for (const part of [m.subject, m.html, m.text]) {
       expect(part).not.toMatch(/undefined|null|NaN|\[object/);
@@ -47,13 +47,13 @@ describe('mail templates', () => {
   });
 
   it('shows money in Turkish format and the preorder ETA', () => {
-    const m = renderEmail('order_confirmation', { order, items, siteUrl: 'https://bindex.test' });
+    const m = renderEmail('order_confirmation', { order, items, siteUrl: 'https://bindex.test', adminUrl: 'https://admin.bindex.test' });
     expect(m.text).toContain('₺3.499,00');
     expect(m.text).toContain('Tahmini kargo: 3–4 hafta');
   });
 
   it('includes the carrier tracking link when shipped', () => {
-    const m = renderEmail('order_shipped', { order, items, siteUrl: 'https://bindex.test' });
+    const m = renderEmail('order_shipped', { order, items, siteUrl: 'https://bindex.test', adminUrl: 'https://admin.bindex.test' });
     expect(m.html).toContain('https://kargo.example/track?no=YK123456');
     expect(m.text).toContain('YK123456');
   });

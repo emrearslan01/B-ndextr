@@ -15,6 +15,10 @@ export interface Env {
   TURNSTILE_SITE_KEY: string;
   ACCESS_TEAM_DOMAIN: string;
   ACCESS_AUD: string;
+  /** Admin panel origin(s), comma separated (separate bindex-admin app), e.g. https://admin.bindextr.com */
+  ADMIN_ORIGINS: string;
+  /** Base URL of the admin panel, used for links in admin e-mails. */
+  ADMIN_URL: string;
 
   // secrets
   TURNSTILE_SECRET_KEY?: string;
@@ -63,6 +67,8 @@ export function checkConfig(env: Env, implementedProviders: readonly string[]): 
     if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) problems.push('ACCESS_TEAM_DOMAIN and ACCESS_AUD must be set in production');
     if (!env.TURNSTILE_SITE_KEY) problems.push('TURNSTILE_SITE_KEY must be set in production');
     if (!env.SITE_URL.startsWith('https://')) problems.push('SITE_URL must use https in production');
+    if (!env.ADMIN_URL?.startsWith('https://')) problems.push('ADMIN_URL must use https in production');
+    if (adminOrigins(env).some((o) => !o.startsWith('https://'))) problems.push('ADMIN_ORIGINS must use https in production');
   }
   if (env.MAIL_TRANSPORT === 'resend' && !env.RESEND_API_KEY) problems.push('RESEND_API_KEY is required for MAIL_TRANSPORT=resend');
   return problems;
@@ -70,3 +76,11 @@ export function checkConfig(env: Env, implementedProviders: readonly string[]): 
 
 /** DEV_ADMIN_BYPASS only ever works outside production, and only when explicitly "true". */
 export const adminBypassEnabled = (env: Env): boolean => !isProd(env) && env.DEV_ADMIN_BYPASS === 'true';
+
+/** Parsed ADMIN_ORIGINS (normalised origins). */
+export function adminOrigins(env: Pick<Env, 'ADMIN_ORIGINS'>): string[] {
+  return (env.ADMIN_ORIGINS ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}

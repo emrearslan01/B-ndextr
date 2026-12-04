@@ -188,3 +188,98 @@ describe('catalogue and settings', () => {
     expect(body.items.some((i) => i.type === 'order_confirmation')).toBe(true);
   });
 });
+
+describe('separate admin panel', () => {
+  it('accepts writes from an ADMIN_ORIGINS origin', async () => {
+    const order = await createOrderOk();
+    const res = await admin(`/orders/${order.orderId}/notes`, { method: 'POST', body: JSON.stringify({ note: 'panelden' }), headers: { Origin: 'http://admin.test' } });
+    expect(res.status).toBe(200);
+  });
+
+  it('dashboard stats count paid orders and low stock', async () => {
+    type Stats = { today: { n: number }; awaitingShipment: number; last30: { n: number }; last14: { orders: number }[] };
+    const before = (await (await admin('/stats')).json()) as Stats;
+    await paidOrder(2);
+    const res = await admin('/stats');
+    expect(res.status).toBe(200);
+    const s = (await res.json()) as {
+      today: { n: number; kurus: number };
+      awaitingShipment: number;
+      last30: { n: number };
+      lowStock: { sku: string }[];
+      last14: { date: string; orders: number }[];
+      openMessages: number;
+      failedEmails: number;
+    };
+    expect(s.today.n).toBe(before.today.n + 1);
+    expect(s.today.kurus).toBeGreaterThan(0);
+    expect(s.awaitingShipment).toBe(before.awaitingShipment + 1);
+    expect(s.last30.n).toBe(before.last30.n + 1);
+    expect(s.lowStock.map((v) => v.sku)).toContain('BDX-BRD-BLK');
+    expect(s.last14).toHaveLength(14);
+    expect(s.last14.at(-1)?.orders).toBe((before.last14.at(-1)?.orders ?? 0) + 1);
+  });
+
+  it('exports orders as CSV without the TCKN and defuses formulas', async () => {
+    const order = await createOrderOk(checkoutBody({ lastName: '=HYPERLINK' } as never));
+    const res = await admin('/orders.csv');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toContain('text/csv');
+    expect(res.headers.get('Content-Disposition')).toContain('attachment');
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // UTF-8 BOM so Excel reads Turkish letters
+    const csv = new TextDecoder().decode(bytes);
+    expect(csv).toContain(order.publicNo);
+    expect(csv).not.toMatch(/;=HYPERLINK/);
+    expect(csv.split('\r\n')[0]).not.toContain('TCKN');
+  });
+
+  it('marks contact messages as handled', async () => {
+    await env.DB.prepare(`INSERT INTO contact_messages (name, email, subject, message, created_at) VALUES ('A', 'a@b.test', 'Konu', 'Mesaj', ?)`).bind(Date.now()).run();
+    const list = (await (await admin('/messages?open=1')).json()) as { items: { id: number; handledAt: number | null }[]; total: number };
+    expect(list.total).toBeGreaterThan(0);
+    const id = list.items[0]!.id;
+    expect((await post(`/messages/${id}/handled`, { handled: true })).status).toBe(200);
+    const after = (await (await admin('/messages?open=0')).json()) as { items: { id: number; handledBy: string }[] };
+    expect(after.items.find((m) => m.id === id)?.handledBy).toBe('yonetici@bindex.test');
+    expect((await post('/messages/999999/handled', { handled: true })).status).toBe(404);
+  });
+});
+
+describe('site content API', () => {
+  beforeEach(async () => {
+    await env.DB.prepare('DELETE FROM site_content').run();
+  });
+  const put = (body: unknown) => admin('/content', { method: 'PUT', body: JSON.stringify(body) });
+  type Item = { key: string; value: string; default: string; updatedBy: string | null };
+
+  it('lists every field with its default', async () => {
+    const { items } = (await (await admin('/content')).json()) as { items: Item[] };
+    const hero = items.find((i) => i.key === 'hero.eyebrow')!;
+    expect(hero.value).toBe(hero.default);
+    expect(hero.updatedBy).toBeNull();
+  });
+
+  it('saves a value and resets it when set back to the default', async () => {
+    const res = await put({ 'hero.eyebrow': 'Yeni başlık' });
+    expect(res.status).toBe(200);
+    const saved = ((await res.json()) as { items: Item[] }).items.find((i) => i.key === 'hero.eyebrow')!;
+    expect(saved).toMatchObject({ value: 'Yeni başlık', updatedBy: 'yonetici@bindex.test' });
+    await put({ 'hero.eyebrow': saved.default });
+    const { n } = (await env.DB.prepare('SELECT COUNT(*) AS n FROM site_content').first<{ n: number }>())!;
+    expect(n).toBe(0);
+  });
+
+  it('rejects unknown keys and invalid values without saving anything', async () => {
+    const res = await put({ 'hero.eyebrow': 'İyi', 'nope.key': 'x', 'contact.email': 'not-an-email', 'faq.items': '[{"q":""}]' });
+    expect(res.status).toBe(422);
+    const { error } = (await res.json()) as { error: { fields: Record<string, string> } };
+    expect(Object.keys(error.fields).sort()).toEqual(['contact.email', 'faq.items', 'nope.key']);
+    const { n } = (await env.DB.prepare('SELECT COUNT(*) AS n FROM site_content').first<{ n: number }>())!;
+    expect(n).toBe(0);
+  });
+
+  it('requires Access like every admin route', async () => {
+    expect((await admin('/content', { jwt: null })).status).toBe(401);
+  });
+});

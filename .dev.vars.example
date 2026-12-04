@@ -42,3 +42,8 @@ ACCESS_AUD=
 # Local only: skip the Access JWT check for /api/admin/* and act as
 # dev@localhost. The Worker refuses to start if this is set in production.
 DEV_ADMIN_BYPASS=true
+
+# Separate admin panel (bindex-admin repo). Its origin may call /api/admin/*
+# (comma separated), and admin e-mails link to ADMIN_URL.
+ADMIN_ORIGINS=http://localhost:5173
+ADMIN_URL=http://localhost:5173

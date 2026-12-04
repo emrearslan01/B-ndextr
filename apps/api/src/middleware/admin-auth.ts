@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
-import { adminBypassEnabled, type AppEnv } from '../env';
+import { adminBypassEnabled, adminOrigins, type AppEnv } from '../env';
 import { HttpError } from '../lib/errors';
 import { log } from '../lib/log';
 
@@ -50,10 +50,10 @@ export const adminAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   c.header('Cache-Control', 'no-store');
   c.header('X-Robots-Tag', 'noindex, nofollow');
 
-  // CSRF: state-changing admin calls must be same-origin JSON requests.
+  // CSRF: state-changing admin calls must be JSON from this origin or the admin panel's (ADMIN_ORIGINS).
   if (!['GET', 'HEAD'].includes(c.req.method)) {
     const origin = c.req.header('Origin');
-    if (origin && origin !== new URL(c.req.url).origin) throw new HttpError(403, 'forbidden_origin', 'İzin verilmeyen istek kaynağı.');
+    if (origin && origin !== new URL(c.req.url).origin && !adminOrigins(c.env).includes(origin)) throw new HttpError(403, 'forbidden_origin', 'İzin verilmeyen istek kaynağı.');
     if (c.req.method !== 'DELETE' && !(c.req.header('Content-Type') ?? '').startsWith('application/json')) {
       throw new HttpError(415, 'unsupported_media_type', 'İstek JSON olmalı.');
     }

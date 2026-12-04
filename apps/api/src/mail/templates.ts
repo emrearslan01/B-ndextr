@@ -12,6 +12,8 @@ export interface MailContext {
   order: OrderRow;
   items: OrderItemRow[];
   siteUrl: string;
+  /** Admin panel base URL (ADMIN_URL). */
+  adminUrl: string;
 }
 
 const dateTr = (ms: number): string =>
@@ -171,8 +173,8 @@ function orderRefunded({ order: o, siteUrl }: MailContext): RenderedEmail {
   return { subject, html, text: `${lead}\n\n${note}\n${textFooter(siteUrl)}` };
 }
 
-function adminNewOrder({ order: o, items, siteUrl }: MailContext): RenderedEmail {
-  const url = `${siteUrl}/admin/siparis?id=${encodeURIComponent(o.id)}`;
+function adminNewOrder({ order: o, items, siteUrl, adminUrl }: MailContext): RenderedEmail {
+  const url = `${adminUrl}/siparisler/${encodeURIComponent(o.id)}`;
   const subject = `Yeni sipariş: ${o.publicNo} — ${formatKurus(o.totalKurus)}`;
   const html = layout({
     preheader: `${o.publicNo} · ${formatKurus(o.totalKurus)}`,
@@ -200,8 +202,8 @@ Admin: ${url}`;
   return { subject, html, text };
 }
 
-function adminPaymentIssue({ order: o, siteUrl }: MailContext): RenderedEmail {
-  const url = `${siteUrl}/admin/siparis?id=${encodeURIComponent(o.id)}`;
+function adminPaymentIssue({ order: o, siteUrl, adminUrl }: MailContext): RenderedEmail {
+  const url = `${adminUrl}/siparisler/${encodeURIComponent(o.id)}`;
   const status = isOrderStatus(o.status) ? ORDER_STATUS_LABELS[o.status] : o.status;
   const subject = `DİKKAT: ${o.publicNo} için ödeme alındı ama sipariş "${status}"`;
   const body = `Ödeme sağlayıcısı ${o.publicNo} için başarılı ödeme bildirdi, ancak sipariş artık ödeme beklemiyor (durum: ${status}). Ödeme sağlayıcısı panelinden kontrol edip gerekirse iade edin.`;
