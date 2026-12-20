@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
+---
+<Base title="Sipariş takibi — BINDEX" description="BINDEX siparişinin durumunu sipariş numaran ve e-posta adresinle sorgula." path="/siparis-takip" noindex footer="compact">
+  <main id="main" class="bx-page bx-page--narrow">
+    <header class="bx-page__head">
+      <p class="bx-page__eyebrow">Sipariş takibi</p>
+      <h1 class="bx-page__title">Siparişin nerede?</h1>
+      <p class="bx-page__lead">Sipariş numaranı (BDX-2026-000123 gibi) ve siparişte kullandığın e-posta adresini gir.</p>
+    </header>
+    <form class="bx-form" id="track-form" novalidate>
+      <div class="bx-alert bx-alert--error" role="alert" tabindex="-1" data-form-alert hidden></div>
+      <div class="bx-grid">
+        <Field name="publicNo" label="Sipariş numarası" autocomplete="off" maxlength={20} placeholder="BDX-2026-000123" />
+        <Field name="email" label="E-posta" type="email" inputmode="email" autocomplete="email" maxlength={254} />
+      </div>
+      <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit>Sorgula</button>
+    </form>
+    <div style="margin-top:40px" data-track-result aria-live="polite"></div>
+  </main>
+</Base>
+
+<script>
+  import { initTracking } from '../scripts/shop/tracking';
+  initTracking();
+</script>

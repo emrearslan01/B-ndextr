@@ -1,163 +1,158 @@
-# BINDEX — tanıtım sitesi
+# BINDEX — e-ticaret
 
-Premium deri laptop/belge organizer'ı **BINDEX** için tek sayfalık tanıtım sitesi.
-Saf statik: HTML + CSS + vanilla JS (ES modules). Framework yok, backend yok, **zorunlu build adımı yok**.
-Tamamen offline çalışır (font, Three.js, QR kütüphanesi lokal; ilk ziyaretten sonra service worker her şeyi önbelleğe alır).
+Tek ürünlü (BINDEX organizer, 6 varyant) Türkiye e-ticaret sitesi. Tanıtım sayfası, 3D showroom ve
+configurator birebir korunur. Bunlara sepet, ödeme, sipariş takibi, yasal sayfalar ve ayrı bir yönetim paneli (`bindex-admin` reposu) eklendi.
 
-```
-public/
-  index.html
-  css/style.css
-  js/main.js        giriş noktası (config → sayfa, QR, modülleri başlatır)
-  js/scroll-fx.js   reveal, parallax, ink text, pinned bölümler (--v / --p)
-  js/showroom.js    Three.js 3D sahnesi + renk/çekecek configurator'ı
-  js/config.js      tüm ayarlar (site URL'si, renkler, fiyat metni, iletişim…)
-  vendor/           three.min.js (r149), qrcode.mjs
-  assets/img/       ürün fotoğrafı (AVIF / WebP / PNG, 4 genişlik) + og-image.jpg
-  assets/icons/     favicon.svg, favicon-32.png, apple-touch-icon.png, manifest ikonları
-  assets/fonts/     Inter 300–700 woff2 (latin + latin-ext)
-  sw.js             offline önbellek
-  _headers          Cloudflare cache + güvenlik header'ları
-scripts/            isteğe bağlı yardımcılar (görsel optimizasyonu, ikonlar, ekran görüntüsü testi)
-```
-
-## Lokal çalıştırma
-
-```bash
-npm install
-npm run dev          # npx wrangler pages dev public → http://127.0.0.1:8788
-```
-
-Wrangler olmadan herhangi bir statik sunucu da olur (ör. `npx serve public`). Dosyayı doğrudan
-`file://` ile açmayın, ES modülleri bir HTTP sunucusu ister.
-
-Görsel test (dev sunucusu açıkken):
-
-```bash
-npx playwright install chromium   # bir kez
-npm run shots                     # screenshots/ altına 360 → 3840 px ekran görüntüleri, console + taşma kontrolü
-```
-
-## İçerik değiştirme: `public/js/config.js`
-
-| Ayar | Ne yapar |
+| Katman | Teknoloji |
 | --- | --- |
-| `SITE_URL` | Footer'daki QR kodu ve "bindex.pages.dev ›" linki buradan üretilir. Canlı domain değişirse sadece bunu değiştirin. |
-| `ACCENT` | Marka rengi (`--accent`). Varsayılan `#8A6B3E`. |
-| `CONTENT.priceText` | Kapanış bölümündeki fiyat cümlesi. |
-| `CONTENT.email / instagram / linkedin` | Footer iletişim linkleri. |
-| `CONTENT.fairLocation / fairDates` | Footer'daki fuar bilgisi. |
-| `COLORS` | Configurator renkleri: `leather`/`band` 3D malzeme rengi, `swatch` buton rengi, `photoX` WebGL yoksa fotoğrafın hangi kısmının gösterileceği (0/50/100 %). |
-| `PULLS` | Fermuar çekeceği renkleri. |
-| `DEFAULT_SELECTION` | Açılıştaki seçim. |
-| `SHOWROOM` | Three.js yolu, pixel ratio sınırı, shadow map boyutları, isteğe bağlı `.glb` yolu. |
+| Ön yüz | Astro (statik), vanilla TypeScript, React yok |
+| Sunucu | Tek Cloudflare Worker: Hono `/api/*` sunar, Astro çıktısı Workers Static Assets ile gelir (aynı origin, CORS yok) |
+| Veri | D1 + Drizzle ORM, drizzle-kit migration'ları |
+| Doğrulama | Zod şemaları, `packages/shared` içinde tarayıcı ve API ortak kullanır |
+| E-posta | Resend (canlı) / console (lokal); Türkçe HTML ve düz metin şablonlar |
+| Koruma | Turnstile (ödeme, iletişim), Rate Limiting binding'leri, Cloudflare Access (admin) |
+| Test | Vitest + `@cloudflare/vitest-plugin` (Workers runtime), Playwright E2E |
 
-Diğer metinler doğrudan `public/index.html` içindedir.
+```
+apps/web/          Astro sitesi (sayfalar, configurator, sepet, ödeme, admin arayüzü)
+apps/api/          Worker: Hono uygulaması, D1 şeması, migration'lar, seed, testler
+packages/shared/   para, KDV, sipariş durum makinesi, Zod şemaları, il/ilçe listesi, şirket bilgileri
+e2e/               Playwright uçtan uca testleri
+wrangler.toml      tek Worker yapılandırması (assets, D1, cron, rate limit)
+```
 
-> **Domain değişince ayrıca:** `index.html` içindeki `canonical`, `og:url`, `og:image`, `twitter:image`
-> etiketlerini, `robots.txt` ve `sitemap.xml` dosyalarını güncelleyin (bunlar JS çalışmadan okunduğu için config'ten gelmez).
+## Lokal kurulum
 
-> **Görsel değiştirirken:** `assets/` ve `vendor/` 1 yıl `immutable` cache'lenir. Dosyayı aynı isimle
-> değiştirmek yerine yeni isim verin (ör. `bindex-colors-v2.avif`) ve `sw.js` içindeki `VERSION`'ı artırın.
-> Yeni fotoğraf için: kaynağı `bindex-reference/assets/bindex-colors.png` yoluna koyup `npm run images`.
+Gerekenler: Node 22+, pnpm 10.
 
-## Gerçek 3D modeli (.glb) kullanma
+```bash
+pnpm install
+cp .dev.vars.example .dev.vars        # lokal ayarlar (mock ödeme, console e-posta, Turnstile test anahtarları)
+pnpm db:migrate:local
+pnpm db:seed:local
+pnpm dev                              # build + wrangler dev → http://localhost:8787
+```
 
-`showroom.js` şu an ürünü prosedürel olarak çiziyor (`buildCase()`). Gerçek modele geçmek için:
+- **Ödeme**: `PAYMENT_PROVIDER=mock` test ödeme sayfası açar, "Başarılı öde" / "Başarısız" seçilir. Sonuç, imzalı bir callback ile gelir.
+- **E-posta**: `MAIL_TRANSPORT=console` e-postayı terminale yazar ve `email_log`'a kaydeder; hiçbir şey gönderilmez.
+- **Yönetim paneli**: ayrı repo, [`emrearslan01/bindex-admin`](https://github.com/emrearslan01/bindex-admin) (React). Bu Worker çalışırken orada `pnpm dev` → http://localhost:5173. `DEV_ADMIN_BYPASS=true` lokalde Access'i atlar (`dev@localhost` olarak); `ADMIN_ORIGINS` panelin adresine yazma izni verir.
+- **Cron**: lokalde kendiliğinden çalışmaz. Tetiklemek için `curl "http://localhost:8787/cdn-cgi/local/scheduled"`.
+- Sadece arayüz geliştirmek için `pnpm dev:web` (Astro dev sunucusu, API yok).
 
-1. Modeli Blender vb.'den **glTF Binary (.glb)** olarak dışa aktarın. Ölçek: yaklaşık 2.7 × 4.0 birim
-   (genişlik × yükseklik), orijin ortada, ön yüz +Z'ye bakıyor. Draco sıkıştırma kullanmayın (ek decoder gerektirir).
-   Malzemelere `Leather`, `Band`, `Pull` isimlerini verin ki configurator renkleri değiştirebilsin.
-2. Dosyayı `public/assets/models/bindex.glb` olarak koyun, `config.js` → `SHOWROOM.modelUrl: 'assets/models/bindex.glb'`.
-3. Three r149'da GLTFLoader yalnızca ES module olarak gelir (`examples/jsm`) ve `'three'` modülünü import eder.
-   Bu yüzden UMD `three.min.js` yerine modül sürümüne geçin (hâlâ build adımı yok):
+### Komutlar
 
+| Komut | Ne yapar |
+| --- | --- |
+| `pnpm typecheck` | Tüm paketlerde strict TypeScript + `astro check` |
+| `pnpm test` | shared + API birim/entegrasyon testleri (Workers runtime, gerçek D1) |
+| `pnpm test:e2e` | Playwright: sepet → ödeme → admin → kargo → takip (1440 ve 390 px); ilk sefer `pnpm exec playwright install chromium` |
+| `pnpm db:generate` | `apps/api/src/db/schema.ts` değişince yeni migration üretir |
+| `pnpm run deploy` | build + `wrangler deploy` |
+
+## Nasıl çalışıyor
+
+**Fiyat ve para.** Tüm tutarlar tam sayı **kuruş** olarak tutulur. Fiyatlar KDV dahildir. KDV oranı ayarlardan
+gelir (varsayılan %20) ve her siparişe kopyalanır. Tarayıcı yalnızca SKU ve adet gönderir; fiyat, kargo ve KDV
+her zaman sunucuda hesaplanır.
+
+**Sipariş akışı.** Bir sipariş şu sırayla işlenir:
+
+1. Sipariş oluşturma şu sırayla yürür: rate limit → Idempotency-Key → Zod → Turnstile → stok/fiyat → rezervasyon → ödeme başlatma.
+2. Stokta olan (`in_stock`) ürünler `reserved_qty` ile ayrılır. Fazla satışı bir D1 `CHECK (reserved_qty <= stock_qty)` kısıtı engeller; eşzamanlı siparişlerde bile geçerlidir.
+3. Ön siparişte (`preorder`) stok düşülmez. Tahmini kargo metni ürün, sepet, sözleşme ve e-postalarda gösterilir.
+4. Ödeme bildirimi geldiğinde imza, tutar, ödeme referansı ve sağlayıcı doğrulanır. Ardından tek bir atomik batch'te şunlar yapılır: rezervasyon satışa dönüşür, durum `paid` olur, olay kaydı yazılır ve e-postalar sıraya alınır.
+5. 30 dakika içinde ödenmeyen sipariş cron ile `expired` olur ve rezervasyon serbest kalır.
+
+**Durum makinesi** (`packages/shared/src/order-status.ts`):
+`pending_payment → paid | payment_failed | expired`, `paid → preparing → shipped → delivered`,
+`paid | preparing → cancelled → refunded` (stok iptalde geri döner), `delivered → refunded` (ürün iade edildi; stoğa geri eklenip eklenmeyeceğini yönetici seçer). Her geçiş `order_events`'e yazılır; admin işlemlerinin aktörü `admin:<e-posta>` olur.
+
+**E-posta outbox.** E-postalar, siparişi değiştiren batch'in içinde `email_log`'a yazılır. Gönderim önce hemen
+(`waitUntil`) denenir. Başarısız olursa cron artan aralıklarla en fazla 5 kez tekrar dener. Yönetim panelinin
+"E-postalar" sayfasından elle de tekrar gönderilebilir.
+
+**Site metinleri.** Ana sayfa, alt bilgi, iletişim, SSS ve ana sayfa SEO metinleri panelden değiştirilir. Alanların
+listesi, varsayılanları ve kuralları `packages/shared/src/content.ts` içinde. Astro sayfaları varsayılan metni basar ve
+öğeyi `data-content="<anahtar>"` ile işaretler; Worker HTML'i sunarken kaydedilmiş metni HTMLRewriter ile yerleştirir
+(`apps/api/src/site.ts`). Bu yüzden değişiklik yeniden derleme olmadan, birkaç saniye içinde yayına girer ve arama
+motorları da gerçek metni görür. Bir sorun olursa sayfa derlendiği hâliyle, varsayılan metinlerle sunulur.
+
+**Kişisel veri.** Loglarda ad, adres, telefon, TCKN ve e-posta yer almaz (`apps/api/src/lib/log.ts` bunları
+maskeler). IP adresi yalnızca tek yönlü özet (hash) olarak rate limit anahtarında kullanılır. Sipariş takibi
+müşteriye il/ilçe dışında adres göstermez.
+
+## Ortam değişkenleri
+
+Tam liste ve açıklamalar `.dev.vars.example` dosyasında. Canlı ortamda açık değerler `wrangler.toml` `[vars]`
+bölümünde durur, gizli değerler `wrangler secret put` ile girilir.
+
+| Değişken | Tür | Canlı değer |
+| --- | --- | --- |
+| `ENVIRONMENT` | var | `production` |
+| `SITE_URL` | var | `https://bindextr.com` |
+| `PAYMENT_PROVIDER` | var | `iyzico` (adapter yazılınca) |
+| `MAIL_TRANSPORT`, `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | var | `resend`, doğrulanmış gönderici, sipariş bildirim adresi |
+| `TURNSTILE_SITE_KEY` | var | Turnstile panelinden |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | var | Access uygulamasından |
+| `ADMIN_ORIGINS`, `ADMIN_URL` | var | `https://admin.bindextr.com` (yönetim paneli; admin API canlıda yalnızca bu adreste yanıt verir) |
+| `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `PAYMENT_CALLBACK_SECRET` | secret | `wrangler secret put …` |
+| `DEV_ADMIN_BYPASS` | — | **Canlıda tanımlanmaz** |
+
+Worker her istekte yapılandırmayı kontrol eder. Canlıda `DEV_ADMIN_BYPASS` tanımlıysa, `PAYMENT_PROVIDER=mock` ise,
+`MAIL_TRANSPORT=console` ise ya da bir secret eksikse hiçbir isteğe hizmet vermez: 503 döner ve logda nedenini yazar.
+
+## Canlıya kurulum (Cloudflare)
+
+1. **D1**: `pnpm exec wrangler d1 create bindex`, ardından çıkan `database_id`'yi `wrangler.toml`'a yaz. Sonra `pnpm db:migrate:remote` ve `pnpm db:seed:remote` çalıştır. Seed tekrar çalıştırılabilir; mevcut veriyi ezmez.
+2. **Secret'lar**:
    ```bash
-   npm i -D three@0.149.0
-   mkdir -p public/vendor/jsm/loaders public/vendor/jsm/utils
-   cp node_modules/three/build/three.module.js public/vendor/
-   cp node_modules/three/examples/jsm/loaders/GLTFLoader.js public/vendor/jsm/loaders/
-   cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js public/vendor/jsm/utils/
+   pnpm exec wrangler secret put TURNSTILE_SECRET_KEY
+   pnpm exec wrangler secret put RESEND_API_KEY
+   pnpm exec wrangler secret put PAYMENT_CALLBACK_SECRET   # 32+ rastgele karakter
    ```
+3. **Turnstile**: Cloudflare panelinden bir widget oluştur (hostname `bindextr.com`). Site key'i `[vars]`'a, secret key'i secret olarak gir.
+4. **Resend**: `bindextr.com` alan adını ekle ve verilen SPF/DKIM DNS kayıtlarını Cloudflare DNS'e gir. Domain "Verified" olunca API anahtarı oluştur. `MAIL_FROM` bu domainden olmalı.
+5. **Yönetim paneli ve Cloudflare Access**: panel ayrı bir Worker'dır (repo: `bindex-admin`, ör. `admin.bindextr.com`).
+   `/api/admin/*` isteklerini service binding ile bu Worker'a iletir.
+   - Zero Trust → Access → Applications → Self-hosted: domain `admin.bindextr.com`; policy yalnızca yönetici e-postaları.
+   - Uygulamanın **AUD** etiketini `ACCESS_AUD`'a, takım alanını (`<takım>.cloudflareaccess.com`) `ACCESS_TEAM_DOMAIN`'e yaz.
+   - `ADMIN_ORIGINS` ve `ADMIN_URL`'yi panelin adresine ayarla (`wrangler.toml` `[vars]`).
+   - Önce bu Worker'ı, sonra paneli deploy et (ayrıntılar panelin README'sinde).
 
-   `index.html` içinde, `main.js` script'inden **önce** bir import map ekleyin:
+   Worker her admin API isteğinde `Cf-Access-Jwt-Assertion` header'ını jose ile doğrular: imza (takım JWKS),
+   issuer ve audience. Panel hiçbir yetki taşımaz; bütün veri bu doğrulanmış API'den gelir. Yazma istekleri ayrıca
+   `Origin` kontrolünden geçer (bu sitenin kendi adresi ya da `ADMIN_ORIGINS`).
+6. **Deploy**: `pnpm run deploy`.
+7. **Pages'ten Workers'a geçiş**: Mevcut site Cloudflare **Pages**'te. Yeni sistem tek bir **Worker** olarak deploy edilir.
+   1. Worker'ı deploy et.
+   2. `workers.dev` adresinde test et.
+   3. Worker → Settings → Domains'ten `bindextr.com` ve `www` custom domain'lerini ekle.
+   4. Pages projesindeki custom domain'leri kaldır.
+   5. Pages projesini bir süre yedek olarak tut.
 
-   ```html
-   <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
-   ```
+   DNS kayıtlarını Cloudflare kendisi günceller.
 
-   `showroom.js` → `boot()` içinde `await loadScript(SHOWROOM.threeSrc);` satırını şununla değiştirin:
+## Gerçek ödeme sağlayıcısı (iyzico / PayTR)
 
-   ```js
-   window.THREE = await import('three');
-   const { GLTFLoader } = await import('../vendor/jsm/loaders/GLTFLoader.js');
-   window.THREE_GLTFLoader = GLTFLoader;
-   ```
+Ödeme kodu sağlayıcıdan bağımsızdır: `apps/api/src/payments/provider.ts` arayüzünü uygulayan bir adapter yeter.
+`iyzico.ts` ve `paytr.ts` adım adım uygulama notları içeren iskeletlerdir. Bir sağlayıcıyı eklemek için:
 
-   Ayrıca `sw.js` PRECACHE listesine yeni dosyaları ekleyin.
+1. API anahtarlarını secret olarak ekle ve `Env` tipine tanımla.
+2. `createPayment` yaz: ödeme sayfası URL'si (`redirectUrl`) ve sağlayıcı referansı döner.
+3. `verifyCallback` yaz. Callback'e asla tek başına güvenme; sağlayıcının API'sinden sonucu tekrar sorgula ve imzayı doğrula.
+4. `refund` yaz.
+5. `implemented: true` yap.
+6. Sağlayıcının alan adlarını CSP'ye ekle (`apps/web/integrations/security-headers.ts`).
+7. Sandbox'ta `apps/api/test/payments.test.ts` senaryolarını çalıştır, ardından `PAYMENT_PROVIDER`'ı değiştir.
 
-4. `createScene()` içinde `const model = buildCase(T, mats, bump);` satırını değiştirin:
+Tutar karşılaştırması, çift bildirim, geç gelen bildirim ve iade kilidi sağlayıcıdan bağımsız olarak zaten hazır.
 
-   ```js
-   let model;
-   if (SHOWROOM.modelUrl) {
-     const gltf = await new window.THREE_GLTFLoader().loadAsync(SHOWROOM.modelUrl);
-     model = gltf.scene;
-     model.traverse((o) => {
-       if (!o.isMesh) return;
-       o.castShadow = true;
-       // configurator'ın renkleri değiştirebilmesi için kendi malzemelerimizi bağla
-       const n = o.material.name;
-       if (n === 'Leather') o.material = mats.leather;
-       else if (n === 'Band') o.material = mats.band;
-       else if (n === 'Pull') o.material = mats.pullMat;
-     });
-   } else {
-     model = buildCase(T, mats, bump);
-   }
-   ```
+## Canlıya almadan önce kontrol listesi
 
-   Model kendi dokularıyla gelecekse ve renkleri .glb içindeki malzemelerle değiştirmek isterseniz,
-   eşleştirme yerine `o.material.color` değerini `setColors()` içinde güncelleyin.
-5. Model yüklenemezse `boot()` içindeki `catch` otomatik olarak fotoğraf fallback'ini gösterir.
+Adım adım canlıya alma rehberi, kontrol listesi, geri alma yolları ve açık kararlar:
+**[CANLIYA-ALMA.md](CANLIYA-ALMA.md)**. Mağaza ve yönetim paneli birlikte anlatılıyor.
 
-## Cloudflare Pages'e GitHub'dan bağlama
+## Yardımcı scriptler
 
-1. Repo'yu GitHub'a pushlayın (aşağıya bakın).
-2. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-3. GitHub hesabını yetkilendirin, `B-ndextr` reposunu seçin.
-4. Build ayarları:
-   - **Production branch:** `main`
-   - **Framework preset:** None
-   - **Build command:** *(boş bırakın)*
-   - **Build output directory:** `public`
-5. **Save and Deploy**. Site `https://bindex.pages.dev` (veya Cloudflare'ın verdiği isim) adresinde yayına girer.
-   Proje adı farklı çıkarsa `config.js` → `SITE_URL` ve yukarıdaki SEO etiketlerini güncelleyin.
-6. Her `main` push'u otomatik deploy olur; diğer branch'ler preview URL'si alır.
-7. Özel domain: Pages projesi → **Custom domains** → **Set up a custom domain**.
-
-CLI ile doğrudan deploy (Git bağlamadan):
-
-```bash
-npx wrangler login
-npm run deploy       # npx wrangler pages deploy public --project-name=b-ndextr
-```
-
-## GitHub
-
-```bash
-git remote add origin https://github.com/emrearslan01/B-ndextr.git   # zaten ekli
-git push -u origin main
-```
-
-Repo yoksa önce github.com/new üzerinden (ör. `B-ndextr` adıyla, README eklemeden) oluşturun, ya da
-[GitHub CLI](https://cli.github.com/) ile: `gh repo create bindex --public --source=. --push`.
-
-## Notlar
-
-- Scroll animasyonları tamamen JS ile sürülür (`IntersectionObserver` + `--v` / `--p` CSS değişkenleri). CSS scroll-timeline kullanılmaz; Safari, Chrome ve Firefox'ta aynı çalışır.
-- 3D sahne yalnızca kullanıcı bölüme yaklaşınca yüklenir. Canvas görünmezken veya sekme arka plandayken render döngüsü durur. Pixel ratio ≤ 2'dir, toplam piksel ~4K ile sınırlıdır, mobilde shadow map 1024'tür.
-- WebGL yoksa ürün fotoğrafı gösterilir. Renk seçimi fotoğrafı ilgili kılıfa kaydırır.
-- Mobilde yalnızca yatay sürükleme ürünü çevirir. Dikey kaydırma sayfayı kaydırmaya devam eder.
-- `prefers-reduced-motion`: giriş/scroll animasyonları kapanır, metinler doğrudan görünür, 3D modelin süzülmesi durur.
-- Küçük metinlerde (bej zemin) erişilebilir kontrast için accent'in bir ton koyusu (`--accent-ink: #7A5C30`) kullanılır.
+`scripts/` altındaki scriptler görsel optimizasyonu (`pnpm images`), ikon üretimi (`pnpm icons`), QR üretimi
+(`pnpm qr`) ve ekran görüntüsü kontrolü (`pnpm shots`, dev sunucusu açıkken) içindir.

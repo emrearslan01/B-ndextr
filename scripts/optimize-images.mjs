@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { mkdir } from 'node:fs/promises';
 
 const SRC = 'bindex-reference/assets/bindex-colors.png';
-const OUT = 'public/assets/img';
+const OUT = 'apps/web/public/assets/img';
 const NAME = 'bindex-colors';
 const WIDTHS = [640, 1024, 1440, 1774];
 

@@ -1,0 +1,70 @@
+# BINDEX — one Cloudflare Worker serves the Astro build (Workers Static Assets)
+# and the Hono API under /api/*. Same origin, no CORS.
+#
+# Values in [vars] are the PRODUCTION defaults. For local development copy
+# .dev.vars.example to .dev.vars; `wrangler dev` lets .dev.vars override them.
+# Secrets (RESEND_API_KEY, TURNSTILE_SECRET_KEY, PAYMENT_CALLBACK_SECRET, …) are
+# set with `wrangler secret put <NAME>` and never committed.
+
+name = "bindex"
+main = "apps/api/src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "apps/web/dist"
+binding = "ASSETS"
+html_handling = "drop-trailing-slash"
+not_found_handling = "404-page"
+# The Worker runs for the API and for HTML pages (it fills in the site texts
+# saved in the admin panel). Static files (JS, CSS, images) skip it.
+run_worker_first = ["/*", "!/_astro/*", "!/assets/*", "!/css/*", "!/vendor/*", "!/sw.js", "!/robots.txt", "!/sitemap.xml", "!/site.webmanifest"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bindex"
+# Replace with the id printed by `wrangler d1 create bindex` (see README).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "apps/api/migrations"
+
+[triggers]
+# Expire unpaid orders and retry failed e-mails.
+crons = ["*/10 * * * *"]
+
+# Cloudflare Rate Limiting bindings (period must be 10 or 60 seconds).
+# namespace_id is any number unique within your account.
+[[ratelimits]]
+name = "ORDER_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "TRACK_RATE_LIMITER"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "CONTACT_RATE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 5, period = 60 }
+
+[observability]
+enabled = true
+
+[vars]
+ENVIRONMENT = "production"
+SITE_URL = "https://bindextr.com"
+PAYMENT_PROVIDER = "iyzico"
+MAIL_TRANSPORT = "resend"
+MAIL_FROM = "BINDEX <siparis@bindextr.com>"
+ADMIN_NOTIFY_EMAIL = "siparis@bindextr.com"
+# Cloudflare Turnstile site key (public). The secret key is a wrangler secret.
+TURNSTILE_SITE_KEY = ""
+# Cloudflare Access: team domain (e.g. "bindex.cloudflareaccess.com") and the
+# Application Audience (AUD) tag of the Access application that protects /admin.
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Separate admin panel (bindex-admin). It may call /api/admin/* from these
+# origins (comma separated); admin e-mails link to ADMIN_URL.
+ADMIN_ORIGINS = "https://admin.bindextr.com"
+ADMIN_URL = "https://admin.bindextr.com"
