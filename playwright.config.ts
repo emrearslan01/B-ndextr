@@ -7,6 +7,15 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const PORT = 8788;
 
+/**
+ * Headless Chromium has no GPU and draws WebGL in software: the 3D showroom on
+ * the landing page then runs at a few frames per second and every click waits
+ * for it (slow locally, a timeout on CI runners). Real browsers without a GPU
+ * get the photo fallback instead, so the tests use that path. The shop flow
+ * (configurator buttons, cart, checkout) is the same with or without WebGL.
+ */
+const noWebGL = { launchOptions: { args: ['--disable-webgl', '--disable-webgl2'] } };
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
@@ -18,8 +27,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], ...noWebGL, viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', use: { ...devices['Pixel 7'], ...noWebGL, viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
     command: [
