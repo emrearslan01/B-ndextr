@@ -18,6 +18,7 @@ export const SIZE = { width: 3.35, height: 4, spine: 0.44 };
 const { width: W, height: H, spine: S } = SIZE;
 const RADIUS = 0.36; // free corners
 const BOARD = 0.085; // cover thickness
+const SEAM = 0.07; // outside seam, measured from the spine edge of each cover
 const LINER = 0.05; // inside panel height
 const TILT = 0.1; // the covers do not lie completely flat
 const PAGES = 7;
@@ -211,8 +212,8 @@ export async function createBinder(T: Three) {
     mesh(g, new T.ExtrudeGeometry(wall, { depth: S / 2 - 0.03, bevelEnabled: false }), mats.band);
     row(g, teethGeo, metal, along(freeEdge(0.086, side), 0.03, side > 0 ? 0 : 0.015), S / 2 - 0.021);
     // outside: edge stitching and the seam next to the spine
-    seam(g, freeEdge(0.11, side, 0.25), -BOARD);
-    seam(g, [[side * 0.25, H / 2 - 0.05], [side * 0.25, -H / 2 + 0.05]], -BOARD);
+    seam(g, freeEdge(0.11, side, SEAM), -BOARD);
+    seam(g, [[side * SEAM, H / 2 - 0.05], [side * SEAM, -H / 2 + 0.05]], -BOARD);
     mesh(g, new T.BoxGeometry(0.012, H - 0.05, 0.006), mats.band, side * 0.2, 0, -BOARD);
     // inside panel
     mesh(g, plate(shapeOf(T, freeEdge(0.19, side, 0.06)), LINER, 0.025), inside);
