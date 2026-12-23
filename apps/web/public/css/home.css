@@ -29,8 +29,18 @@
 /* ---- Product chooser ---- */
 /* Desktop: texts on the left, the big binder in the middle, zipper and price on the right. */
 .hm-pick{position:relative;scroll-margin-top:56px;display:grid;grid-template-columns:minmax(240px,290px) minmax(0,1fr) 322px;grid-template-rows:1fr auto auto 1fr;grid-template-areas:". view buy" "lead view buy" "feat view buy" ". view buy";gap:0 clamp(20px, 2.6vw, 44px);padding:12px max(24px, (100% - 1320px) / 2) 28px}
-.hm-pick__lead{grid-area:lead;margin-bottom:26px;display:flex;flex-direction:column;font-size:clamp(17px, 1.3vw, 23px);font-weight:700;font-style:italic;line-height:1.25}
-.hm-pick__lead span:last-child{align-self:flex-end}
+/* Headlines on top of each other; each time the thin line has filled up, scripts/headline.ts shows the next one */
+@keyframes hm-fill{0%{transform:scaleX(0)}92%,100%{transform:none}}
+.hm-pick__lead{grid-area:lead;margin-bottom:24px;display:grid;align-items:end;font-size:21px;font-weight:700;font-style:italic;line-height:1.28;letter-spacing:-.005em}
+.hm-pick__lead p{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(12px);filter:blur(5px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease),visibility 0s .7s}
+.hm-pick__lead p::first-line{font-weight:400;color:#5B6871}
+.hm-pick__lead .is-on{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.2s,.2s,.2s,0s}
+.hm-pick__lead .is-gone{transform:translateY(-12px)}
+.hm-pick__lead span{display:block}
+.hm-pick__lead i{position:relative;height:1px;margin-top:14px;background:linear-gradient(90deg,#C3CDD4,rgba(195,205,212,0))}
+.hm-pick__lead i::after{content:"";position:absolute;inset:0 0 -.5px;background:linear-gradient(90deg,var(--ink),rgba(17,17,17,0));transform-origin:0 50%;animation:hm-fill 3s linear infinite}
+.hm-pick__lead:hover i::after{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.hm-pick__lead i::after{animation:none;transform:scaleX(0)}}
 
 .hm-view{grid-area:view;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
 /* The model takes nearly the full height of the screen. */
@@ -74,10 +84,15 @@
 .hm-pull:active i{transform:scale(.95)}
 .hm-pull[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .hm-pull[aria-pressed="true"] i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 2.5px #FFF,0 0 0 4.5px var(--ink)}
-.hm-features{grid-area:feat;display:flex;flex-direction:column;padding:6px 20px;border-radius:12px;background:var(--ice-black);color:var(--ice);font-size:16px;font-weight:700;font-style:italic;line-height:1.3}
-.hm-features li{display:flex;gap:.45em;padding:8px 0}
-.hm-features li+li{border-top:1px solid rgba(190,215,235,.16)}
-.hm-features li::before{content:"–"}
+/* Feature bubbles: each one starts a little further in, all end on the same edge */
+@keyframes hm-chip{0%{opacity:0;transform:translateY(18px) scale(.6)}60%{opacity:1;transform:translateY(-3px) scale(1.04)}80%{transform:scale(.985)}100%{opacity:1;transform:none}}
+.hm-features{grid-area:feat;display:flex;flex-direction:column;gap:7px}
+.hm-features li{display:flex;align-items:center;gap:13px;margin-left:calc(var(--i) * 8px);padding:4px 16px 4px 4px;border-radius:99px;background:linear-gradient(90deg,#FFF 30%,#F3F6F8);box-shadow:0 0 0 1px rgba(20,35,50,.07),0 12px 22px -14px rgba(20,35,50,.38);font-size:13.5px;line-height:1.25;letter-spacing:.012em;color:var(--ink);transition:transform .45s var(--ease),box-shadow .45s}
+.hm-features li:hover{transform:translateX(6px);box-shadow:0 0 0 1px rgba(20,35,50,.12),0 16px 26px -14px rgba(20,35,50,.5)}
+/* stitched leather badge with a silver line icon */
+.hm-features svg{flex:none;width:40px;height:40px;padding:10.5px;border-radius:50%;background:radial-gradient(circle at 35% 20%,rgba(255,255,255,.2),rgba(255,255,255,0) 60%),#1B1C1F url(/assets/img/leather-saffiano-fine.webp) center/300px;background-blend-mode:normal,multiply;outline:1px dashed rgba(255,255,255,.3);outline-offset:-4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 8px -3px rgba(15,25,35,.6);fill:none;stroke:#E6E9ED;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hm-features.is-waiting li{opacity:0}
+.hm-features.is-popping li{animation:hm-chip .7s ease-out calc(var(--i) * .11s) backwards}
 
 .hm-buy{grid-area:buy;align-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 /* Name for the cover: written on a hairline that fades out at both ends; one size below the zipper heading */
@@ -114,11 +129,12 @@
 @media (max-width: 1099px){
   .hm-comb__track{--k:calc(84cqw / 1920)}
   .hm-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"lead lead" "view view" "buy buy" "feat feat";gap:12px 20px;min-height:0;padding-bottom:120px}
-  .hm-pick__lead{justify-self:center;margin-bottom:0}
+  .hm-pick__lead{justify-self:center;margin-bottom:0;text-align:center}
+  .hm-pick__lead i{background:linear-gradient(90deg,transparent,#C3CDD4,transparent)}
+  .hm-pick__lead i::after{background:linear-gradient(90deg,transparent,var(--ink),transparent);transform-origin:50% 50%}
   .bx3-stage{min-height:clamp(340px, calc(100vh - 480px), 620px)}
   .hm-buy{justify-self:center;width:100%;max-width:440px}
-  .hm-pick__lead span:last-child{margin-left:2em}
-  .hm-features{align-self:stretch}
+  .hm-features{justify-self:center;width:100%;max-width:440px;margin-top:20px}
 }
 
 /* ---- Phone: gallery becomes a swipeable strip ---- */
@@ -131,7 +147,7 @@
   .hm-cell{scroll-snap-align:center}
   .hm-pick{grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "view" "buy" "feat"}
   .bx3-stage{min-height:clamp(280px, calc(100svh - 408px), 460px)}
-  .hm-buy{max-width:none}
+  .hm-buy,.hm-features{max-width:none}
   /* next to the binder, so both stay visible above the keyboard */
   .hm-buy .nm{order:-1}
   .nm__input{scroll-margin-bottom:24px}

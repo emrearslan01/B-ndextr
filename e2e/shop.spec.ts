@@ -179,3 +179,12 @@ test('the name field writes capitals, drops what cannot be printed and stops at 
   await expect(field).toHaveValue('İZ UZUN 34 B');
   await expect(page.locator('[data-name-count]')).toHaveText('12 / 12');
 });
+
+test('the headline above the features changes every three seconds', async ({ page }) => {
+  await page.goto('/');
+  const box = page.locator('[data-headlines]');
+  await expect(box.getByText('tek premium binder')).toBeVisible();
+  await expect(box.locator('.is-on')).toContainText('Fermuarının rengini', { timeout: 6000 });
+  await expect(box.getByText('tek premium binder')).toBeHidden();
+  await expect(page.locator('[data-features] li')).toHaveCount(7);
+});
