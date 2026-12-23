@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import { MARK, WORDMARK } from '../lib/brand';
+import { html, langKey, text, type Lang } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const k = (key: string): string => langKey(lang, key);
+const url = en ? 'https://bindextr.com/en' : 'https://bindextr.com/';
+const ogAlt = en ? 'BINDEX binder in black, burgundy and green' : 'BINDEX binder siyah, bordo ve yeşil renklerde';
+
+// Honeycomb gallery: x/y are the positions in the 1920 px wide design.
+const cells = [
+  { img: 'leather', x: 59.5, y: 0, dot: 206, tr: 'Farklı renklerde deri şeritler', en: 'Strips of leather in different colours' },
+  { img: 'texture', x: 308, y: 137, dot: 454, tr: 'Siyah kaplamanın çapraz dokusu', en: 'Cross-grain texture of the black cover' },
+  { img: 'cover', x: 556, y: 0, dot: 697, tr: 'Açık duran siyah bir kapak', en: 'A black cover lying open' },
+  { img: 'craft', x: 805.4, y: 137, dot: 952, tr: 'Deriyi elde diken bir usta', en: 'Hands stitching leather' },
+  { img: 'pages', x: 1054.4, y: 0, dot: 1212, tr: 'Kart sayfaları ve cepleriyle açık BINDEX', en: 'An open BINDEX with card pages and pockets' },
+  { img: 'emboss', x: 1303, y: 137, dot: 1461, tr: 'Kapağa kabartılmış BX logosu', en: 'BX logo embossed on the cover' },
+  { img: 'zipper', x: 1551, y: 0, dot: 1708, tr: 'BX logolu sarı çekecek ve fermuar', en: 'Yellow BX zipper pull and zipper' },
+];
+const soon = [
+  { hex: '#004BC4', tr: 'Mavi', en: 'Blue' },
+  { hex: '#ED1C24', tr: 'Kırmızı', en: 'Red' },
+  { hex: '#00E000', tr: 'Yeşil', en: 'Green' },
+];
+const features = [1, 2, 3, 4, 5, 6, 7].map((n) => k(`chooser.feature${n}`));
+---
+<Base lang={lang} home title={text(k('seo.home.title'))} description={text(k('seo.home.description'))} titleKey={k('seo.home.title')} descriptionKey={k('seo.home.description')}>
+<Fragment slot="head">
+<link rel="canonical" href={url}>
+<link rel="alternate" hreflang="tr" href="https://bindextr.com/">
+<link rel="alternate" hreflang="en" href="https://bindextr.com/en">
+<link rel="alternate" hreflang="x-default" href="https://bindextr.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BINDEX">
+<meta property="og:locale" content={en ? 'en_US' : 'tr_TR'}>
+<meta property="og:title" content={text(k('seo.home.shareTitle'))} data-content-attr={`content={${k('seo.home.shareTitle')}}`}>
+<meta property="og:description" content={text(k('seo.home.shareDescription'))} data-content-attr={`content={${k('seo.home.shareDescription')}}`}>
+<meta property="og:url" content={url}>
+<meta property="og:image" content="https://bindextr.com/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content={ogAlt}>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/css/home.css">
+</Fragment>
+
+<main id="main">
+  <!-- Açılış: logo, petek galeri, zaman çizgisi, slogan -->
+  <section id="top" class="hm-hero">
+    <h1 class="hm-hero__logo">
+      <svg viewBox={WORDMARK.viewBox} role="img" aria-label="BINDEX"><path fill-rule="evenodd" d={WORDMARK.d} /></svg>
+    </h1>
+    <div class="hm-comb" role="region" aria-label={en ? 'Product gallery' : 'Ürün galerisi'}>
+      <svg width="0" height="0" class="hm-comb__defs" aria-hidden="true"><defs>
+        <clipPath id="hm-hex" clipPathUnits="objectBoundingBox"><path transform="scale(.0035361 .0036510) translate(-59.55 -349.4)" d="M179.4 349.4C149.5 349.4 113.2 370.2 98.1 396L69.6 444.9C56.2 467.8 56.2 504.9 69.6 527.8L95.6 572.4C112 600.5 151.8 623.3 184.4 623.3L246.4 623.3C267.9 623.3 294.2 608.3 305 589.7L326 553.7C347.8 516.5 347.8 456.2 326 419L311.6 394.3C297.1 369.5 262.1 349.4 233.4 349.4Z" /></clipPath>
+      </defs></svg>
+      <div class="hm-comb__track">
+        <span class="hm-comb__edge hm-comb__edge--l" aria-hidden="true"></span>
+        <span class="hm-comb__edge hm-comb__edge--r" aria-hidden="true"></span>
+        <ul>
+          {cells.map((c, i) => (
+            <li class="hm-cell" style={`--x:${c.x};--y:${c.y};--i:${i}`}>
+              <picture>
+                <source type="image/avif" srcset={`/assets/img/home/${c.img}-340.avif 340w, /assets/img/home/${c.img}-680.avif 680w`} sizes="(max-width: 759px) 46vw, 15vw" />
+                <img src={`/assets/img/home/${c.img}-680.webp`} srcset={`/assets/img/home/${c.img}-340.webp 340w, /assets/img/home/${c.img}-680.webp 680w`} sizes="(max-width: 759px) 46vw, 15vw" width="680" height="658" decoding="async" alt={en ? c.en : c.tr} />
+              </picture>
+            </li>
+          ))}
+        </ul>
+        <span class="hm-comb__line" aria-hidden="true"></span>
+        {cells.map((c, i) => <span class="hm-comb__dot" style={`--x:${c.dot};--i:${i}`} aria-hidden="true"></span>)}
+      </div>
+    </div>
+    <p class="hm-hero__lead" data-content={k('hero.lead')} set:html={html(k('hero.lead'))} />
+    <svg class="hm-mark" viewBox={MARK.viewBox} aria-hidden="true"><path fill-rule="evenodd" d={MARK.d} /></svg>
+  </section>
+
+  <!-- Ürün seçici: 3D model, renkler, çekecek, sepete ekle -->
+  <section id="experience" class="hm-pick" aria-labelledby="h-pick">
+    <h2 id="h-pick" class="hm-pick__title" data-content={k('chooser.title')} set:html={html(k('chooser.title'))} />
+    <p class="hm-pick__lead">
+      <span data-content={k('chooser.lead1')} set:html={html(k('chooser.lead1'))} />
+      <span data-content={k('chooser.lead2')} set:html={html(k('chooser.lead2'))} />
+    </p>
+
+    <div class="hm-view">
+      <div class="bx3-stage">
+        <canvas class="bx3-canvas" role="img"></canvas>
+        <div class="bx3-fallback" hidden>
+          <picture>
+            <source type="image/avif" srcset="/assets/img/bindex-colors-1024.avif 1024w, /assets/img/bindex-colors-1774.avif 1774w" sizes="1000px" />
+            <img src="/assets/img/bindex-colors-1024.webp" width="1774" height="887" loading="lazy" decoding="async" alt={en ? 'BINDEX in the selected colour' : 'Seçili renkte BINDEX'} />
+          </picture>
+        </div>
+        <button type="button" class="hm-turn hm-turn--l" data-turn="1" aria-label={en ? 'Turn right' : 'Sağa çevir'}>
+          <svg viewBox="0 0 118 86" aria-hidden="true"><path d="M58 8C22 14 4 26 4 40c0 18 38 32 108 40" /><path d="m98 68 15 12-18 6" /></svg>
+        </button>
+        <button type="button" class="hm-turn hm-turn--r" data-turn="-1" aria-label={en ? 'Turn left' : 'Sola çevir'}>
+          <svg viewBox="0 0 118 86" aria-hidden="true"><path d="M58 8C22 14 4 26 4 40c0 18 38 32 108 40" /><path d="m98 68 15 12-18 6" /></svg>
+        </button>
+      </div>
+      <p class="hm-hint" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+        {en ? 'Drag to rotate' : 'Sürükleyerek çevir'}
+      </p>
+    </div>
+
+    <div class="hm-colors">
+      <div class="hm-panel">
+        <p class="hm-label" id="bx-color-label">{en ? 'COLOUR' : 'RENK'} · <strong data-bind="colorName"></strong></p>
+        <div class="hm-swatches" role="group" aria-labelledby="bx-color-label" data-swatches="colors"></div>
+      </div>
+      <div class="hm-soon">
+        <ul class="hm-swatches">{soon.map((c) => <li><span class="hm-dot" style={`--chip:${c.hex}`}></span><span class="sr-only">{en ? c.en : c.tr}</span></li>)}</ul>
+        <p>( {en ? 'COMING SOON' : 'YAKINDA'} )</p>
+      </div>
+    </div>
+
+    <ul class="hm-features">
+      {features.map((key) => <li data-content={key} set:html={html(key)} />)}
+    </ul>
+
+    <div class="hm-buy">
+      <p class="hm-label" id="bx-pull-label">{en ? 'CHOOSE YOUR ZIPPER' : 'ÇEKECEĞİNİ SEÇ'} · <strong data-bind="pullName"></strong></p>
+      <div class="hm-swatches" role="group" aria-labelledby="bx-pull-label" data-swatches="pulls"></div>
+      <div class="hm-offer" data-offer hidden>
+        <p><span class="hm-offer__price" data-offer-price></span> <span class="hm-offer__status" data-offer-status></span></p>
+        <button type="button" class="bx-btn bx-btn--accent" data-offer-add disabled>{en ? 'Add to cart' : 'Sepete ekle'}</button>
+      </div>
+      <p class="sr-only" aria-live="polite" data-bind="liveStatus"></p>
+    </div>
+    <svg class="hm-mark" viewBox={MARK.viewBox} aria-hidden="true"><path fill-rule="evenodd" d={MARK.d} /></svg>
+  </section>
+</main>
+
+<script>
+  import '../scripts/main';
+</script>
+</Base>

@@ -1,5 +1,6 @@
-import { formatFromPrice, formatKurus, type ProductsResponse, type PublicVariant } from '@bindex/shared';
-import { DEFAULT_SELECTION, PRICE_TEMPLATE_FALLBACK } from '../config';
+import { formatKurus, type ProductsResponse, type PublicVariant } from '@bindex/shared';
+import { DEFAULT_SELECTION } from '../config';
+import { isEn, t } from '../i18n';
 import type { Selection } from '../showroom';
 import { getProducts } from './api';
 import { addToCart } from './cart';
@@ -7,15 +8,17 @@ import { openCart } from './drawer';
 
 /** Text shown next to the price for a variant. */
 export function stockLabel(v: PublicVariant): string {
-  if (v.stockMode === 'unavailable' || !v.purchasable) return 'Tükendi';
+  if (v.stockMode === 'unavailable' || !v.purchasable) return t('Tükendi', 'Sold out');
+  // The estimated shipping text comes from the catalogue, which is Turkish only.
+  if (v.stockMode === 'preorder' && isEn) return 'Pre-order';
   if (v.stockMode === 'preorder') return v.preorderEtaText ? `Ön sipariş · ${v.preorderEtaText}` : 'Ön sipariş';
-  if (v.availableQty !== null && v.availableQty <= 3) return `Son ${v.availableQty} adet`;
-  return 'Stokta';
+  if (v.availableQty !== null && v.availableQty <= 3) return t(`Son ${v.availableQty} adet`, `Only ${v.availableQty} left`);
+  return t('Stokta', 'In stock');
 }
 
 /**
  * Connects the 3D configurator to the catalogue: shows the selected variant's
- * price and availability, adds it to the cart, and fills the landing price line.
+ * price and availability and adds it to the cart.
  */
 export function initProductOffer(section: HTMLElement | null): void {
   if (!section) return;
@@ -35,7 +38,7 @@ export function initProductOffer(section: HTMLElement | null): void {
     box.hidden = false;
     if (!current) {
       price.textContent = '';
-      status.textContent = 'Bu kombinasyon satışta değil';
+      status.textContent = t('Bu kombinasyon satışta değil', 'This combination is not for sale');
       button.disabled = true;
       return;
     }
@@ -43,7 +46,7 @@ export function initProductOffer(section: HTMLElement | null): void {
     status.textContent = stockLabel(current);
     status.dataset.state = current.purchasable ? current.stockMode : 'soldout';
     button.disabled = !current.purchasable;
-    button.textContent = current.purchasable ? 'Sepete ekle' : 'Tükendi';
+    button.textContent = current.purchasable ? t('Sepete ekle', 'Add to cart') : t('Tükendi', 'Sold out');
   };
 
   section.addEventListener('bx:selection', (e) => {
@@ -62,14 +65,9 @@ export function initProductOffer(section: HTMLElement | null): void {
     .then((res) => {
       data = res;
       render();
-      document.querySelectorAll<HTMLElement>('[data-config="priceText"]').forEach((el) => {
-        // The template is editable in the admin panel; the Worker puts it in data-template.
-        const template = el.dataset.template || PRICE_TEMPLATE_FALLBACK;
-        el.textContent = template.replace('{price}', formatFromPrice(res.product.minPriceKurus));
-      });
     })
     .catch(() => {
-      // Catalogue unavailable: keep the static price text, hide the buy box.
+      // Catalogue unavailable: hide the buy box.
       box.hidden = true;
     });
 }

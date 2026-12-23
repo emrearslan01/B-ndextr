@@ -18,19 +18,19 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   const shot = (name: string) => page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png`, fullPage: true });
   await stubTurnstile(page);
 
-  // 1. Landing: pick Bordo + Siyah çekecek in the configurator and add to cart.
+  // 1. Landing: pick Bordo + Mor çekecek in the configurator and add to cart.
   await page.goto('/');
   const configurator = page.locator('#experience');
   await configurator.scrollIntoViewIfNeeded();
   await configurator.getByRole('button', { name: 'Bordo', exact: true }).click();
-  await configurator.getByRole('button', { name: 'Siyah çekecek' }).click();
+  await configurator.getByRole('button', { name: 'Mor çekecek' }).click();
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
   await add.click();
 
   const drawer = page.locator('#bx-cart');
   await expect(drawer).toBeVisible();
-  await expect(drawer).toContainText('Bordo · Siyah çekecek');
+  await expect(drawer).toContainText('Bordo · Mor çekecek');
   await drawer.getByRole('button', { name: /adedi artır/ }).click();
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
   await drawer.getByRole('link', { name: 'Ödemeye geç' }).click();

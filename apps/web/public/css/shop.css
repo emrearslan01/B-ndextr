@@ -4,7 +4,7 @@
 
 /* ==========================================================================
    BINDEX — shop styles (cart, checkout, content pages)
-   Same design language as style.css: white paper, Inter, gold accent, calm
+   Same design language as style.css: white paper, mauve accent, calm
    spacing. Tokens come from style.css (:root).
    ========================================================================== */
 
@@ -17,12 +17,8 @@
   --radius:16px;
 }
 
-/* ---- Header: cart button on the right, logo stays centred ---- */
-.bx-nav{position:sticky}
-.bx-cart-btn{position:absolute;right:max(12px, env(safe-area-inset-right, 0px));top:4px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .25s var(--ease)}
-.bx-cart-btn:hover{background:rgba(0,0,0,0.05)}
-.bx-cart-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:50%}
-.bx-cart-badge{position:absolute;top:5px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#FFF;font:600 11px/18px var(--font);text-align:center;font-variant-numeric:tabular-nums}
+/* ---- Header: cart count ---- */
+.bx-cart-badge{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#000;color:#FFF;font:600 11px/18px var(--font);text-align:center;font-variant-numeric:tabular-nums}
 .bx-cart-badge[hidden]{display:none}
 html.bx-noscroll{overflow:hidden}
 
@@ -37,24 +33,6 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 @keyframes bx-spin{to{transform:rotate(360deg)}}
 .bx-icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
 .bx-icon-btn:hover{background:rgba(0,0,0,0.05)}
-
-/* ---- Configurator: price + add to cart ---- */
-.bx3-buy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:160px}
-.bx3-buy[hidden]{display:none}
-.bx3-buy__price{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:17px;font-weight:600;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;text-align:center}
-.bx3-buy__status{font-size:12px;font-weight:500;letter-spacing:0.02em;color:var(--muted)}
-.bx3-buy__status[data-state="soldout"]{color:var(--error)}
-.bx3-buy__status[data-state="in_stock"]{color:var(--ok)}
-.bx3-buy__btn{min-height:42px;padding:0 22px;font-size:14px;white-space:nowrap;flex:0 0 auto}
-@media (max-width: 899px){
-  .bx3-panel{row-gap:14px}
-  .bx3-buy{flex:1 0 100%;flex-direction:row;justify-content:space-between;padding-top:12px;border-top:1px solid rgba(0,0,0,0.07)}
-  .bx3-buy__price{align-items:flex-start;text-align:left}
-  .bx3-caps{bottom:calc(env(safe-area-inset-bottom, 0px) + 236px)}
-}
-@media (min-width: 900px){
-  .bx3-buy{padding-left:clamp(20px, 3vw, 40px);border-left:1px solid rgba(0,0,0,0.07)}
-}
 
 /* ---- Cart drawer (native <dialog>) ---- */
 .bx-drawer{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(440px, 100vw);max-width:100vw;height:100%;max-height:none;border:0;background:transparent;overflow:visible;color:var(--ink);font-family:var(--font)}
@@ -138,7 +116,7 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-input,.bx-select,.bx-textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--field-line);border-radius:12px;background:var(--field);color:var(--ink);font:400 16px/1.4 var(--font);transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
 .bx-textarea{min-height:140px;resize:vertical}
 .bx-select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236E6E73' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
-.bx-input:focus,.bx-select:focus,.bx-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(138,107,62,0.18)}
+.bx-input:focus,.bx-select:focus,.bx-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(95,76,76,0.2)}
 .bx-input:disabled,.bx-select:disabled{background:#F5F5F7;color:var(--muted)}
 .bx-input[aria-invalid="true"],.bx-select[aria-invalid="true"],.bx-textarea[aria-invalid="true"]{border-color:var(--error)}
 .bx-input[aria-invalid="true"]:focus,.bx-select[aria-invalid="true"]:focus,.bx-textarea[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(179,38,30,0.15)}

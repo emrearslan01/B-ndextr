@@ -2,12 +2,13 @@
 // Caches static, rarely changing files so the landing page works on unreliable
 // fair Wi-Fi. It never touches the API, checkout, or order pages: prices,
 // stock and orders must always come from the network.
-const VERSION = 'bindex-v2';
+const VERSION = 'bindex-v3';
 
 const PRECACHE = [
   '/vendor/three.min.js',
   '/css/style.css',
   '/css/shop.css',
+  '/css/home.css',
   '/assets/fonts/inter-latin-300-normal.woff2',
   '/assets/fonts/inter-latin-400-normal.woff2',
   '/assets/fonts/inter-latin-500-normal.woff2',
@@ -59,7 +60,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // The landing page and stylesheets: network first, cached copy when offline.
-  if (url.pathname === '/' || url.pathname.startsWith('/css/')) {
+  if (url.pathname === '/' || url.pathname === '/en' || url.pathname.startsWith('/css/')) {
     e.respondWith(fetch(req).then((res) => put(req, res)).catch(() => caches.match(req)));
   }
 });

@@ -38,15 +38,15 @@ describe('formatting', () => {
 
 describe('contentUpdateSchema', () => {
   it('accepts valid partial updates', () => {
-    expect(contentUpdateSchema.safeParse({ 'hero.eyebrow': 'Yeni' }).success).toBe(true);
+    expect(contentUpdateSchema.safeParse({ 'hero.lead': 'Yeni' }).success).toBe(true);
   });
 
   it.each([
-    ['multi-line in a single-line field', { 'hero.eyebrow': 'a\nb' }],
-    ['empty text', { 'hero.eyebrow': '   ' }],
+    ['multi-line in a single-line field', { 'hero.lead': 'a\nb' }],
+    ['empty text', { 'hero.lead': '   ' }],
     ['non-https url', { 'contact.instagram': 'http://x.com' }],
     ['javascript url', { 'contact.instagram': 'javascript:alert(1)' }],
-    ['too long', { 'hero.eyebrow': 'x'.repeat(5000) }],
+    ['too long', { 'hero.lead': 'x'.repeat(5000) }],
     ['unknown key', { 'x.y': 'z' }],
   ])('rejects %s', (_label, body) => {
     expect(contentUpdateSchema.safeParse(body).success).toBe(false);

@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
+import type { Lang } from '../lib/content';
 
 interface Props {
   title: string;
@@ -9,10 +10,9 @@ interface Props {
   /** Path of this page, e.g. "/sss". Used for the canonical URL. */
   path?: string;
   noindex?: boolean;
-  /** "full" = landing footer with QR and fair info. */
-  footer?: 'full' | 'compact' | 'none';
-  /** Landing uses in-page anchors for the logo. */
-  logoHref?: string;
+  lang?: Lang;
+  /** Home page: the header has no logo (the page shows it) and links stay in-page. */
+  home?: boolean;
   /** Hide the cart button (payment result…). */
   showCart?: boolean;
   /** Content keys that make the title / description editable in the admin panel. */
@@ -22,11 +22,11 @@ interface Props {
 
 const {
   title,
-  description = 'BINDEX: laptop, tablet, belgeler ve kablolar için Saffiano dokulu premium deri organizer.',
+  description = 'BINDEX: daha fazlasını sunan premium binder.',
   path,
   noindex = false,
-  footer = 'compact',
-  logoHref = '/',
+  lang = 'tr',
+  home = false,
   showCart = true,
   titleKey,
   descriptionKey,
@@ -34,14 +34,14 @@ const {
 const canonical = path ? new URL(path, 'https://bindextr.com').toString() : undefined;
 ---
 <!doctype html>
-<html lang="tr" class="no-js">
+<html lang={lang} class="no-js">
 <head>
 <meta charset="utf-8">
 <script is:inline>document.documentElement.classList.remove('no-js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-content={titleKey}>{title}</title>
 <meta name="description" content={description} data-content-attr={descriptionKey ? `content={${descriptionKey}}` : undefined}>
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#7A6565">
 <meta name="color-scheme" content="light">
 {noindex && <meta name="robots" content="noindex, nofollow">}
 {canonical && <link rel="canonical" href={canonical}>}
@@ -50,19 +50,16 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/shop.css">
 </head>
 <body>
-<a class="skip-link" href="#main">İçeriğe geç</a>
+<a class="skip-link" href="#main">{lang === 'en' ? 'Skip to content' : 'İçeriğe geç'}</a>
 
 <div class="bx-root">
-  <Header logoHref={logoHref} showCart={showCart} />
+  <Header lang={lang} home={home} showCart={showCart} />
   <slot />
-  {footer === 'full' && <Footer variant="full" />}
-  {footer === 'compact' && <Footer variant="compact" />}
+  <Footer lang={lang} />
 </div>
 {showCart && <CartDrawer />}
 <script>

@@ -304,23 +304,23 @@ describe('site content API', () => {
 
   it('lists every field with its default', async () => {
     const { items } = (await (await admin('/content')).json()) as { items: Item[] };
-    const hero = items.find((i) => i.key === 'hero.eyebrow')!;
+    const hero = items.find((i) => i.key === 'hero.lead')!;
     expect(hero.value).toBe(hero.default);
     expect(hero.updatedBy).toBeNull();
   });
 
   it('saves a value and resets it when set back to the default', async () => {
-    const res = await put({ 'hero.eyebrow': 'Yeni başlık' });
+    const res = await put({ 'hero.lead': 'Yeni başlık' });
     expect(res.status).toBe(200);
-    const saved = ((await res.json()) as { items: Item[] }).items.find((i) => i.key === 'hero.eyebrow')!;
+    const saved = ((await res.json()) as { items: Item[] }).items.find((i) => i.key === 'hero.lead')!;
     expect(saved).toMatchObject({ value: 'Yeni başlık', updatedBy: 'yonetici@bindex.test' });
-    await put({ 'hero.eyebrow': saved.default });
+    await put({ 'hero.lead': saved.default });
     const { n } = (await env.DB.prepare('SELECT COUNT(*) AS n FROM site_content').first<{ n: number }>())!;
     expect(n).toBe(0);
   });
 
   it('rejects unknown keys and invalid values without saving anything', async () => {
-    const res = await put({ 'hero.eyebrow': 'İyi', 'nope.key': 'x', 'contact.email': 'not-an-email', 'faq.items': '[{"q":""}]' });
+    const res = await put({ 'hero.lead': 'İyi', 'nope.key': 'x', 'contact.email': 'not-an-email', 'faq.items': '[{"q":""}]' });
     expect(res.status).toBe(422);
     const { error } = (await res.json()) as { error: { fields: Record<string, string> } };
     expect(Object.keys(error.fields).sort()).toEqual(['contact.email', 'faq.items', 'nope.key']);
