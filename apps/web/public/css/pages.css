@@ -12,6 +12,8 @@
 .sp-size figcaption{position:absolute;left:0;right:0;top:8%;padding:0 12px;text-align:center;font-size:12px;line-height:1.5;color:#25252D}
 .sp-buy{grid-row:1 / span 2;grid-column:2;display:flex;flex-direction:column;gap:18px;padding-top:0}
 .sp-buy .hm-picker{margin-top:0}
+.sp-buy .zip{--z:.777px}
+.sp-buy .hm-pull{font-size:12px}
 .sp-offer{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#E6EBEF,#F1F4F7)}
 .sp-offer>p:first-child{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .sp-qty-label{font-size:14px}
@@ -30,6 +32,7 @@
   .sp-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .sp-buy{grid-row:auto;grid-column:auto;display:grid;grid-template-columns:1fr 1fr;align-items:start}
   .sp-buy{gap:18px 28px}
+  .sp-buy .zip{--z:min(1.05px, calc((100vw - 40px) / 350))}
   .sp-buy .hm-picker{justify-self:center}
 }
 @media (max-width: 759px){

@@ -147,11 +147,21 @@ test('without WebGL the product photo replaces the 3D binder', async ({ page }) 
   await expect(page.locator('[data-open]')).toBeHidden();
 });
 
-test('the close-up photo follows the chosen zipper pull', async ({ page }) => {
+test('the zipper slider runs to the chosen colour and can be dragged', async ({ page }) => {
   await page.goto('/magaza');
-  const photo = page.locator('[data-pull-photo] img');
-  await expect(photo).toHaveAttribute('src', /gold\.webp$/);
-  await page.getByRole('button', { name: 'Mavi çekecek' }).click();
-  await expect(photo.last()).toHaveAttribute('src', /blue\.webp$/);
-  await expect(photo).toHaveCount(1); // the old photo is gone once the new one has faded in
+  const slider = page.locator('.zip__slider');
+  const colour = (name: string) => page.getByRole('button', { name: `${name} çekecek` });
+  await expect(colour('Sarı')).toHaveAttribute('aria-pressed', 'true');
+  const start = (await slider.boundingBox())!.x;
+  await colour('Kırmızı').click();
+  await expect(colour('Kırmızı')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await slider.boundingBox())!.x - start).toBeGreaterThan(150);
+
+  // drag it back up to the first colour
+  const box = (await slider.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 260, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(colour('Sarı')).toHaveAttribute('aria-pressed', 'true');
 });
