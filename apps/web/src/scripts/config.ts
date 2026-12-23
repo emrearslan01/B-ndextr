@@ -36,5 +36,6 @@ export const DEFAULT_SELECTION = { color: COVER.id, pull: 'gold' };
 /** 3D scene tuning. */
 export const SHOWROOM = {
   threeSrc: '/vendor/three.min.js',
-  maxPixelRatio: 2,
+  /** Always drawn at twice the CSS size: the fine leather weave shimmers at 1x, and more than 2x is wasted work. */
+  pixelRatio: 2,
 };

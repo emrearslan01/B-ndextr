@@ -140,14 +140,19 @@ export async function createBinder(T: Three) {
   const lin = (hex: number) => new T.Color(hex).convertSRGBToLinear();
   // outside: fine cross-grain (saffiano) leather (used as relief), inside: smooth dark leather (used as it is)
   const [crossGrain, smoothLeather] = await Promise.all([
-    leatherTexture(T, '/assets/img/leather-saffiano.webp', [4.4, 4.4], T.RepeatWrapping),
+    leatherTexture(T, '/assets/img/leather-saffiano-fine.webp', [3.5, 3.5], T.RepeatWrapping),
     leatherTexture(T, '/assets/img/leather-in.webp', [2.6, 1.73], T.MirroredRepeatWrapping),
   ]);
   smoothLeather.encoding = T.sRGBEncoding;
+  crossGrain.offset.y = 0.5; // the join between two repeats falls at the stitched edge, not across the middle
   const mats = {
-    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.34, specularIntensity: 0.7, color: lin(0x1b1b1d), roughness: 0.5, map: crossGrain, bumpMap: crossGrain, bumpScale: 0.034 }),
+    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.34, specularIntensity: 0.7, color: lin(0x232326), roughness: 0.5, map: crossGrain, bumpMap: crossGrain, bumpScale: 0.02 }),
     band: new T.MeshStandardMaterial({ envMapIntensity: 0.5, color: lin(0x111112), roughness: 0.92 }),
     pull: new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf7d11e), roughness: 0.42 }),
+  };
+  // the weave is only a few pixels wide on screen: read a sharper mip level so it does not blur into plain black
+  mats.leather.onBeforeCompile = (shader: Three) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n diffuseColor *= texture2D(map, vUv, -1.0);\n#endif');
   };
   const inside = new T.MeshPhysicalMaterial({ envMapIntensity: 0.3, specularIntensity: 0.5, color: lin(0xb4b4b6), roughness: 0.62, map: smoothLeather, bumpMap: smoothLeather, bumpScale: 0.006 });
   const matt = new T.MeshStandardMaterial({ envMapIntensity: 0.5, color: lin(0x161617), roughness: 0.62, metalness: 0.2 }); // slider and ring

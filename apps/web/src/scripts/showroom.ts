@@ -140,7 +140,7 @@ async function createScene(canvas: HTMLCanvasElement) {
   // ---- sizing
   const resize = () => {
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SHOWROOM.maxPixelRatio));
+    renderer.setPixelRatio(SHOWROOM.pixelRatio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
