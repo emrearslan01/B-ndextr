@@ -4,14 +4,14 @@
 
 /* ==========================================================================
    BINDEX — shop styles (cart, checkout, content pages)
-   Same design language as style.css: white paper, mauve accent, calm
+   Same design language as style.css: white paper, ice black accent, calm
    spacing. Tokens come from style.css (:root).
    ========================================================================== */
 
 :root{
-  --line:#E8E2D8;
+  --line:#DFE5EA;
   --field:#FFFFFF;
-  --field-line:#D9D2C6;
+  --field-line:#C9D2D9;
   --error:#B3261E;
   --ok:#1F6B3A;
   --radius:16px;
@@ -43,7 +43,7 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 @keyframes bx-slide-in{from{transform:translateX(100%)}to{transform:none}}
 @keyframes bx-slide-out{to{transform:translateX(100%)}}
 @keyframes bx-fade{from{opacity:0}to{opacity:1}}
-.bx-drawer__panel{height:100%;display:flex;flex-direction:column;background:#FFF;box-shadow:-30px 0 80px -40px rgba(60,45,25,0.35)}
+.bx-drawer__panel{height:100%;display:flex;flex-direction:column;background:#FFF;box-shadow:-30px 0 80px -40px rgba(15,25,35,0.35)}
 .bx-drawer__head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 24px;border-bottom:1px solid var(--line)}
 .bx-drawer__title{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.01em}
 .bx-drawer__body{flex:1 1 auto;overflow-y:auto;padding:8px 24px}
@@ -116,7 +116,7 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-input,.bx-select,.bx-textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--field-line);border-radius:12px;background:var(--field);color:var(--ink);font:400 16px/1.4 var(--font);transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}
 .bx-textarea{min-height:140px;resize:vertical}
 .bx-select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236E6E73' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
-.bx-input:focus,.bx-select:focus,.bx-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(95,76,76,0.2)}
+.bx-input:focus,.bx-select:focus,.bx-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(53,80,95,0.2)}
 .bx-input:disabled,.bx-select:disabled{background:#F5F5F7;color:var(--muted)}
 .bx-input[aria-invalid="true"],.bx-select[aria-invalid="true"],.bx-textarea[aria-invalid="true"]{border-color:var(--error)}
 .bx-input[aria-invalid="true"]:focus,.bx-select[aria-invalid="true"]:focus,.bx-textarea[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(179,38,30,0.15)}
@@ -130,11 +130,11 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-linkbtn{border:0;background:none;padding:0;font:inherit;cursor:pointer}
 .bx-check-group{display:flex;flex-direction:column;gap:6px}
 
-.bx-segment{display:inline-flex;padding:4px;border-radius:980px;background:#F2EEE7;gap:4px;align-self:flex-start}
+.bx-segment{display:inline-flex;padding:4px;border-radius:980px;background:#E9EEF2;gap:4px;align-self:flex-start}
 .bx-segment label{position:relative;cursor:pointer}
 .bx-segment input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .bx-segment span{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;border-radius:980px;font-size:14px;font-weight:500;color:var(--muted);transition:background-color .2s,color .2s}
-.bx-segment input:checked + span{background:#FFF;color:var(--ink);box-shadow:0 1px 3px rgba(60,45,25,0.15)}
+.bx-segment input:checked + span{background:#FFF;color:var(--ink);box-shadow:0 1px 3px rgba(15,25,35,0.15)}
 .bx-segment input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
 
 .bx-alert{padding:14px 18px;border-radius:12px;font-size:15px;line-height:1.5}
