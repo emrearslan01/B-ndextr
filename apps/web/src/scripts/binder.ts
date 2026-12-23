@@ -65,53 +65,36 @@ function wordmarkPlane(T: Three, width: number) {
   return new T.Mesh(new T.PlaneGeometry(c.width * k, c.height * k), mat);
 }
 
-// The customer's name, foil-stamped in silver on the front cover. Sizes in book units.
-const NAME = { width: 2.7, height: 0.62, size: 0.135, line: 0.2, spacing: 0.03, slant: 0.2, pad: 0.04, baseline: 0.065, letterTime: 0.42 };
+// The customer's name, pressed into the leather of the front cover like the BINDEX wordmark on the back. Sizes in book units.
+const NAME = { width: 2.2, height: 0.24, size: 0.135, spacing: 0.03, slant: 0.2, pad: 0.04, baseline: 0.065, letterTime: 0.42 };
 
-/** A strip whose letters appear one by one. Text ends at the right edge, so earlier
- * letters glide to the left; long names continue on a second and third line, and then get smaller. */
+/** A strip whose letters appear one by one. Text ends at the right edge, so earlier letters glide to the left. */
 async function nameStrip(T: Three) {
-  await document.fonts.load('600 40px Inter', 'AĞİŞ').catch(() => []); // Turkish letters are in a second file
+  await document.fonts.load('700 40px Inter', 'AĞİŞ').catch(() => []); // Turkish letters are in a second file
   const k = 720, px = NAME.size * k;
   const { c, g } = canvas(Math.round(NAME.width * k), Math.round(NAME.height * k));
   const map = colourTexture(T, c);
-  const mesh = new T.Mesh(new T.PlaneGeometry(NAME.width, NAME.height), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  const mesh = new T.Mesh(new T.PlaneGeometry(NAME.width, NAME.height), new T.MeshBasicMaterial({ map, transparent: true, opacity: 0.8, depthWrite: false }));
   mesh.visible = false;
   let letters: Array<{ ch: string; at: number; to: 0 | 1 }> = []; // at: 0 not there … 1 finished
-  const foil = g.createLinearGradient(0, -px * 0.75, 0, px * 0.1);
-  foil.addColorStop(0, '#fbfcfd'); foil.addColorStop(0.45, '#c3c7cd'); foil.addColorStop(0.55, '#aeb3ba'); foil.addColorStop(1, '#e9ebee');
 
   const paint = () => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-    g.font = `600 ${px}px Inter, 'Lucida Sans Unicode', sans-serif`;
+    g.font = `700 ${px}px Inter, 'Lucida Sans Unicode', sans-serif`;
     const widths = letters.map((l) => (g.measureText(l.ch).width + NAME.spacing * k) * smooth(l.at * 1.6));
-    const room = (NAME.width - NAME.pad * 2) * k, widthOf = (from: number, to: number) => widths.slice(from, to).reduce((x, w) => x + w, 0);
-    /** Where each line starts when lines break between words. */
-    const breaks = (max: number) => {
-      const starts = [0]; let word = 0;
-      letters.forEach((l, i) => {
-        if (word > starts[starts.length - 1]! && l.ch !== ' ' && widthOf(starts[starts.length - 1]!, i + 1) > max) starts.push(word);
-        if (l.ch === ' ') word = i + 1;
-      });
-      return starts;
-    };
-    let s = 1, starts = breaks(room);
-    const lineEnd = (n: number) => (n + 1 < starts.length ? starts[n + 1]! - 1 : letters.length); // without the space at the break
-    const fits = () => starts.length * NAME.line * s <= NAME.height && starts.every((from, n) => widthOf(from, lineEnd(n)) * s <= room);
-    while (!fits()) { s *= 0.94; starts = breaks(room / s); }
-    starts.forEach((from, n) => {
-      const to = lineEnd(n), up = (starts.length - 1 - n) * NAME.line * s;
-      let x = c.width - NAME.pad * k - widthOf(from, to) * s;
-      for (let i = from; i < to; i++) {
-        const l = letters[i]!, p = smooth(l.at), y = (NAME.height - NAME.baseline - up) * k + (1 - p) * px * 0.22;
-        g.setTransform(s, 0, -NAME.slant * s, s, x, y);
-        g.globalAlpha = p * 0.6; g.fillStyle = '#000'; g.fillText(l.ch, -2, -3); // pressed-in upper edge
-        g.globalAlpha = p; g.fillStyle = foil;
-        g.shadowColor = `rgba(255,255,255,${(1 - p) * 0.9})`; g.shadowBlur = (1 - p) * 40;
-        g.fillText(l.ch, 0, 0);
+    const total = widths.reduce((a, b) => a + b, 0);
+    const s = Math.min(1, ((NAME.width - NAME.pad * 2) * k) / Math.max(1, total)); // twelve wide letters still fit
+    let x = c.width - NAME.pad * k - total * s;
+    letters.forEach((l, i) => {
+      const p = smooth(l.at);
+      g.setTransform(s, 0, -NAME.slant * s, s, x, (NAME.height - NAME.baseline) * k + (1 - p) * px * 0.22);
+      g.globalAlpha = p;
+      g.shadowColor = `rgba(255,255,255,${(1 - p) * 0.8})`; g.shadowBlur = (1 - p) * 30; // a new letter glows, then sinks in
+      for (const [style, dx, dy] of [['rgba(255,255,255,0.5)', 3, 4], ['#000', -2, -3], ['#070708', 0, 0]] as Array<[string, number, number]>) {
+        g.fillStyle = style; g.fillText(l.ch, dx, dy);
         g.shadowBlur = 0; g.shadowColor = 'transparent';
-        x += widths[i]! * s;
       }
+      x += widths[i]! * s;
     });
     g.globalAlpha = 1; map.needsUpdate = true; mesh.visible = letters.length > 0;
   };

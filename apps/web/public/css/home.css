@@ -80,20 +80,21 @@
 .hm-features li::before{content:"–"}
 
 .hm-buy{grid-area:buy;align-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-/* Name for the cover: written on a hairline that fades out at both ends */
-.nm{width:100%;margin-top:14px;text-align:center}
-.nm__line{position:relative;margin-top:4px}
+/* Name for the cover: written on a hairline that fades out at both ends; one size below the zipper heading */
+.nm{width:100%;margin-top:12px;text-align:center}
+.nm .hm-label{font-size:11px}
+.nm__line{position:relative;width:230px;max-width:100%;margin:0 auto}
 .nm__line::before,.nm__line::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#AEB9C1 22%,#AEB9C1 78%,transparent)}
 .nm__line::after{height:2px;background:linear-gradient(90deg,transparent,var(--ink) 25%,var(--ink) 75%,transparent);transform:scaleX(0);transition:transform .7s var(--ease)}
 .nm__line:focus-within::after{transform:none}
-.nm__input{display:block;width:100%;height:50px;padding:0 0 0 .2em;border:0;border-radius:0;background:none;color:var(--ink);font:italic 500 23px/1 Inter,var(--font);letter-spacing:.2em;text-align:center;text-transform:uppercase;transition:font-size .3s,letter-spacing .3s}
-.nm__input.is-long{font-size:18px;letter-spacing:.12em}
-.nm__input.is-longer{font-size:16px;letter-spacing:.04em}
+.nm__input{display:block;width:100%;height:34px;padding:0 0 0 .2em;border:0;border-radius:0;background:none;color:var(--ink);font:italic 600 11px/1 Inter,var(--font);letter-spacing:.2em;text-align:center;text-transform:uppercase}
 .nm__input:focus-visible{outline:0} /* the line shows the focus */
 .nm__input::placeholder{color:#7A868E;opacity:1;font-weight:300;transition:opacity .3s}
 .nm__input:focus::placeholder{opacity:.35}
-.nm__hint{margin-top:9px;font-size:12px;letter-spacing:.04em;color:#5B6871}
-@media (prefers-reduced-motion: reduce){.nm__line::after,.nm__input{transition:none}}
+/* iPhones zoom into fields with text below 16px: lay it out at 16px and scale it down to the same 11px */
+@media (pointer: coarse){.nm__line{height:44px;overflow:hidden}.nm__input{width:145.45%;height:64px;font-size:16px;transform:scale(.6875);transform-origin:0 0}}
+.nm__hint{margin-top:7px;font-size:11px;letter-spacing:.04em;color:#5B6871;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){.nm__line::after{transition:none}}
 .hm-offer{display:flex;text-align:left;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:4px;padding-top:16px;border-top:1px solid #DCE3E8}
 .hm-offer .bx-btn{width:100%;justify-content:center}
 .hm-offer[hidden]{display:none}

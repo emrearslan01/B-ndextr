@@ -1,4 +1,4 @@
-import { typedCustomName } from '@bindex/shared';
+import { CUSTOM_NAME_MAX, typedCustomName } from '@bindex/shared';
 import { COVER, PULLS, DEFAULT_SELECTION, type CoverColor, type PullColor } from './config';
 import { isEn, t as tr } from './i18n';
 import { createZipper } from './zipper';
@@ -54,6 +54,7 @@ export function createConfigurator(section: HTMLElement, onChange: (pull: PullCo
 
   // Name for the cover: every key press goes straight to the 3D model
   const field = section.querySelector<HTMLInputElement>('[data-name]')!;
+  const count = section.querySelector<HTMLElement>('[data-name-count]')!;
   const readName = (tidy: boolean) => {
     const name = typedCustomName(field.value, isEn);
     // Rewriting the field while a phone keyboard is still composing a word would break its input.
@@ -62,8 +63,7 @@ export function createConfigurator(section: HTMLElement, onChange: (pull: PullCo
       field.value = name;
       field.setSelectionRange(caret, caret);
     }
-    field.classList.toggle('is-long', name.length > 13);
-    field.classList.toggle('is-longer', name.length > 20);
+    count.textContent = `${name.length} / ${CUSTOM_NAME_MAX}`;
     onName(name);
   };
   field.addEventListener('input', (e) => readName(!(e as InputEvent).isComposing));

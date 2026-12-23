@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-/**
- * The name printed on the lower right of the cover, capitals only. Customers are not shown a limit:
- * this one only keeps the text readable on the cover and stops oversized requests.
- */
-export const CUSTOM_NAME_MAX = 60;
+/** The name or number printed on the lower right of the cover: capitals only, one line. */
+export const CUSTOM_NAME_MAX = 12;
 
 const LETTERS = 'A-ZÇĞİÖŞÜÂÎÛ0-9';
 const NOT_ALLOWED = new RegExp(`[^${LETTERS} .&'-]`, 'g');

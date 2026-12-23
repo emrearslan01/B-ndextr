@@ -23,7 +23,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   const configurator = page.locator('#experience');
   await configurator.scrollIntoViewIfNeeded();
   await configurator.getByRole('button', { name: 'Mor çekecek' }).click();
-  await configurator.getByLabel('İSMİNİ YAZ').fill('ışıl');
+  await configurator.getByLabel('İSİM / NUMARA YAZ').fill('ışıl');
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
   await add.click();
@@ -167,4 +167,15 @@ test('the zipper slider runs to the chosen colour and can be dragged', async ({ 
   await page.mouse.move(box.x - 260, box.y + box.height / 2, { steps: 8 });
   await page.mouse.up();
   await expect(colour('Sarı')).toHaveAttribute('aria-pressed', 'true');
+});
+
+// Without WebGL: software rendering would redraw the binder on every key (e2e/binder.spec.ts covers the cover itself).
+test('the name field writes capitals, drops what cannot be printed and stops at 12', async ({ page }) => {
+  await page.goto('/magaza');
+  const field = page.getByLabel('İSİM / NUMARA YAZ');
+  await field.pressSequentially('iz<');
+  await expect(field).toHaveValue('İZ');
+  await field.pressSequentially(' uzun 34 bir');
+  await expect(field).toHaveValue('İZ UZUN 34 B');
+  await expect(page.locator('[data-name-count]')).toHaveText('12 / 12');
 });
