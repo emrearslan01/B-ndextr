@@ -18,9 +18,9 @@ describe('injectContent', () => {
   });
 
   it('fills attribute templates and keeps security headers', async () => {
-    const values = { ...CONTENT_DEFAULTS, 'seo.home.description': 'Açıklama "tırnak"', 'chooser.title': '{price} ile' };
+    const values = { ...CONTENT_DEFAULTS, 'seo.home.description': 'Açıklama "tırnak"', 'chooser.lead1': '{price} ile' };
     const res = injectContent(
-      page('<meta name="description" content="x" data-content-attr="content={seo.home.description}"><p data-content-attr="data-template={chooser.title}"></p>'),
+      page('<meta name="description" content="x" data-content-attr="content={seo.home.description}"><p data-content-attr="data-template={chooser.lead1}"></p>'),
       values,
     );
     const html = await res.text();

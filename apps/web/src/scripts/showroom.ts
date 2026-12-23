@@ -32,6 +32,12 @@ function hasWebGL() {
   } catch (_) { return false; }
 }
 
+/** No graphics card behind WebGL: the processor draws every pixel, so keep the picture small. */
+function drawsInSoftware(gl: WebGLRenderingContext) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+}
+
 function loadScript(src: string): Promise<void> {
   if (window.THREE) return Promise.resolve();
   return new Promise<void>((resolve, reject) => {
@@ -130,7 +136,7 @@ async function createScene(canvas: HTMLCanvasElement) {
     // the camera steps back just enough for the open book
     const fit = 2 * Math.tan((camera.fov * Math.PI) / 360);
     const need = (h: number, w: number) => Math.max(h / fit, w / (fit * camera.aspect));
-    const d = (need(5, 4.5) * (1 - k) + need(4.8, 8.3) * k) * (1 + 0.3 * Math.sin(k * Math.PI) + 0.22 * Math.sin(t.flip * Math.PI))
+    const d = (need(4.8, 4.1) * (1 - k) + need(5.9, 8.3) * k) * (1 + 0.3 * Math.sin(k * Math.PI) + 0.22 * Math.sin(t.flip * Math.PI))
       + 3 * wing; // extra room while a cover, a page or a turned wing comes closer
     camera.position.set(0, (d * 0.045 + k * 0.35) * (1 - 0.7 * wing), d);
     camera.lookAt(0, -0.08, 0);
@@ -138,9 +144,10 @@ async function createScene(canvas: HTMLCanvasElement) {
   };
 
   // ---- sizing
+  let ratio = drawsInSoftware(renderer.getContext()) ? 1 : SHOWROOM.pixelRatio, slowFrames = 0;
   const resize = () => {
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
-    renderer.setPixelRatio(SHOWROOM.pixelRatio);
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -179,6 +186,11 @@ async function createScene(canvas: HTMLCanvasElement) {
   // ---- render loop: stops as soon as everything has settled
   const approach = (from: number, to: number, step: number) => (reducedMotion() || Math.abs(to - from) <= step ? to : from + Math.sign(to - from) * step);
   const frame = (now: number) => {
+    // a device that cannot keep up gets the plain resolution
+    if (t.last && ratio > 1) {
+      slowFrames = now - t.last > 45 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames > 12) { ratio = 1; resize(); }
+    }
     const dt = Math.min(0.05, (now - (t.last || now)) / 1000); t.last = now;
     t.open = approach(t.open, t.openTo, dt / (t.openTo ? OPENING : CLOSING));
     t.flip = approach(t.flip, t.flipTo, dt / FLIPPING);
