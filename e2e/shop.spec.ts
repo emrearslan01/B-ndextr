@@ -146,3 +146,12 @@ test('without WebGL the product photo replaces the 3D binder', async ({ page }) 
   await expect(page.locator('.bx3-fallback img')).toBeVisible();
   await expect(page.locator('[data-open]')).toBeHidden();
 });
+
+test('the close-up photo follows the chosen zipper pull', async ({ page }) => {
+  await page.goto('/magaza');
+  const photo = page.locator('[data-pull-photo] img');
+  await expect(photo).toHaveAttribute('src', /gold\.webp$/);
+  await page.getByRole('button', { name: 'Mavi çekecek' }).click();
+  await expect(photo).toHaveCount(1);
+  await expect(photo).toHaveAttribute('src', /blue\.webp$/);
+});

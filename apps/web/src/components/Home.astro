@@ -114,6 +114,9 @@ const features = [1, 2, 3, 4, 5, 6, 7].map((n) => k(`chooser.feature${n}`));
     <div class="hm-buy">
       <div class="hm-picker">
         <p class="hm-label" id="bx-pull-label">{en ? 'CHOOSE YOUR ZIPPER' : 'ÇEKECEĞİNİ SEÇ'}</p>
+        <div class="hm-picker__photo" data-pull-photo data-id="gold">
+          <picture><source type="image/avif" srcset="/assets/img/pull/gold.avif" /><img src="/assets/img/pull/gold.webp" alt="" width="1100" height="733" loading="lazy" decoding="async" /></picture>
+        </div>
         <div class="hm-pulls" role="group" aria-labelledby="bx-pull-label" data-swatches="pulls"></div>
         <p class="hm-picker__name" data-bind="pullName"></p>
       </div>

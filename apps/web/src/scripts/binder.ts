@@ -150,6 +150,7 @@ export async function createBinder(T: Three) {
     pull: new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf7d11e), roughness: 0.42 }),
   };
   const inside = new T.MeshPhysicalMaterial({ envMapIntensity: 0.3, specularIntensity: 0.5, color: lin(0xb4b4b6), roughness: 0.62, map: smoothLeather, bumpMap: smoothLeather, bumpScale: 0.006 });
+  const matt = new T.MeshStandardMaterial({ envMapIntensity: 0.5, color: lin(0x161617), roughness: 0.62, metalness: 0.2 }); // slider and ring
   const metal = new T.MeshStandardMaterial({ envMapIntensity: 1, color: lin(0x3a3a3d), roughness: 0.32, metalness: 0.85 });
   const thread = new T.MeshLambertMaterial({ color: lin(0x050505), envMap: null }); // matt black, no highlights
   const paper = new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf1eeec), roughness: 0.8 });
@@ -267,15 +268,15 @@ export async function createBinder(T: Three) {
     pos.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
   };
 
-  // ---- slider and BX pull, travelling along the zipper
+  // ---- slider and pull, travelling along the zipper
   const track = along(freeEdge(0.05, 1), 0.02);
   const startAt = track.findIndex((p) => p.x > W - 0.06 && p.y < 1.3);
   const endAt = track.length - 1 - Math.round(0.42 / 0.02);
   const slider = new T.Group(); book.add(slider);
-  mesh(slider, plate(roundRect(T, 0.17, 0.25, 0.05), 0.09, 0.025), metal, 0, 0, -0.02);
-  mesh(slider, new T.BoxGeometry(0.06, 0.16, 0.05), metal, 0, 0, 0.09);
+  mesh(slider, plate(roundRect(T, 0.17, 0.25, 0.05), 0.09, 0.025), matt, 0, 0, -0.02);
+  mesh(slider, new T.BoxGeometry(0.06, 0.16, 0.05), matt, 0, 0, 0.09);
   const pull = new T.Group(); book.add(pull);
-  const ring = mesh(pull, new T.TorusGeometry(0.075, 0.017, 10, 28), metal, 0, -0.07, 0.02); ring.scale.y = 1.35;
+  const ring = mesh(pull, new T.TorusGeometry(0.075, 0.017, 10, 28), matt, 0, -0.07, 0.02); ring.scale.y = 1.35;
   const tag = plate(roundRect(T, 0.28, 0.56, 0.075), 0.085, 0.03); mesh(pull, tag, mats.pull, 0, -0.42, -0.02);
 
   /** open: 0 closed … 1 open. flip: 0 pages on the right … 1 pages on the left. */
