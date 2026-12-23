@@ -66,12 +66,13 @@ function wordmarkPlane(T: Three, width: number) {
 }
 
 // The customer's name, foil-stamped in silver on the front cover. Sizes in book units.
-const NAME = { width: 1.7, height: 0.24, size: 0.135, spacing: 0.03, slant: 0.2, pad: 0.04, baseline: 0.175, letterTime: 0.42 };
+const NAME = { width: 2.7, height: 0.62, size: 0.135, line: 0.2, spacing: 0.03, slant: 0.2, pad: 0.04, baseline: 0.065, letterTime: 0.42 };
 
-/** A strip whose letters appear one by one. Text ends at the right edge, so earlier letters glide to the left. */
+/** A strip whose letters appear one by one. Text ends at the right edge, so earlier
+ * letters glide to the left; long names continue on a second and third line, and then get smaller. */
 async function nameStrip(T: Three) {
   await document.fonts.load('600 40px Inter', 'AĞİŞ').catch(() => []); // Turkish letters are in a second file
-  const k = 900, px = NAME.size * k;
+  const k = 720, px = NAME.size * k;
   const { c, g } = canvas(Math.round(NAME.width * k), Math.round(NAME.height * k));
   const map = colourTexture(T, c);
   const mesh = new T.Mesh(new T.PlaneGeometry(NAME.width, NAME.height), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
@@ -84,18 +85,33 @@ async function nameStrip(T: Three) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
     g.font = `600 ${px}px Inter, 'Lucida Sans Unicode', sans-serif`;
     const widths = letters.map((l) => (g.measureText(l.ch).width + NAME.spacing * k) * smooth(l.at * 1.6));
-    const total = widths.reduce((a, b) => a + b, 0), room = (NAME.width - NAME.pad * 2) * k;
-    const s = Math.min(1, room / Math.max(1, total)); // long names get smaller letters
-    let x = c.width - NAME.pad * k - total * s;
-    letters.forEach((l, i) => {
-      const p = smooth(l.at), y = NAME.baseline * k + (1 - p) * px * 0.22;
-      g.setTransform(s, 0, -NAME.slant * s, s, x, y);
-      g.globalAlpha = p * 0.6; g.fillStyle = '#000'; g.fillText(l.ch, -2, -3); // pressed-in upper edge
-      g.globalAlpha = p; g.fillStyle = foil;
-      g.shadowColor = `rgba(255,255,255,${(1 - p) * 0.9})`; g.shadowBlur = (1 - p) * 40;
-      g.fillText(l.ch, 0, 0);
-      g.shadowBlur = 0; g.shadowColor = 'transparent';
-      x += widths[i]! * s;
+    const room = (NAME.width - NAME.pad * 2) * k, widthOf = (from: number, to: number) => widths.slice(from, to).reduce((x, w) => x + w, 0);
+    /** Where each line starts when lines break between words. */
+    const breaks = (max: number) => {
+      const starts = [0]; let word = 0;
+      letters.forEach((l, i) => {
+        if (word > starts[starts.length - 1]! && l.ch !== ' ' && widthOf(starts[starts.length - 1]!, i + 1) > max) starts.push(word);
+        if (l.ch === ' ') word = i + 1;
+      });
+      return starts;
+    };
+    let s = 1, starts = breaks(room);
+    const lineEnd = (n: number) => (n + 1 < starts.length ? starts[n + 1]! - 1 : letters.length); // without the space at the break
+    const fits = () => starts.length * NAME.line * s <= NAME.height && starts.every((from, n) => widthOf(from, lineEnd(n)) * s <= room);
+    while (!fits()) { s *= 0.94; starts = breaks(room / s); }
+    starts.forEach((from, n) => {
+      const to = lineEnd(n), up = (starts.length - 1 - n) * NAME.line * s;
+      let x = c.width - NAME.pad * k - widthOf(from, to) * s;
+      for (let i = from; i < to; i++) {
+        const l = letters[i]!, p = smooth(l.at), y = (NAME.height - NAME.baseline - up) * k + (1 - p) * px * 0.22;
+        g.setTransform(s, 0, -NAME.slant * s, s, x, y);
+        g.globalAlpha = p * 0.6; g.fillStyle = '#000'; g.fillText(l.ch, -2, -3); // pressed-in upper edge
+        g.globalAlpha = p; g.fillStyle = foil;
+        g.shadowColor = `rgba(255,255,255,${(1 - p) * 0.9})`; g.shadowBlur = (1 - p) * 40;
+        g.fillText(l.ch, 0, 0);
+        g.shadowBlur = 0; g.shadowColor = 'transparent';
+        x += widths[i]! * s;
+      }
     });
     g.globalAlpha = 1; map.needsUpdate = true; mesh.visible = letters.length > 0;
   };
@@ -288,7 +304,7 @@ export async function createBinder(T: Three) {
 
   // ---- the customer's name, lower right of the front cover
   const name = await nameStrip(T);
-  name.mesh.position.set(-(W - 0.32 - NAME.width / 2), -1.64 + NAME.baseline - NAME.height / 2, -BOARD - 0.003); name.mesh.rotation.y = Math.PI; front.add(name.mesh);
+  name.mesh.position.set(-(W - 0.32 - NAME.width / 2), -1.64 - NAME.baseline + NAME.height / 2, -BOARD - 0.003); name.mesh.rotation.y = Math.PI; front.add(name.mesh);
 
   // ---- inside the front cover: name label behind a stitched frame, BINDEX below
   const lx = -mid, ly = 1.16, fw = 2.36, fh = 0.8, notch = 0.17;

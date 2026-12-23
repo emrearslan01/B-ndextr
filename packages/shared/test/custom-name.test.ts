@@ -8,9 +8,10 @@ describe('custom name', () => {
     expect(typedCustomName('mike', true)).toBe('MIKE');
   });
 
-  it('drops what cannot be printed and stops at 12 characters', () => {
+  it('drops what cannot be printed and keeps long names', () => {
     expect(typedCustomName('  a<b>😀  c_')).toBe('AB C');
-    expect(typedCustomName('abcdefghjklmnop')).toBe('ABCDEFGHJKLM');
+    expect(typedCustomName('Mustafa Kemal Yağızoğlu')).toBe('MUSTAFA KEMAL YAĞIZOĞLU');
+    expect(typedCustomName('a'.repeat(500))).toHaveLength(60);
     expect(customNameOf('  ayşe ')).toBe('AYŞE');
     expect(customNameOf(' - ')).toBeUndefined();
     expect(customNameOf('')).toBeUndefined();
@@ -18,7 +19,7 @@ describe('custom name', () => {
 
   it('is checked again on the server', () => {
     expect(customNameSchema.safeParse('O\'NEIL & CO').success).toBe(true);
-    for (const bad of ['ayşe', '<B>', '...', '', 'ABCDEFGHJKLMN']) expect(customNameSchema.safeParse(bad).success).toBe(false);
+    for (const bad of ['ayşe', '<B>', '...', '', 'A'.repeat(61)]) expect(customNameSchema.safeParse(bad).success).toBe(false);
   });
 
   it('allows the same product with different names, but not twice with the same one', () => {

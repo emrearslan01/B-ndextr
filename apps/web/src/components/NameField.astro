@@ -1,5 +1,4 @@
 ---
-import { CUSTOM_NAME_MAX } from '@bindex/shared';
 import type { Lang } from '../lib/content';
 
 interface Props {
@@ -11,7 +10,7 @@ const en = Astro.props.lang === 'en';
 <div class="nm">
   <label class="hm-label" for="bx-name">{en ? 'ADD YOUR NAME' : 'İSMİNİ YAZ'}</label>
   <div class="nm__line">
-    <input id="bx-name" class="nm__input" type="text" maxlength={CUSTOM_NAME_MAX} placeholder={en ? 'YOUR NAME' : 'İSMİN'} autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-describedby="bx-name-hint" data-name />
+    <input id="bx-name" class="nm__input" type="text" placeholder={en ? 'YOUR NAME' : 'İSMİN'} autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-describedby="bx-name-hint" data-name />
   </div>
-  <p class="nm__hint" id="bx-name-hint"><span>{en ? 'Optional' : 'İsteğe bağlı'}</span><span aria-hidden="true"> · </span><span aria-hidden="true" data-name-count>0 / {CUSTOM_NAME_MAX}</span></p>
+  <p class="nm__hint" id="bx-name-hint">{en ? 'Optional' : 'İsteğe bağlı'}</p>
 </div>
