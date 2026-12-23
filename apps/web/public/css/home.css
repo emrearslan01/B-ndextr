@@ -11,13 +11,13 @@
 .hm-mark{position:absolute;right:clamp(16px, 2vw, 40px);bottom:clamp(20px, 3vw, 40px);width:clamp(64px, 6.1vw, 117px);height:auto}
 
 /* ---- Opening ---- */
-.hm-hero{position:relative;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;gap:clamp(28px, 4.4vw, 88px);padding:clamp(28px, 2.5vw, 48px) 0 clamp(84px, 7vw, 140px)}
+.hm-hero{position:relative;min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;gap:clamp(28px, 4.4vw, 88px);padding:clamp(28px, 2.5vw, 48px) 0 clamp(72px, 5vw, 100px)}
 @supports (height:100svh){.hm-hero{min-height:calc(100svh - 64px)}}
 .hm-hero__logo{align-self:center;width:min(76vw, 33vw + 60px)}
 .hm-hero__logo svg{width:100%;height:auto}
 .hm-hero__lead{padding:0 20px;text-align:center;font-size:clamp(19px, 1.84vw, 40px);font-style:italic;line-height:1.35;letter-spacing:.02em;text-wrap:balance}
 
-.hm-comb{--draw:2.7s;container-type:inline-size;overflow:hidden;margin:-28px 0;padding:28px 0}
+.hm-comb{--draw:2.7s;container-type:inline-size;overflow:hidden;margin:clamp(0px, 3.4vw - 14px, 52px) 0 -28px;padding:28px 0}
 .hm-comb__defs{position:absolute}
 .hm-comb__track{--k:calc(100cqw / 1920);position:relative;width:calc(var(--k) * 1920);height:calc(var(--k) * 460)}
 .hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--y));width:calc(var(--k) * 282.8);height:calc(var(--k) * 273.9);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble 1.25s ease-out var(--reach) backwards}
