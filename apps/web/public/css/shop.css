@@ -18,7 +18,7 @@
 }
 
 /* ---- Header: cart count ---- */
-.bx-cart-badge{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#000;color:#FFF;font:600 11px/18px var(--font);text-align:center;font-variant-numeric:tabular-nums}
+.bx-cart-badge{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ice);color:#0B0E12;font:600 11px/18px var(--font);text-align:center;font-variant-numeric:tabular-nums}
 .bx-cart-badge[hidden]{display:none}
 html.bx-noscroll{overflow:hidden}
 
