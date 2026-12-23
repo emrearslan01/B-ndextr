@@ -4,7 +4,7 @@
    ========================================================================== */
 /* Opening: the line draws from left to right; each dot and photo pops up like a
    bubble when the line reaches it. --at is that point on the line (design px). */
-@keyframes hm-bubble{0%{opacity:0;transform:translateY(calc(var(--k) * 70)) scale(0)}35%{opacity:1}55%{transform:translateY(calc(var(--k) * -8)) scale(1.1,1.06)}72%{transform:translateY(0) scale(.95,.98)}87%{transform:scale(1.02,1.01)}100%{opacity:1;transform:none}}
+@keyframes hm-bubble{0%{opacity:0;transform:translateY(calc(var(--k) * 120)) scale(0)}35%{opacity:1}55%{transform:translateY(calc(var(--k) * -14)) scale(1.15,1.09)}72%{transform:translateY(0) scale(.93,.97)}87%{transform:scale(1.02,1.01)}100%{opacity:1;transform:none}}
 @keyframes hm-line{from{transform:scaleX(0)}to{transform:none}}
 @keyframes hm-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}80%{transform:scale(.88)}100%{transform:none}}
 
@@ -17,17 +17,17 @@
 .hm-hero__logo svg{width:100%;height:auto}
 .hm-hero__lead{padding:0 20px;text-align:center;font-size:clamp(19px, 1.84vw, 40px);font-style:italic;line-height:1.35;letter-spacing:.02em;text-wrap:balance}
 
-.hm-comb{--draw:1.9s;container-type:inline-size;overflow:hidden;margin:-28px 0;padding:28px 0}
+.hm-comb{--draw:2.7s;container-type:inline-size;overflow:hidden;margin:-28px 0;padding:28px 0}
 .hm-comb__defs{position:absolute}
 .hm-comb__track{--k:calc(100cqw / 1920);position:relative;width:calc(var(--k) * 1920);height:calc(var(--k) * 460)}
-.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--y));width:calc(var(--k) * 282.8);height:calc(var(--k) * 273.9);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble .95s ease-out var(--reach) backwards}
+.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--y));width:calc(var(--k) * 282.8);height:calc(var(--k) * 273.9);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble 1.25s ease-out var(--reach) backwards}
 .hm-cell img{width:100%;height:100%;object-fit:cover;clip-path:url(#hm-hex);transition:transform .5s var(--ease)}
 .hm-cell:hover img{transform:scale(1.06)}
-.hm-comb__edge{position:absolute;top:calc(var(--k) * 124);width:calc(var(--k) * 290);height:calc(var(--k) * 300);clip-path:url(#hm-hex);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble .95s ease-out var(--reach) backwards}
+.hm-comb__edge{position:absolute;top:calc(var(--k) * 124);width:calc(var(--k) * 290);height:calc(var(--k) * 300);clip-path:url(#hm-hex);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble 1.25s ease-out var(--reach) backwards}
 .hm-comb__edge--l{--at:32;left:calc(var(--k) * -174);background:linear-gradient(135deg,#161616 30%,#3B3C3E 62%,#2A1F1F)}
 .hm-comb__edge--r{--at:1888;right:calc(var(--k) * -148);background:linear-gradient(135deg,#1C0000,#3A0202 60%,#1A0000)}
 .hm-comb__line{position:absolute;left:calc(var(--k) * 32);right:calc(var(--k) * 32);top:calc(var(--k) * 443);height:2px;margin-top:-1px;background:#000;transform-origin:0 50%;animation:hm-line var(--draw) linear .25s backwards}
-.hm-comb__dot{position:absolute;left:calc(var(--k) * (var(--x) - 16));top:calc(var(--k) * 427);width:calc(var(--k) * 32);height:calc(var(--k) * 32);border-radius:50%;background:#000;--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-pop .5s ease-out var(--reach) backwards}
+.hm-comb__dot{position:absolute;left:calc(var(--k) * (var(--x) - 16));top:calc(var(--k) * 427);width:calc(var(--k) * 32);height:calc(var(--k) * 32);border-radius:50%;background:#000;--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-pop .7s ease-out var(--reach) backwards}
 
 /* ---- Product chooser ---- */
 .hm-pick{position:relative;scroll-margin-top:64px;min-height:calc(100vh - 64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;grid-template-areas:"title title title" "lead view feat" ". colors buy";gap:clamp(16px, 1.6vw, 30px) clamp(20px, 2.6vw, 50px);padding:clamp(40px, 3.4vw, 66px) clamp(20px, 2.6vw, 50px) clamp(48px, 4vw, 80px)}
