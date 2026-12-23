@@ -9,7 +9,8 @@ VALUES ('bindex-organizer', 'bindex-organizer', 'BINDEX Organizer',
         '/assets/img/bindex-colors-640.webp', 1)
 ON CONFLICT (id) DO NOTHING;
 
--- 3 renk × 2 çekecek. color/pull ids match apps/web/src/scripts/config.ts.
+-- 3 renk × 6 çekecek. color/pull ids match apps/web/src/scripts/config.ts.
+-- The site offers sarı, mor, yeşil, mavi, kırmızı; the black pull is no longer shown there.
 INSERT INTO variants (sku, product_id, color, color_name, pull, pull_name, price_kurus, stock_qty, reserved_qty, stock_mode, preorder_eta_text, active, sort_order)
 VALUES
   ('BDX-BLK-GLD', 'bindex-organizer', 'black', 'Gece Siyahı',  'gold',  'Sarı',  349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 1),
@@ -17,7 +18,19 @@ VALUES
   ('BDX-BRD-GLD', 'bindex-organizer', 'red',   'Bordo',        'gold',  'Sarı',  349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 3),
   ('BDX-BRD-BLK', 'bindex-organizer', 'red',   'Bordo',        'black', 'Siyah', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 4),
   ('BDX-GRN-GLD', 'bindex-organizer', 'green', 'Orman Yeşili', 'gold',  'Sarı',  349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 5),
-  ('BDX-GRN-BLK', 'bindex-organizer', 'green', 'Orman Yeşili', 'black', 'Siyah', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 6)
+  ('BDX-GRN-BLK', 'bindex-organizer', 'green', 'Orman Yeşili', 'black', 'Siyah', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 6),
+  ('BDX-BLK-PRP', 'bindex-organizer', 'black', 'Gece Siyahı', 'purple', 'Mor', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 7),
+  ('BDX-BLK-GRN', 'bindex-organizer', 'black', 'Gece Siyahı', 'green', 'Yeşil', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 8),
+  ('BDX-BLK-BLU', 'bindex-organizer', 'black', 'Gece Siyahı', 'blue', 'Mavi', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 9),
+  ('BDX-BLK-RED', 'bindex-organizer', 'black', 'Gece Siyahı', 'red', 'Kırmızı', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 10),
+  ('BDX-BRD-PRP', 'bindex-organizer', 'red', 'Bordo', 'purple', 'Mor', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 11),
+  ('BDX-BRD-GRN', 'bindex-organizer', 'red', 'Bordo', 'green', 'Yeşil', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 12),
+  ('BDX-BRD-BLU', 'bindex-organizer', 'red', 'Bordo', 'blue', 'Mavi', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 13),
+  ('BDX-BRD-RED', 'bindex-organizer', 'red', 'Bordo', 'red', 'Kırmızı', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 14),
+  ('BDX-GRN-PRP', 'bindex-organizer', 'green', 'Orman Yeşili', 'purple', 'Mor', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 15),
+  ('BDX-GRN-GRN', 'bindex-organizer', 'green', 'Orman Yeşili', 'green', 'Yeşil', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 16),
+  ('BDX-GRN-BLU', 'bindex-organizer', 'green', 'Orman Yeşili', 'blue', 'Mavi', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 17),
+  ('BDX-GRN-RED', 'bindex-organizer', 'green', 'Orman Yeşili', 'red', 'Kırmızı', 349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 18)
 ON CONFLICT (sku) DO NOTHING;
 
 -- Settings are JSON values. Amounts in kuruş, VAT in basis points (2000 = %20).

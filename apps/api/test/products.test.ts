@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ProductsResponse } from '@bindex/shared';
 
 describe('GET /api/products', () => {
-  it('returns the seeded product with 6 preorder variants', async () => {
+  it('returns the seeded product with 18 preorder variants', async () => {
     const res = await SELF.fetch('https://bindex.test/api/products');
     expect(res.status).toBe(200);
     const body = await res.json<ProductsResponse>();
@@ -16,6 +16,18 @@ describe('GET /api/products', () => {
       'BDX-BRD-BLK',
       'BDX-GRN-GLD',
       'BDX-GRN-BLK',
+      'BDX-BLK-PRP',
+      'BDX-BLK-GRN',
+      'BDX-BLK-BLU',
+      'BDX-BLK-RED',
+      'BDX-BRD-PRP',
+      'BDX-BRD-GRN',
+      'BDX-BRD-BLU',
+      'BDX-BRD-RED',
+      'BDX-GRN-PRP',
+      'BDX-GRN-GRN',
+      'BDX-GRN-BLU',
+      'BDX-GRN-RED',
     ]);
     for (const v of body.product.variants) {
       expect(v).toMatchObject({ priceKurus: 349900, stockMode: 'preorder', purchasable: true, availableQty: null });
