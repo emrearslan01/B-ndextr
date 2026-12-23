@@ -21,11 +21,11 @@ export function createConfigurator(section: HTMLElement, onChange: (pull: PullCo
   const makeButton = (item: PullColor) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'hm-swatch';
+    b.className = 'hm-pull';
     b.dataset.id = item.id;
     b.setAttribute('aria-label', `${nameOf(item)} ${tr('çekecek', 'zipper pull')}`);
     const chip = document.createElement('span');
-    chip.className = 'hm-dot';
+    chip.className = 'hm-pull__tag';
     chip.style.setProperty('--chip', item.swatch);
     b.appendChild(chip);
     b.addEventListener('click', () => {
@@ -52,6 +52,7 @@ export function createConfigurator(section: HTMLElement, onChange: (pull: PullCo
     const p = PULLS.find((x) => x.id === selected) ?? PULLS[0]!;
     wrap.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === p.id)));
     pullName.textContent = nameOf(p);
+    if (announce) pullName.animate?.([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350, easing: 'ease-out' });
     if (announce && live) live.textContent = tr(`Seçim: ${p.name} çekecek`, `Selected: ${p.nameEn} zipper pull`);
     onChange(p);
     section.dispatchEvent(new CustomEvent<Selection>('bx:selection', { detail: { color: COVER, pull: p }, bubbles: true }));

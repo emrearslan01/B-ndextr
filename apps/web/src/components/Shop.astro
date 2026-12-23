@@ -57,9 +57,10 @@ const promises = ['M5 5h5v3h4V5h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1
     </div>
 
     <section id="shop-buy" class="sp-buy" aria-label={en ? 'Choose and order' : 'Seç ve sipariş ver'}>
-      <div>
-        <p class="hm-label" id="sp-pull-label">{en ? 'ZIPPER PULL' : 'ÇEKECEK'} · <strong data-bind="pullName"></strong></p>
-        <div class="hm-swatches" role="group" aria-labelledby="sp-pull-label" data-swatches="pulls"></div>
+      <div class="hm-picker">
+        <p class="hm-label" id="sp-pull-label">{en ? 'CHOOSE YOUR ZIPPER' : 'ÇEKECEĞİNİ SEÇ'}</p>
+        <div class="hm-pulls" role="group" aria-labelledby="sp-pull-label" data-swatches="pulls"></div>
+        <p class="hm-picker__name" data-bind="pullName"></p>
       </div>
       <div class="sp-offer" data-offer hidden>
         <p><span class="hm-offer__price" data-offer-price></span> <span class="hm-offer__status" data-offer-status></span></p>
