@@ -23,9 +23,6 @@
 .hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--y));width:calc(var(--k) * 282.8);height:calc(var(--k) * 273.9);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble 1.25s ease-out var(--reach) backwards}
 .hm-cell img{width:100%;height:100%;object-fit:cover;clip-path:url(#hm-hex);transition:transform .5s var(--ease)}
 .hm-cell:hover img{transform:scale(1.06)}
-.hm-comb__edge{position:absolute;top:calc(var(--k) * 124);width:calc(var(--k) * 290);height:calc(var(--k) * 300);clip-path:url(#hm-hex);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble 1.25s ease-out var(--reach) backwards}
-.hm-comb__edge--l{--at:32;left:calc(var(--k) * -174);background:linear-gradient(135deg,#161616 30%,#3B3C3E 62%,#2A1F1F)}
-.hm-comb__edge--r{--at:1888;right:calc(var(--k) * -148);background:linear-gradient(135deg,#1C0000,#3A0202 60%,#1A0000)}
 .hm-comb__line{position:absolute;left:calc(var(--k) * 32);right:calc(var(--k) * 32);top:calc(var(--k) * 443);height:2px;margin-top:-1px;background:#000;transform-origin:0 50%;animation:hm-line var(--draw) linear .25s backwards}
 .hm-comb__dot{position:absolute;left:calc(var(--k) * (var(--x) - 16));top:calc(var(--k) * 427);width:calc(var(--k) * 32);height:calc(var(--k) * 32);border-radius:50%;background:#000;--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-pop .7s ease-out var(--reach) backwards}
 

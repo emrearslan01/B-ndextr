@@ -60,8 +60,6 @@ const features = [1, 2, 3, 4, 5, 6, 7].map((n) => k(`chooser.feature${n}`));
         <clipPath id="hm-hex" clipPathUnits="objectBoundingBox"><path transform="scale(.0035361 .0036510) translate(-59.55 -349.4)" d="M179.4 349.4C149.5 349.4 113.2 370.2 98.1 396L69.6 444.9C56.2 467.8 56.2 504.9 69.6 527.8L95.6 572.4C112 600.5 151.8 623.3 184.4 623.3L246.4 623.3C267.9 623.3 294.2 608.3 305 589.7L326 553.7C347.8 516.5 347.8 456.2 326 419L311.6 394.3C297.1 369.5 262.1 349.4 233.4 349.4Z" /></clipPath>
       </defs></svg>
       <div class="hm-comb__track">
-        <span class="hm-comb__edge hm-comb__edge--l" aria-hidden="true"></span>
-        <span class="hm-comb__edge hm-comb__edge--r" aria-hidden="true"></span>
         <ul>
           {cells.map((c) => (
             <li class="hm-cell" style={`--x:${c.x};--y:${c.y};--at:${c.dot}`}>
