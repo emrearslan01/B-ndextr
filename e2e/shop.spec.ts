@@ -152,6 +152,6 @@ test('the close-up photo follows the chosen zipper pull', async ({ page }) => {
   const photo = page.locator('[data-pull-photo] img');
   await expect(photo).toHaveAttribute('src', /gold\.webp$/);
   await page.getByRole('button', { name: 'Mavi çekecek' }).click();
-  await expect(photo).toHaveCount(1);
-  await expect(photo).toHaveAttribute('src', /blue\.webp$/);
+  await expect(photo.last()).toHaveAttribute('src', /blue\.webp$/);
+  await expect(photo).toHaveCount(1); // the old photo is gone once the new one has faded in
 });

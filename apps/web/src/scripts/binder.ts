@@ -45,7 +45,7 @@ function colourTexture(T: Three, c: HTMLCanvasElement) {
 /** A photo of leather that repeats every `size` units (the flat parts are mapped in book units). */
 function leatherTexture(T: Three, src: string, size: Pt, wrapping: Three): Promise<Three> {
   return new T.TextureLoader().loadAsync(src).then((tex: Three) => {
-    tex.wrapS = tex.wrapT = wrapping; tex.repeat.set(1 / size[0], 1 / size[1]); tex.anisotropy = 8;
+    tex.wrapS = tex.wrapT = wrapping; tex.repeat.set(1 / size[0], 1 / size[1]); tex.anisotropy = 16;
     return tex;
   });
 }
@@ -138,14 +138,14 @@ function along(pts: Pt[], gap: number, offset = 0): Step[] {
 // --------------------------------------------------------------------------
 export async function createBinder(T: Three) {
   const lin = (hex: number) => new T.Color(hex).convertSRGBToLinear();
-  // outside: pebbled leather (used as relief), inside: smooth dark leather (used as it is)
-  const [pebble, smoothLeather] = await Promise.all([
-    leatherTexture(T, '/assets/img/leather-out.webp', [1.15, 0.86], T.RepeatWrapping),
+  // outside: fine cross-grain (saffiano) leather (used as relief), inside: smooth dark leather (used as it is)
+  const [crossGrain, smoothLeather] = await Promise.all([
+    leatherTexture(T, '/assets/img/leather-saffiano.webp', [4.4, 4.4], T.RepeatWrapping),
     leatherTexture(T, '/assets/img/leather-in.webp', [2.6, 1.73], T.MirroredRepeatWrapping),
   ]);
   smoothLeather.encoding = T.sRGBEncoding;
   const mats = {
-    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.34, specularIntensity: 0.7, color: lin(0x1b1b1d), roughness: 0.5, map: pebble, bumpMap: pebble, bumpScale: 0.022 }),
+    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.34, specularIntensity: 0.7, color: lin(0x1b1b1d), roughness: 0.5, map: crossGrain, bumpMap: crossGrain, bumpScale: 0.034 }),
     band: new T.MeshStandardMaterial({ envMapIntensity: 0.5, color: lin(0x111112), roughness: 0.92 }),
     pull: new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf7d11e), roughness: 0.42 }),
   };
