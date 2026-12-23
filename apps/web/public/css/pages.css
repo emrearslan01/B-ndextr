@@ -32,7 +32,7 @@
   .sp-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .sp-buy{grid-row:auto;grid-column:auto;display:grid;grid-template-columns:1fr 1fr;align-items:start}
   .sp-buy{gap:18px 28px}
-  .sp-buy .zip{--z:min(1.05px, calc((100vw - 40px) / 350))}
+  .sp-buy .zip{--z:.92px}
   .sp-buy .hm-picker{justify-self:center}
 }
 @media (max-width: 759px){

@@ -27,23 +27,24 @@
 .hm-comb__dot{position:absolute;left:calc(var(--k) * (var(--x) - 16));top:calc(var(--k) * 427);width:calc(var(--k) * 32);height:calc(var(--k) * 32);border-radius:50%;background:#000;--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-pop .7s ease-out var(--reach) backwards}
 
 /* ---- Product chooser ---- */
-.hm-pick{position:relative;scroll-margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"title title title" "lead view feat" "buy buy buy";gap:16px clamp(20px, 2.4vw, 40px);padding:clamp(36px, 3vw, 56px) max(20px, (100% - 1200px) / 2) clamp(56px, 4.4vw, 80px)}
+.hm-pick{position:relative;scroll-margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"title title title" "lead view feat" "buy buy buy";gap:8px clamp(20px, 2.4vw, 40px);padding:20px max(20px, (100% - 1200px) / 2) clamp(56px, 4.4vw, 80px)}
 .hm-pick__title{grid-area:title;text-align:center;font-size:clamp(21px, 1.6vw, 28px);font-weight:700;font-style:italic;line-height:1.3}
 .hm-pick__lead{grid-area:lead;align-self:center;display:flex;flex-direction:column;font-size:clamp(17px, 1.3vw, 23px);font-weight:700;font-style:italic;line-height:1.25}
 .hm-pick__lead span:last-child{align-self:flex-end}
 
 .hm-view{grid-area:view;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
-.bx3-stage{position:relative;width:100%;flex:1 1 auto;min-height:clamp(320px, 46vh, 480px)}
+/* The model takes what the title, buttons, zipper and price leave of the screen, so all of them are seen together. */
+.bx3-stage{position:relative;width:100%;flex:1 1 auto;min-height:clamp(250px, calc(100vh - 470px), 480px)}
 .bx3-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .bx3-canvas:active{cursor:grabbing}
 .bx3-fallback{position:absolute;inset:0;display:flex;justify-content:center}
 .bx3-fallback img{width:100%;height:100%;object-fit:cover;border-radius:20px}
 .bx3--fallback .bx3-canvas,.bx3--fallback .hm-turn,.hm-view:has(.bx3--fallback) :is(.hm-hint,.hm-inside){display:none}
-.hm-inside{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.hm-open{min-height:44px;padding:0 22px;border:0;font-size:15px;cursor:pointer}
+.hm-inside{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.hm-open{min-height:40px;padding:0 20px;border:0;font-size:14px;cursor:pointer}
 .hm-inside .hm-open--flip,.hm-inside .hm-open--flip:hover{color:#111;background:none;box-shadow:inset 0 0 0 1px #A9B6C0}
 .hm-inside .hm-open--flip:hover{background:#F1F4F7}
-.hm-open[hidden]{display:none}
+.hm-open[hidden],.hm-inside:has([data-flip]:not([hidden])) .hm-hint{display:none}
 .hm-turn{position:absolute;top:44%;width:clamp(52px, 15%, 78px);padding:8px 0;border:0;background:none;cursor:pointer;color:#84909A;transition:color .2s,transform .3s var(--ease)}
 .hm-turn svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .hm-turn--l{left:4%}
@@ -52,12 +53,12 @@
 .hm-turn:hover{color:#111}
 .hm-turn--l:hover{transform:translateX(5px)}
 .hm-turn--r:hover{transform:translateX(-5px)}
-.hm-hint{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:#F1F4F7;font-size:13px;color:#333}
+.hm-hint{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;background:#F1F4F7;font-size:13.5px;white-space:nowrap;color:#333}
 
 /* Zipper pull picker: a black zipper; the slider runs above the chosen colour (sizes: scripts/zipper.ts) */
-.hm-picker{margin-top:18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hm-picker{margin-top:8px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hm-label{font-size:12px;letter-spacing:.22em;margin-right:-.22em;color:#5B6871}
-.zip{--z:min(1.25px, calc((100vw - 40px) / 350));width:calc(350*var(--z));margin-top:8px}
+.zip{--z:.92px;width:calc(350*var(--z));margin-top:2px}
 .zip__art{position:relative;height:calc(162*var(--z));filter:drop-shadow(0 12px 14px rgba(15,25,35,.2))}
 .zip__art canvas{display:block;width:100%;height:calc(140*var(--z))}
 .zip__slider{position:absolute;left:0;top:calc((70 - 21)*var(--z));width:calc(64*var(--z));height:calc(110*var(--z));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -70,7 +71,6 @@
 .hm-pull:hover i{width:24px}
 .hm-pull[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .hm-pull[aria-pressed="true"] i{width:36px}
-.zip__hint{margin-top:6px;font-size:12.5px;color:#5B6871}
 .hm-features{grid-area:feat;align-self:end;display:flex;flex-direction:column;gap:7px;padding:18px 22px;border-radius:12px;background:var(--ice-black);color:var(--ice);font-size:16px;font-weight:700;font-style:italic;line-height:1.3}
 .hm-features li{display:flex;gap:.45em}
 .hm-features li::before{content:"–"}
@@ -112,7 +112,7 @@
   .hm-comb__track{--k:calc(100cqw / 720)}
   .hm-cell{scroll-snap-align:center}
   .hm-pick{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "lead" "view" "buy" "feat"}
-  .bx3-stage{min-height:min(110vw, 60vh)}
+  .bx3-stage{min-height:clamp(250px, calc(100svh - 440px), 400px)}
   .hm-buy{align-items:center;padding:0;gap:14px;text-align:center}
   .hm-offer{width:100%;justify-content:space-between;text-align:left;padding-top:14px;border-top:1px solid #DCE3E8}
   .hm-offer .bx-btn{width:100%;justify-content:center}

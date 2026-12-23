@@ -100,11 +100,11 @@ const features = [1, 2, 3, 4, 5, 6, 7].map((n) => k(`chooser.feature${n}`));
       <div class="hm-inside">
         <button type="button" class="bx-btn bx-btn--accent hm-open" data-open disabled><span>{en ? 'Look inside' : 'İçini aç'}</span></button>
         <button type="button" class="bx-btn hm-open hm-open--flip" data-flip hidden>{en ? 'Turn the pages' : 'Sayfaları çevir'}</button>
+        <p class="hm-hint" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+          {en ? 'Drag to rotate' : 'Sürükleyerek çevir'}
+        </p>
       </div>
-      <p class="hm-hint" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
-        {en ? 'Drag to rotate' : 'Sürükleyerek çevir'}
-      </p>
     </div>
 
     <ul class="hm-features">
@@ -118,7 +118,6 @@ const features = [1, 2, 3, 4, 5, 6, 7].map((n) => k(`chooser.feature${n}`));
           <div class="zip__art" data-zip></div>
           <div class="hm-pulls" role="group" aria-labelledby="bx-pull-label" data-swatches="pulls"></div>
         </div>
-        <p class="zip__hint">{en ? 'Slide the zipper or tap a colour' : 'Fermuarı kaydır ya da bir renge dokun'}</p>
       </div>
       <div class="hm-offer" data-offer hidden>
         <p><span class="hm-offer__price" data-offer-price></span> <span class="hm-offer__status" data-offer-status></span></p>
