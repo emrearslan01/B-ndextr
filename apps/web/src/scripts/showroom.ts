@@ -7,8 +7,8 @@
 // ==========================================================================
 
 import { SIZE, createBinder } from './binder';
-import { SHOWROOM, type LeatherColor, type PullColor } from './config';
-import { createConfigurator, type Selection } from './configurator';
+import { SHOWROOM, type PullColor } from './config';
+import { createConfigurator } from './configurator';
 import { t as tr } from './i18n';
 
 // Three.js r149 is loaded at runtime as a UMD global (vendor/three.min.js). That build
@@ -92,7 +92,7 @@ async function createScene(canvas: HTMLCanvasElement) {
   scene.add(new T.HemisphereLight(0xffffff, 0xd8d4d4, 0.25));
 
   await nextFrame(); // split heavy texture generation across frames
-  const { book, mats, pose } = createBinder(T);
+  const { book, mats, pose } = await createBinder(T);
   const spin = new T.Group();
   spin.add(book);
   scene.add(spin);
@@ -108,7 +108,7 @@ async function createScene(canvas: HTMLCanvasElement) {
     yaw: reducedMotion() ? REST_YAW : REST_YAW - Math.PI * 2, pitch: 0.1,
     dragYaw: 0, dragPitch: 0, vel: 0, dragging: false,
     open: 0, openTo: 0, flip: 1, flipTo: 1, last: 0,
-    target: { leather: lin(0x111113), band: lin(0x0b0b0c), pull: lin(0xf7d11e) },
+    pull: lin(0xf7d11e),
   };
   const cleanup: Array<() => void> = [];
   const ease01 = (v: number) => v * v * (3 - 2 * v);
@@ -125,7 +125,7 @@ async function createScene(canvas: HTMLCanvasElement) {
     // an open wing pointing at the visitor: look at it straight on and from further away
     const wing = k * Math.abs(Math.sin(t.yaw));
     spin.rotation.set(t.pitch * (1 - 0.7 * wing), t.yaw, 0);
-    const wide = 3.6 + k * 4, deep = 1.1;
+    const wide = 3.6 + k * 4, deep = 0.8;
     shadow.scale.set(0.5 + wide * Math.abs(Math.cos(t.yaw)) + deep * Math.abs(Math.sin(t.yaw)), 1.6 + 0.5 * wide * Math.abs(Math.sin(t.yaw)), 1);
     // the camera steps back just enough for the open book
     const fit = 2 * Math.tan((camera.fov * Math.PI) / 360);
@@ -188,11 +188,8 @@ async function createScene(canvas: HTMLCanvasElement) {
     const dYaw = (t.openTo ? OPEN_YAW : REST_YAW) + t.dragYaw - t.yaw, dPitch = 0.1 + t.dragPitch - t.pitch;
     t.yaw += dYaw * ease;
     t.pitch += dPitch * ease;
-    let shift = 0;
-    for (const [mat, to] of [[mats.leather, t.target.leather], [mats.band, t.target.band], [mats.pull, t.target.pull]]) {
-      shift += Math.abs(mat.color.r - to.r) + Math.abs(mat.color.g - to.g) + Math.abs(mat.color.b - to.b);
-      mat.color.lerp(to, 0.14);
-    }
+    const c = mats.pull.color, shift = Math.abs(c.r - t.pull.r) + Math.abs(c.g - t.pull.g) + Math.abs(c.b - t.pull.b);
+    c.lerp(t.pull, 0.14);
     draw();
     if (!moving && !t.dragging && Math.abs(dYaw) + Math.abs(dPitch) + Math.abs(t.vel) < 0.0008 && shift < 0.002) { stop(); return; }
     t.raf = requestAnimationFrame(frame);
@@ -220,14 +217,9 @@ async function createScene(canvas: HTMLCanvasElement) {
   cleanup.push(() => document.removeEventListener('visibilitychange', onVis));
 
   return {
-    setColors(color: LeatherColor, pull: PullColor, immediate: boolean) {
-      t.target = { leather: lin(color.leather), band: lin(color.band), pull: lin(pull.hex) };
-      if (immediate) {
-        mats.leather.color.copy(t.target.leather);
-        mats.band.color.copy(t.target.band);
-        mats.pull.color.copy(t.target.pull);
-        draw();
-      }
+    setPull(pull: PullColor, immediate: boolean) {
+      t.pull = lin(pull.hex);
+      if (immediate) { mats.pull.color.copy(t.pull); draw(); }
       start();
     },
     setOpen(open: boolean) {
@@ -251,7 +243,7 @@ export function initShowroom(section: HTMLElement | null): void {
   const canvas = section.querySelector<HTMLCanvasElement>('.bx3-canvas')!;
   const fallback = section.querySelector<HTMLElement>('.bx3-fallback')!;
   let scene: Awaited<ReturnType<typeof createScene>> | null = null;
-  let current: Selection | null = null;
+  let current: PullColor | null = null;
 
   const showFallback = () => {
     scene?.destroy(); scene = null;
@@ -259,11 +251,10 @@ export function initShowroom(section: HTMLElement | null): void {
     fallback.hidden = false;
   };
 
-  createConfigurator(section, (color, pull) => {
-    current = { color, pull };
-    canvas.setAttribute('aria-label', tr(`3D BINDEX: ${color.name}, ${pull.name} çekecek`, `3D BINDEX: ${color.nameEn}, ${pull.nameEn} zipper pull`));
-    fallback.style.setProperty('--fx-pos', color.photoX + '%');
-    scene?.setColors(color, pull, false);
+  createConfigurator(section, (pull) => {
+    current = pull;
+    canvas.setAttribute('aria-label', tr(`3D BINDEX, ${pull.name} çekecek`, `3D BINDEX, ${pull.nameEn} zipper pull`));
+    scene?.setPull(pull, false);
   }).render(false);
 
   section.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach((b) => b.addEventListener('click', () => scene?.turn(Number(b.dataset.turn))));
@@ -289,7 +280,7 @@ export function initShowroom(section: HTMLElement | null): void {
     try {
       await loadScript(SHOWROOM.threeSrc);
       scene = await createScene(canvas);
-      if (current) scene.setColors(current.color, current.pull, true);
+      if (current) scene.setPull(current, true);
       openBtn.disabled = false;
       // GPU reset: the canvas stays blank, so show the photo instead
       canvas.addEventListener('webglcontextlost', showFallback, { once: true });

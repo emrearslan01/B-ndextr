@@ -24,7 +24,7 @@ const promises = ['M5 5h5v3h4V5h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1
 <Base
   lang={lang}
   title={en ? 'Shop | BINDEX' : 'Mağaza | BINDEX'}
-  description={en ? 'Choose the colour and zipper pull of your BINDEX binder and order it online.' : 'BINDEX binder’ının rengini ve çekeceğini seç, online sipariş ver.'}
+  description={en ? 'Choose the zipper pull of your BINDEX binder and order it online.' : 'BINDEX binder’ının çekecek rengini seç, online sipariş ver.'}
   path={en ? '/en/shop' : '/magaza'}
   alternate={en ? '/magaza' : '/en/shop'}
 >
@@ -57,10 +57,6 @@ const promises = ['M5 5h5v3h4V5h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1
     </div>
 
     <section id="shop-buy" class="sp-buy" aria-label={en ? 'Choose and order' : 'Seç ve sipariş ver'}>
-      <div>
-        <p class="hm-label" id="sp-color-label">{en ? 'COLOUR' : 'RENK'} · <strong data-bind="colorName"></strong></p>
-        <div class="hm-swatches" role="group" aria-labelledby="sp-color-label" data-swatches="colors"></div>
-      </div>
       <div>
         <p class="hm-label" id="sp-pull-label">{en ? 'ZIPPER PULL' : 'ÇEKECEK'} · <strong data-bind="pullName"></strong></p>
         <div class="hm-swatches" role="group" aria-labelledby="sp-pull-label" data-swatches="pulls"></div>

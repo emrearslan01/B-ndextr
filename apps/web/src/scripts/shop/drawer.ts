@@ -1,5 +1,5 @@
 import { calculateTotals, formatKurus, MAX_QTY_PER_LINE, variantName, type ProductsResponse, type PublicVariant } from '@bindex/shared';
-import { COLORS, PULLS } from '../config';
+import { COVER, PULLS } from '../config';
 import { isEn, t } from '../i18n';
 import { getProducts } from './api';
 import { cartCount, onCartChange, readCart, removeFromCart, setQty, type CartLine } from './cart';
@@ -35,16 +35,15 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
-/** "Bordo · Mor çekecek" from the catalogue, or the English names on English pages. */
+/** "Gece Siyahı · Mor çekecek" from the catalogue, or the English names on English pages. */
 function variantLabel(v: PublicVariant): string {
-  const color = COLORS.find((c) => c.id === v.color), pull = PULLS.find((p) => p.id === v.pull);
+  const color = v.color === COVER.id ? COVER : null, pull = PULLS.find((p) => p.id === v.pull);
   return isEn && color && pull ? `${color.nameEn} · ${pull.nameEn} zipper pull` : variantName(v.colorName, v.pullName);
 }
 
 function lineView(line: CartLine, v: PublicVariant | undefined, imageUrl: string): HTMLElement {
   const li = el('li', { class: 'bx-line' });
   const img = el('img', { class: 'bx-line__img', src: imageUrl, alt: '', width: '72', height: '72', loading: 'lazy', decoding: 'async' });
-  if (v) img.style.setProperty('object-position', `${v.color === 'black' ? 0 : v.color === 'red' ? 50 : 100}% 50%`);
   li.append(img);
 
   const info = el('div', { class: 'bx-line__info' });

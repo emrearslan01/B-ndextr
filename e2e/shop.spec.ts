@@ -18,11 +18,10 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   const shot = (name: string) => page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png`, fullPage: true });
   await stubTurnstile(page);
 
-  // 1. Landing: pick Bordo + Mor çekecek in the configurator and add to cart.
+  // 1. Landing: pick Mor çekecek in the configurator and add to cart.
   await page.goto('/');
   const configurator = page.locator('#experience');
   await configurator.scrollIntoViewIfNeeded();
-  await configurator.getByRole('button', { name: 'Bordo', exact: true }).click();
   await configurator.getByRole('button', { name: 'Mor çekecek' }).click();
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
@@ -30,7 +29,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
 
   const drawer = page.locator('#bx-cart');
   await expect(drawer).toBeVisible();
-  await expect(drawer).toContainText('Bordo · Mor çekecek');
+  await expect(drawer).toContainText('Gece Siyahı · Mor çekecek');
   await drawer.getByRole('button', { name: /adedi artır/ }).click();
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
   await drawer.getByRole('link', { name: 'Ödemeye geç' }).click();
@@ -105,7 +104,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
 test('failed payment keeps the cart and offers a retry', async ({ page }) => {
   await stubTurnstile(page);
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('bindex.cart.v1', JSON.stringify([{ sku: 'BDX-GRN-GLD', qty: 1 }])));
+  await page.evaluate(() => localStorage.setItem('bindex.cart.v1', JSON.stringify([{ sku: 'BDX-BLK-GLD', qty: 1 }])));
   await page.goto('/odeme');
   await page.locator('#contact-firstName').fill('Mehmet');
   await page.locator('#contact-lastName').fill('Demir');
@@ -120,26 +119,25 @@ test('failed payment keeps the cart and offers a retry', async ({ page }) => {
   await page.getByRole('button', { name: 'Başarısız' }).click();
   await expect(page.getByRole('heading', { name: 'Ödemen alınamadı.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Tekrar dene' })).toHaveAttribute('href', '/odeme');
-  expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toContain('BDX-GRN-GLD');
+  expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toContain('BDX-BLK-GLD');
 });
 
-test('shop page: pick a variant and quantity, in both languages', async ({ page }) => {
+test('shop page: pick a zipper pull and quantity, in both languages', async ({ page }) => {
   await page.goto('/magaza');
-  await page.getByRole('button', { name: 'Orman Yeşili', exact: true }).click();
   await page.getByRole('button', { name: 'Kırmızı çekecek' }).click();
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
   await page.getByRole('button', { name: 'Adedi artır', exact: true }).click();
   await add.click();
   const drawer = page.locator('#bx-cart');
-  await expect(drawer).toContainText('Orman Yeşili · Kırmızı çekecek');
+  await expect(drawer).toContainText('Gece Siyahı · Kırmızı çekecek');
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
   await drawer.getByRole('button', { name: 'Sepeti kapat' }).click();
 
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/shop$/);
   await page.getByRole('button', { name: /^Cart/ }).click();
-  await expect(drawer).toContainText('Forest Green · Red zipper pull');
+  await expect(drawer).toContainText('Midnight Black · Red zipper pull');
 });
 
 test('without WebGL the product photo replaces the 3D binder', async ({ page }) => {

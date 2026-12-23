@@ -107,8 +107,6 @@ function renderSummary(quote: QuoteResponse, imageUrl: string): void {
     li.className = 'bx-line';
     const img = document.createElement('img');
     Object.assign(img, { className: 'bx-line__img', src: imageUrl, alt: '', width: 64, height: 64, loading: 'lazy', decoding: 'async' });
-    const color = line.sku.slice(4, 7);
-    img.style.objectPosition = `${color === 'BLK' ? 0 : color === 'BRD' ? 50 : 100}% 50%`;
     const info = document.createElement('div');
     info.className = 'bx-line__info';
     const name = document.createElement('p');

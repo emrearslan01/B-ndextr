@@ -13,11 +13,12 @@ import { MARK, WORDMARK } from '../lib/brand';
 type Three = any;
 type Pt = [number, number];
 
-export const SIZE = { width: 3.35, height: 4, spine: 0.72 };
+/** `spine` + two boards is the total thickness: 0.61, two thirds of the first version (0.92). */
+export const SIZE = { width: 3.35, height: 4, spine: 0.44 };
 const { width: W, height: H, spine: S } = SIZE;
 const RADIUS = 0.36; // free corners
-const BOARD = 0.1; // cover thickness
-const LINER = 0.08; // inside panel height
+const BOARD = 0.085; // cover thickness
+const LINER = 0.05; // inside panel height
 const TILT = 0.1; // the covers do not lie completely flat
 const PAGES = 7;
 
@@ -41,50 +42,29 @@ function colourTexture(T: Three, c: HTMLCanvasElement) {
   return tex;
 }
 
-/** Cross-grain (saffiano) leather. */
-function grainTexture(T: Three) {
-  const { c, g } = canvas(512, 512);
-  g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
-  // short diagonal ridges, crossing each other, on a slightly uneven grid
-  const step = 8;
-  for (const dir of [1, -1]) for (let y = 0; y < 512; y += step) for (let x = 0; x < 512; x += step) {
-    if (Math.random() < 0.18) continue;
-    const px = x + Math.random() * 3 + (dir > 0 ? 0 : step / 2), py = y + Math.random() * 3, l = 5 + Math.random() * 3;
-    for (const [shift, v] of [[1.6, 40], [0, 150 + Math.random() * 90]] as Pt[]) {
-      g.strokeStyle = `rgba(${v | 0},${v | 0},${v | 0},.8)`; g.lineWidth = 1.7;
-      g.beginPath(); g.moveTo(px, py + shift); g.lineTo(px + l, py + shift + l * dir); g.stroke();
-    }
-  }
-  const tex = new T.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(1.15, 1.15); tex.anisotropy = 8;
-  return tex;
+/** A photo of leather that repeats every `size` units (the flat parts are mapped in book units). */
+function leatherTexture(T: Three, src: string, size: Pt, wrapping: Three): Promise<Three> {
+  return new T.TextureLoader().loadAsync(src).then((tex: Three) => {
+    tex.wrapS = tex.wrapT = wrapping; tex.repeat.set(1 / size[0], 1 / size[1]); tex.anisotropy = 8;
+    return tex;
+  });
 }
 
-const LOGOS = {
-  mark: { d: MARK.d, w: MARK.width, h: MARK.height, scale: 0.4 },
-  word: { d: WORDMARK.d, w: 2400, h: 344, scale: 0.42 },
-};
-
-/** A logo plane, `width` units wide. "emboss" adds a lit lower edge so it looks pressed in. */
-function logoPlane(T: Three, logo: keyof typeof LOGOS, kind: 'emboss' | 'print', width: number) {
-  const { d, w, h, scale } = LOGOS[logo], pad = 24;
+/** The BINDEX wordmark pressed into the leather, `width` units wide; the lit lower edge gives it depth. */
+function wordmarkPlane(T: Three, width: number) {
+  const w = 2400, h = 344, scale = 0.42, pad = 24;
   const { c, g } = canvas(Math.ceil(w * scale + pad * 2), Math.ceil(h * scale + pad * 2));
-  const path = new Path2D(d);
-  const draw = (style: string, dx: number, dy: number) => {
+  const path = new Path2D(WORDMARK.d);
+  for (const [style, dx, dy] of [['rgba(255,255,255,0.42)', 3, 4], ['#000', -2, -3], ['#0c0c0d', 0, 0]] as Array<[string, number, number]>) {
     g.setTransform(scale, 0, 0, scale, pad + dx, pad + dy);
     g.fillStyle = style; g.fill(path, 'evenodd');
-  };
-  if (kind === 'emboss') {
-    draw('rgba(255,255,255,0.42)', 3, 4);
-    draw('#000', -2, -3);
-    draw('#0c0c0d', 0, 0);
-  } else draw('#0A0A0A', 0, 0);
+  }
   const k = width / (w * scale);
-  const mat = new T.MeshBasicMaterial({ map: colourTexture(T, c), transparent: true, opacity: kind === 'emboss' ? 0.55 : 1, depthWrite: false });
+  const mat = new T.MeshBasicMaterial({ map: colourTexture(T, c), transparent: true, opacity: 0.55, depthWrite: false });
   return new T.Mesh(new T.PlaneGeometry(c.width * k, c.height * k), mat);
 }
 
-const PAGE = { length: 3.14, height: 3.62, bind: 0.46, card: [0.8, 1.115] as Pt, gap: 0.07 };
+const PAGE = { length: 3.14, height: 3.62, bind: 0.345, card: [0.8, 1.115] as Pt, gap: 0.07 };
 
 /** One card page: 3 × 3 pockets holding plain BX cards. Binding edge on the left. */
 function pageTexture(T: Three) {
@@ -112,7 +92,7 @@ function pageTexture(T: Three) {
   rim.addColorStop(0, 'rgba(200,204,210,.05)'); rim.addColorStop(0.7, 'rgba(200,204,210,.28)'); rim.addColorStop(1, 'rgba(225,228,232,.75)');
   g.fillStyle = rim; g.fillRect((PAGE.length - 0.06) * k, 0, 0.06 * k, c.height);
   // seams
-  g.setLineDash([9, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.2)';
+  g.setLineDash([9, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.9)';
   box(PAGE.bind, 0.03, PAGE.length - PAGE.bind - 0.07, PAGE.height - 0.06, 0.06); g.stroke();
   g.beginPath(); g.moveTo(0.2 * k, 0); g.lineTo(0.2 * k, c.height); g.stroke();
   return colourTexture(T, c);
@@ -156,17 +136,22 @@ function along(pts: Pt[], gap: number, offset = 0): Step[] {
 // --------------------------------------------------------------------------
 // The model
 // --------------------------------------------------------------------------
-export function createBinder(T: Three) {
+export async function createBinder(T: Three) {
   const lin = (hex: number) => new T.Color(hex).convertSRGBToLinear();
-  const grain = grainTexture(T);
+  // outside: pebbled leather (used as relief), inside: smooth dark leather (used as it is)
+  const [pebble, smoothLeather] = await Promise.all([
+    leatherTexture(T, '/assets/img/leather-out.webp', [1.15, 0.86], T.RepeatWrapping),
+    leatherTexture(T, '/assets/img/leather-in.webp', [2.6, 1.73], T.MirroredRepeatWrapping),
+  ]);
+  smoothLeather.encoding = T.sRGBEncoding;
   const mats = {
-    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.3, specularIntensity: 0.55, color: lin(0x111113), roughness: 0.55, bumpMap: grain, bumpScale: 0.02 }),
+    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.34, specularIntensity: 0.7, color: lin(0x1b1b1d), roughness: 0.5, map: pebble, bumpMap: pebble, bumpScale: 0.022 }),
     band: new T.MeshStandardMaterial({ envMapIntensity: 0.5, color: lin(0x111112), roughness: 0.92 }),
     pull: new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf7d11e), roughness: 0.42 }),
   };
-  const inside = new T.MeshPhysicalMaterial({ envMapIntensity: 0.3, specularIntensity: 0.55, color: lin(0x121214), roughness: 0.62, bumpMap: grain, bumpScale: 0.006 });
+  const inside = new T.MeshPhysicalMaterial({ envMapIntensity: 0.3, specularIntensity: 0.5, color: lin(0xb4b4b6), roughness: 0.62, map: smoothLeather, bumpMap: smoothLeather, bumpScale: 0.006 });
   const metal = new T.MeshStandardMaterial({ envMapIntensity: 1, color: lin(0x3a3a3d), roughness: 0.32, metalness: 0.85 });
-  const thread = new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0x303034), roughness: 0.55 });
+  const thread = new T.MeshLambertMaterial({ color: lin(0x050505), envMap: null }); // matt black, no highlights
   const paper = new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf1eeec), roughness: 0.8 });
   const clear = new T.MeshPhysicalMaterial({ envMapIntensity: 1, color: lin(0xb9bcc2), roughness: 0.15, transparent: true, opacity: 0.32, side: T.DoubleSide });
 
@@ -186,6 +171,8 @@ export function createBinder(T: Three) {
   };
   const stitchGeo = new T.BoxGeometry(0.046, 0.013, 0.01);
   const stitch = (parent: Three, pts: Pt[], z: number) => row(parent, stitchGeo, thread, along(pts, 0.068), z);
+  const seamGeo = new T.BoxGeometry(0.056, 0.02, 0.022);
+  const seam = (parent: Three, pts: Pt[], z: number) => row(parent, seamGeo, thread, along(pts, 0.088), z - 0.006);
   const rectPts = (cx: number, cy: number, w: number, h: number): Pt[] => [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]];
 
   const book = new T.Group();
@@ -196,21 +183,30 @@ export function createBinder(T: Three) {
   const spineGeo = new T.ExtrudeGeometry(back, { depth: H - 0.03, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelOffset: -0.015, bevelSegments: 3, curveSegments: 20 });
   spineGeo.rotateX(Math.PI / 2); spineGeo.translate(0, H / 2 - 0.015, -0.004);
   mesh(book, spineGeo, mats.leather);
-  mesh(book, plate(roundRect(T, 0.5, H - 0.36, 0.06), 0.1, 0.04), inside);
-  for (const y of [1, -1]) mesh(book, new T.BoxGeometry(S - 0.02, 0.05, 0.3), mats.band, 0, y * (H / 2 - 0.19), 0.14);
+  // the pages meet on a rounded leather roll; it relaxes a little when the book lies open
+  const rollShape = new T.Shape(); rollShape.moveTo(0.17, 0); rollShape.absellipse(0, 0, 0.17, 0.38, 0, Math.PI, false, 0); rollShape.lineTo(0.17, 0);
+  const rollGeo = new T.ExtrudeGeometry(rollShape, { depth: H - 0.42, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelOffset: -0.03, bevelSegments: 4, curveSegments: 40 });
+  rollGeo.rotateX(Math.PI / 2); rollGeo.translate(0, (H - 0.42) / 2, 0);
+  // lighter along the crest, dark where it meets the covers, so the curve reads from the front too
+  const at = rollGeo.attributes.position, shade = new Float32Array(at.count * 3);
+  for (let i = 0; i < at.count; i++) shade.fill(0.22 + 1.5 * clamp01(at.getZ(i) / 0.38) ** 3, i * 3, i * 3 + 3);
+  rollGeo.setAttribute('color', new T.BufferAttribute(shade, 3));
+  const rollMat = inside.clone(); rollMat.vertexColors = true; rollMat.roughness = 0.45;
+  const roll = mesh(book, rollGeo, rollMat);
+  for (const y of [1, -1]) mesh(book, new T.BoxGeometry(S - 0.02, 0.05, 0.18), mats.band, 0, y * (H / 2 - 0.19), 0.08);
 
   // ---- covers. Local x runs from the hinge to the free edge, inside faces +z.
-  const teethGeo = new T.BoxGeometry(0.026, 0.07, 0.07);
+  const teethGeo = new T.BoxGeometry(0.015, 0.042, 0.042);
   const makeCover = (side: 1 | -1) => {
     const g = new T.Group(); g.position.x = (side * S) / 2; book.add(g);
     mesh(g, plate(shapeOf(T, freeEdge(0, side)), BOARD, 0.035), mats.leather, 0, 0, -BOARD);
     // zipper wall and teeth
     const wall = shapeOf(T, [...freeEdge(0.06, side), ...freeEdge(0.15, side).reverse()]);
-    mesh(g, new T.ExtrudeGeometry(wall, { depth: S / 2 - 0.05, bevelEnabled: false }), mats.band);
-    row(g, teethGeo, metal, along(freeEdge(0.1, side), 0.05, side > 0 ? 0 : 0.025), S / 2 - 0.035);
+    mesh(g, new T.ExtrudeGeometry(wall, { depth: S / 2 - 0.03, bevelEnabled: false }), mats.band);
+    row(g, teethGeo, metal, along(freeEdge(0.086, side), 0.03, side > 0 ? 0 : 0.015), S / 2 - 0.021);
     // outside: edge stitching and the seam next to the spine
-    stitch(g, freeEdge(0.1, side, 0.3), -BOARD - 0.001);
-    stitch(g, [[side * 0.25, H / 2 - 0.06], [side * 0.25, -H / 2 + 0.06]], -BOARD - 0.001);
+    seam(g, freeEdge(0.11, side, 0.25), -BOARD);
+    seam(g, [[side * 0.25, H / 2 - 0.05], [side * 0.25, -H / 2 + 0.05]], -BOARD);
     mesh(g, new T.BoxGeometry(0.012, H - 0.05, 0.006), mats.band, side * 0.2, 0, -BOARD);
     // inside panel
     mesh(g, plate(shapeOf(T, freeEdge(0.19, side, 0.06)), LINER, 0.025), inside);
@@ -218,11 +214,10 @@ export function createBinder(T: Three) {
     return g;
   };
   const front = makeCover(-1), rear = makeCover(1);
-  const mid = W / 2 + 0.02;
+  const mid = 1.61; // centre of the inside panel
+  const face = 1.8; // centre of the outside, between the spine seam and the edge
 
-  const outerLogo = (g: Three, plane: Three, x: number, y: number) => { plane.position.set(x, y, -BOARD - 0.003); plane.rotation.y = Math.PI; g.add(plane); };
-  outerLogo(front, logoPlane(T, 'mark', 'emboss', 1.12), -mid - 0.1, 0);
-  outerLogo(rear, logoPlane(T, 'word', 'emboss', 1.25), mid + 0.1, -1.42);
+  const backLogo = wordmarkPlane(T, 1.25); backLogo.position.set(face, -1.42, -BOARD - 0.003); backLogo.rotation.y = Math.PI; rear.add(backLogo);
 
   // ---- inside the front cover: name label behind a stitched frame, BINDEX below
   const lx = -mid, ly = 1.16, fw = 2.36, fh = 0.8, notch = 0.17;
@@ -235,7 +230,7 @@ export function createBinder(T: Three) {
   mesh(front, plate(frame, 0.05, 0.012), inside, lx, ly, LINER);
   mesh(front, new T.PlaneGeometry(2.055, 0.6), paper, lx + 0.0225, ly, LINER + 0.012);
   stitch(front, [[-fw / 2 + 0.05, -notch - 0.05], [-fw / 2 + 0.05, -fh / 2 + 0.05], [fw / 2 - 0.05, -fh / 2 + 0.05], [fw / 2 - 0.05, fh / 2 - 0.05], [-fw / 2 + 0.05, fh / 2 - 0.05], [-fw / 2 + 0.05, notch + 0.05]].map(([x, y]) => [x! + lx, y! + ly] as Pt), LINER + 0.05);
-  const inner = logoPlane(T, 'word', 'emboss', 1); inner.position.set(lx, -1.46, LINER + 0.003); front.add(inner);
+  const inner = wordmarkPlane(T, 1); inner.position.set(lx, -1.46, LINER + 0.003); front.add(inner);
 
   // ---- inside the back cover: four pockets with clear sleeves
   const pw = 1.34, ph = 0.96;
@@ -282,22 +277,20 @@ export function createBinder(T: Three) {
   const pull = new T.Group(); book.add(pull);
   const ring = mesh(pull, new T.TorusGeometry(0.075, 0.017, 10, 28), metal, 0, -0.07, 0.02); ring.scale.y = 1.35;
   const tag = plate(roundRect(T, 0.28, 0.56, 0.075), 0.085, 0.03); mesh(pull, tag, mats.pull, 0, -0.42, -0.02);
-  for (const s of [1, -1]) {
-    const l = logoPlane(T, 'mark', 'print', 0.4); l.position.set(0, -0.42, s > 0 ? 0.0665 : -0.0215); l.rotation.set(0, s < 0 ? Math.PI : 0, Math.PI / 2); pull.add(l);
-  }
 
   /** open: 0 closed … 1 open. flip: 0 pages on the right … 1 pages on the left. */
   const pose = (open: number, flip: number) => {
     const zip = part(open, 0, 0.42), fold = part(open, 0.36, 0.92);
     const angle = mix(Math.PI / 2, TILT, fold);
     front.rotation.y = angle; rear.rotation.y = -angle;
+    roll.scale.x = mix(1, 1.75, fold);
 
     pages.forEach(({ g, geo }, i) => {
       const fan = part(open, 0.42 + i * 0.02, 0.86 + i * 0.02);
       const n = PAGES - 1, order = n - i; // the lowest page of each pile sticks out furthest
       const f = part(flip, (i / n) * 0.4, 0.6 + (i / n) * 0.4);
-      const right: Pt = [0.02 + i * 0.052, LINER + 0.09 + order * 0.03], left: Pt = [-0.02 - order * 0.052, LINER + 0.05 + i * 0.03];
-      g.position.set(mix((i - n / 2) * 0.03, mix(right[0], left[0], f), fan), 0, mix(0.02, mix(right[1], left[1], f), fan));
+      const right: Pt = [0.02 + i * 0.052, LINER + 0.07 + order * 0.021], left: Pt = [-0.02 - order * 0.052, LINER + 0.05 + i * 0.021];
+      g.position.set(mix((i - n / 2) * 0.02, mix(right[0], left[0], f), fan), 0, mix(0.02, mix(right[1], left[1], f), fan));
       const moving = Math.sin(f * Math.PI) * fan + Math.sin(fan * Math.PI) * 0.4 * (f - 0.5) * 2;
       bendPage(geo, mix(Math.PI / 2, mix(TILT, Math.PI - TILT, f), fan), -0.9 * moving);
     });
@@ -305,7 +298,7 @@ export function createBinder(T: Three) {
     const at = track[Math.round(mix(startAt, endAt, zip))]!;
     // once open, the pull rests in front of the lower end of the spine
     const lift = part(open, 0.5, 0.9);
-    slider.position.set(0, mix(at.y, -1.44, lift), mix(at.x, 0.34, lift));
+    slider.position.set(0, mix(at.y, -1.44, lift), mix(at.x, 0.45, lift));
     slider.rotation.x = mix(at.angle + Math.PI / 2, 0, lift) * -1;
     const out = Math.cos(slider.rotation.x);
     pull.position.set(0, slider.position.y - 0.02 - 0.08 * (1 - out), slider.position.z + 0.11 * out);

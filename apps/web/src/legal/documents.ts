@@ -55,7 +55,7 @@ function buyerTable(d: LegalOrderData | null): string {
 function productTable(d: LegalOrderData | null): string {
   if (!d) {
     return `<table>
-<tr><th>Ürün</th><td>${blank('Ürün adı, renk ve çekecek seçimi')}</td></tr>
+<tr><th>Ürün</th><td>${blank('Ürün adı ve çekecek seçimi')}</td></tr>
 <tr><th>Adet / Birim fiyat</th><td>${blank('Adet')} / ${blank('KDV dahil birim fiyat')}</td></tr>
 <tr><th>Kargo ücreti</th><td>${blank('Kargo ücreti')}</td></tr>
 <tr><th>Toplam (KDV dahil)</th><td>${blank('Toplam tutar')}</td></tr>

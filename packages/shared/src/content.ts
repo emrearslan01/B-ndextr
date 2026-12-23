@@ -32,7 +32,7 @@ export interface FaqItem {
 }
 
 const DEFAULT_FAQ: FaqItem[] = [
-  { q: 'Ön sipariş ne demek, ürünüm ne zaman kargoya verilir?', a: 'Ön siparişli renklerde ürün siparişinden sonra hazırlanır. Tahmini kargo süresi ürünün yanında, ödeme sayfasında ve sipariş onayı e-postasında yazar. Kargoya verdiğimiz gün takip numarasını e-postayla göndeririz.' },
+  { q: 'Ön sipariş ne demek, ürünüm ne zaman kargoya verilir?', a: 'Ön siparişte ürün siparişinden sonra hazırlanır. Tahmini kargo süresi ürünün yanında, ödeme sayfasında ve sipariş onayı e-postasında yazar. Kargoya verdiğimiz gün takip numarasını e-postayla göndeririz.' },
   { q: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?', a: 'Kredi kartı ve banka kartıyla ödeme alıyoruz. Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır; kart bilgilerin bize ulaşmaz ve saklanmaz.' },
   { q: 'Fiyatlara KDV dahil mi? Fatura alabilir miyim?', a: 'Tüm fiyatlara KDV dahildir. Ödeme sırasında bireysel ya da kurumsal fatura bilgilerini girebilirsin; faturan sipariş kargoya verildiğinde e-posta adresine gönderilir.' },
   { q: 'Kargo ücreti ne kadar?', a: 'Güncel kargo ücreti sepet ve ödeme sayfasında, ödemeden önce gösterilir.' },
@@ -54,9 +54,9 @@ const f = (group: string, key: string, label: string, def: string, kind: Content
 
 export const CONTENT_FIELDS: readonly ContentField[] = [
   f('SEO (ana sayfa)', 'seo.home.title', 'Sayfa başlığı (sekme ve Google)', 'BINDEX | Daha fazlasını sunan premium binder', 'text', 70, 'Google’da en fazla ~60 karakter görünür.'),
-  f('SEO (ana sayfa)', 'seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: kalem yuvası, ekstra büyük cepleri, dayanıklı sayfaları ve premium fermuarıyla yumuşak deri dokulu binder. Rengini ve çekeceğini seç.', 'multiline', 200, 'Google’da ~155 karakter görünür.'),
+  f('SEO (ana sayfa)', 'seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: kalem yuvası, ekstra büyük cepleri, dayanıklı sayfaları ve premium fermuarıyla yumuşak deri dokulu binder. Çekecek rengini seç.', 'multiline', 200, 'Google’da ~155 karakter görünür.'),
   f('SEO (ana sayfa)', 'seo.home.shareTitle', 'Paylaşım başlığı (WhatsApp, sosyal medya)', 'BINDEX | Premium binder', 'text', 90),
-  f('SEO (ana sayfa)', 'seo.home.shareDescription', 'Paylaşım açıklaması', 'Daha fazlasını sunan premium binder. Rengini ve çekeceğini seç.', 'multiline', 200),
+  f('SEO (ana sayfa)', 'seo.home.shareDescription', 'Paylaşım açıklaması', 'Daha fazlasını sunan premium binder. Çekecek rengini seç.', 'multiline', 200),
 
   f('Açılış', 'hero.lead', 'Slogan (galerinin altında)', 'İhtiyacın olan tek şey Bindex, sürece güven', 'text', 80),
 
@@ -78,9 +78,9 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
 
   // English pages (/en, /en/shop, /en/contact). Same keys with an "en." prefix.
   f('İngilizce sayfa', 'en.seo.home.title', 'Sayfa başlığı (sekme ve Google)', 'BINDEX | The premium binder that offers more', 'text', 70),
-  f('İngilizce sayfa', 'en.seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: a soft leather-touch binder with a pencil holder, extra large pockets, durable pages and a premium zipper. Choose your colour and zipper pull.', 'multiline', 200),
+  f('İngilizce sayfa', 'en.seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: a soft leather-touch binder with a pencil holder, extra large pockets, durable pages and a premium zipper. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.seo.home.shareTitle', 'Paylaşım başlığı', 'BINDEX | Premium binder', 'text', 90),
-  f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your colour and zipper pull.', 'multiline', 200),
+  f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need, so trust the process', 'text', 80),
   f('İngilizce sayfa', 'en.shop.title', 'Mağaza başlığı', 'Shop', 'text', 60),
   f('İngilizce sayfa', 'en.shop.sizes', 'Ölçü yazısı', 'A height · B width · C depth', 'text', 90),

@@ -6,11 +6,12 @@
 INSERT INTO products (id, slug, name, description, image_url, active)
 VALUES ('bindex-organizer', 'bindex-organizer', 'BINDEX Organizer',
         'Laptop, tablet, belgeler ve kablolar için Saffiano dokulu premium deri organizer.',
-        '/assets/img/bindex-colors-640.webp', 1)
+        '/assets/img/bindex-black-640.webp', 1)
 ON CONFLICT (id) DO NOTHING;
 
 -- 3 renk × 6 çekecek. color/pull ids match apps/web/src/scripts/config.ts.
--- The site offers sarı, mor, yeşil, mavi, kırmızı; the black pull is no longer shown there.
+-- The site offers the black cover with sarı, mor, yeşil, mavi, kırmızı pulls; the other
+-- rows (bordo, yeşil, black pull) are not shown there.
 INSERT INTO variants (sku, product_id, color, color_name, pull, pull_name, price_kurus, stock_qty, reserved_qty, stock_mode, preorder_eta_text, active, sort_order)
 VALUES
   ('BDX-BLK-GLD', 'bindex-organizer', 'black', 'Gece Siyahı',  'gold',  'Sarı',  349900, 0, 0, 'preorder', 'Siparişten sonra 3–4 hafta içinde', 1, 1),
