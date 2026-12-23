@@ -17,7 +17,7 @@
 
 /* ---- Tokens (from the design file) ---- */
 :root{
-  --ice-black:linear-gradient(180deg,#151A20 0%,#0B0E12 100%);  /* header, footer, feature box */
+  --ice-black:linear-gradient(180deg,#151A20 0%,#0B0E12 100%);  /* footer, feature box, buttons (the header is a see-through version) */
   --ice:#EAF1F6;             /* text and icons on ice black */
   --accent:#12171D;          /* buttons, focus, small marks */
   --accent-ink:#35505F;      /* links: steel blue, readable next to black text */
@@ -61,7 +61,7 @@ picture{display:contents}
 .bx-link-md{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:500;letter-spacing:0.01em}
 
 /* ---- Header ---- */
-.bx-nav{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 3vw, 56px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 5.4vw, 106px), env(safe-area-inset-left, 0px));background:var(--ice-black);box-shadow:inset 0 -1px 0 rgba(190,215,235,.16);color:var(--ice)}
+.bx-nav{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 3vw, 56px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 5.4vw, 106px), env(safe-area-inset-left, 0px));background:linear-gradient(180deg,rgba(11,14,18,.8),rgba(11,14,18,.68));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);box-shadow:inset 0 -1px 0 rgba(190,215,235,.16);color:var(--ice)}
 .bx-nav a,.bx-nav a:hover{color:var(--ice)}
 .bx-nav :focus-visible{outline-color:var(--ice)}
 .bx-nav__link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:clamp(19px, 1.8vw, 32px)}
