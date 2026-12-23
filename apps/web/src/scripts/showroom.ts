@@ -1,12 +1,12 @@
 // ==========================================================================
 // BINDEX — 3D product view (Three.js r149, UMD global window.THREE) + configurator
 //
-// A white studio with a procedural zip-around binder: leather covers with the
-// embossed BX mark, zipper on three sides and a BX pull. Drag or use the arrow
-// buttons to turn it. Frames are drawn only while something moves.
+// A white studio around the binder from binder.ts. Drag or use the arrow buttons
+// to turn it; "look inside" unzips and opens it. Frames are drawn only while
+// something moves.
 // ==========================================================================
 
-import { MARK } from '../lib/brand';
+import { SIZE, createBinder } from './binder';
 import { SHOWROOM, type LeatherColor, type PullColor } from './config';
 import { createConfigurator, type Selection } from './configurator';
 import { t as tr } from './i18n';
@@ -44,45 +44,6 @@ function loadScript(src: string): Promise<void> {
 }
 
 
-// --------------------------------------------------------------------------
-// Procedural textures (generated on a 2D canvas)
-// --------------------------------------------------------------------------
-function saffianoBump(T: Three) {
-  const tc = document.createElement('canvas'); tc.width = tc.height = 512;
-  const g = tc.getContext('2d')!;
-  g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 14000; i++) {
-    const x = Math.random() * 512, y = Math.random() * 512, l = 3 + Math.random() * 7, d = Math.random() < 0.5 ? 1 : -1;
-    const v = Math.floor(70 + Math.random() * 120);
-    g.strokeStyle = 'rgb(' + v + ',' + v + ',' + v + ')'; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + l * d); g.stroke();
-  }
-  const bump = new T.CanvasTexture(tc);
-  bump.wrapS = bump.wrapT = T.RepeatWrapping; bump.repeat.set(1.6, 1.6);
-  return bump;
-}
-
-/** Draws the BX mark. "emboss" adds a lit lower edge so it looks pressed into the leather. */
-function markTexture(T: Three, kind: 'emboss' | 'print') {
-  const pad = 40, scale = 0.4;
-  const c = document.createElement('canvas');
-  c.width = MARK.width * scale + pad * 2; c.height = MARK.height * scale + pad * 2;
-  const g = c.getContext('2d')!;
-  const path = new Path2D(MARK.d);
-  const draw = (style: string, dx: number, dy: number) => {
-    g.setTransform(scale, 0, 0, scale, pad + dx, pad + dy);
-    g.fillStyle = style; g.fill(path, 'evenodd');
-  };
-  if (kind === 'emboss') {
-    draw('rgba(255,255,255,0.38)', 3, 4);
-    draw('rgba(0,0,0,1)', -2, -3);
-    draw('rgba(12,12,13,1)', 0, 0);
-  } else draw('#0A0A0A', 0, 0);
-  const tex = new T.CanvasTexture(c);
-  tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
-  return tex;
-}
-
 function contactShadowTexture(T: Three) {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d')!;
@@ -90,69 +51,6 @@ function contactShadowTexture(T: Three) {
   grd.addColorStop(0, 'rgba(0,0,0,0.6)'); grd.addColorStop(0.45, 'rgba(0,0,0,0.22)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
   return new T.CanvasTexture(c);
-}
-
-// --------------------------------------------------------------------------
-// Procedural product model, centred on the origin, 2.7 × 4.0 × 0.56 units.
-// --------------------------------------------------------------------------
-function rr(T: Three, w: number, h: number, r: number) {
-  const s = new T.Shape(), x = -w / 2, y = -h / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-  return s;
-}
-
-function buildBinder(T: Three, mats: Record<'leather' | 'band' | 'teeth' | 'pullMat', Three>) {
-  const W = 2.7, H = 4.0, R = 0.28;
-  const model = new T.Group();
-  const slab = (w: number, h: number, r: number, depth: number, bev: number) => {
-    const geo = new T.ExtrudeGeometry(rr(T, w - bev * 2, h - bev * 2, Math.max(r - bev, 0.02)), { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 6, curveSegments: 28 });
-    geo.center(); return geo;
-  };
-  const add = (geo: Three, mat: Three, x = 0, y = 0, z = 0) => {
-    const m = new T.Mesh(geo, mat); m.position.set(x, y, z); model.add(m); return m;
-  };
-
-  // covers, zipper tape between them, closed spine on the left
-  const cover = slab(W, H, R, 0.05, 0.055);
-  add(cover, mats.leather, 0, 0, 0.2);
-  add(cover, mats.leather, 0, 0, -0.2);
-  const tape = new T.ExtrudeGeometry(rr(T, W - 0.09, H - 0.09, R - 0.04), { depth: 0.32, bevelEnabled: false, curveSegments: 28 });
-  tape.center(); add(tape, mats.band);
-  add(slab(0.5, H - 0.06, 0.24, 0.3, 0.03), mats.leather, -W / 2 + 0.26);
-
-  // zipper teeth: top, right and bottom edge
-  const ring = rr(T, W - 0.07, H - 0.07, R - 0.03).getSpacedPoints(420).filter((p: Three) => p.x > -W / 2 + 0.5);
-  const start = ring.findIndex((p: Three, i: number) => i > 0 && p.distanceTo(ring[i - 1]) > 0.5);
-  const pts = (start > 0 ? [...ring.slice(start), ...ring.slice(0, start)] : ring).map((p: Three) => new T.Vector3(p.x, p.y, 0));
-  add(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 420, 0.032, 8, false), mats.teeth);
-
-  // stitching on both covers
-  for (const z of [0.284, -0.284]) {
-    const sp = rr(T, W - 0.17, H - 0.17, R - 0.06).getSpacedPoints(360).map((p: Three) => new T.Vector3(p.x, p.y, z));
-    const line = new T.LineLoop(new T.BufferGeometry().setFromPoints(sp), new T.LineDashedMaterial({ color: 0xffffff, dashSize: 0.045, gapSize: 0.035, transparent: true, opacity: 0.4 }));
-    line.computeLineDistances(); model.add(line);
-  }
-
-  // embossed BX mark on the front cover
-  const ratio = (MARK.height * 0.4 + 80) / (MARK.width * 0.4 + 80);
-  add(new T.PlaneGeometry(1.35, 1.35 * ratio), new T.MeshBasicMaterial({ map: markTexture(T, 'emboss'), transparent: true, opacity: 0.5, depthWrite: false }), 0, 0, 0.2845);
-
-  // slider and BX pull, bottom right
-  const slider = add(slab(0.16, 0.24, 0.05, 0.08, 0.02), mats.teeth, W / 2, -H / 2 + 0.72, 0);
-  slider.rotation.y = Math.PI / 2;
-  const pull = new T.Group();
-  pull.add(new T.Mesh(slab(0.3, 0.72, 0.1, 0.05, 0.025), mats.pullMat));
-  const label = new T.MeshBasicMaterial({ map: markTexture(T, 'print'), transparent: true, depthWrite: false });
-  for (const side of [1, -1]) {
-    const m = new T.Mesh(new T.PlaneGeometry(0.52, 0.52 * ratio), label);
-    m.position.z = side * 0.0515; m.rotation.set(0, side < 0 ? Math.PI : 0, Math.PI / 2); pull.add(m);
-  }
-  pull.position.set(W / 2 + 0.1, -H / 2 + 0.3, 0); pull.rotation.set(0, 1.05, 0.05);
-  model.add(pull);
-  return model;
 }
 
 // --------------------------------------------------------------------------
@@ -166,6 +64,8 @@ async function createScene(canvas: HTMLCanvasElement) {
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.NoToneMapping; // keeps the swatch colours saturated
   renderer.setClearColor(0xffffff, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(26, 1, 0.1, 60);
@@ -186,50 +86,63 @@ async function createScene(canvas: HTMLCanvasElement) {
   env.traverse((o: Three) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
 
   const key = new T.DirectionalLight(0xffffff, 0.75); key.position.set(-4, 6, 8); scene.add(key);
+  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -4.6, right: 4.6, top: 4.2, bottom: -4.2, near: 1, far: 20 });
   const side = new T.DirectionalLight(0xffffff, 0.4); side.position.set(8, 2, 5); scene.add(side);
   scene.add(new T.HemisphereLight(0xffffff, 0xd8d4d4, 0.25));
 
   await nextFrame(); // split heavy texture generation across frames
-  const mats = {
-    leather: new T.MeshPhysicalMaterial({ envMapIntensity: 0.45, color: lin(0x1e1e20), roughness: 0.62, metalness: 0, bumpMap: saffianoBump(T), bumpScale: 0.012, clearcoat: 0.2, clearcoatRoughness: 0.5 }),
-    band: new T.MeshStandardMaterial({ envMapIntensity: 0.5, color: lin(0x111112), roughness: 0.92, metalness: 0 }),
-    teeth: new T.MeshStandardMaterial({ envMapIntensity: 1, color: lin(0x3a3a3d), roughness: 0.32, metalness: 0.85 }),
-    pullMat: new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0xf7d11e), roughness: 0.42, metalness: 0 }),
-  };
-
+  const { book, mats, pose } = createBinder(T);
   const spin = new T.Group();
-  spin.add(buildBinder(T, mats));
+  spin.add(book);
   scene.add(spin);
 
   const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: contactShadowTexture(T), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -2.16; scene.add(shadow);
 
   // ---- state: the case makes one full turn when it first appears
-  const REST_YAW = -0.46;
+  const REST_YAW = -0.5, OPEN_YAW = 0;
+  const OPENING = 2.9, CLOSING = 2.1, FLIPPING = 1.7; // seconds
   const t = {
     raf: 0, running: false, visible: false,
     yaw: reducedMotion() ? REST_YAW : REST_YAW - Math.PI * 2, pitch: 0.1,
     dragYaw: 0, dragPitch: 0, vel: 0, dragging: false,
-    target: { leather: lin(0x1e1e20), band: lin(0x111112), pull: lin(0xf7d11e) },
+    open: 0, openTo: 0, flip: 1, flipTo: 1, last: 0,
+    target: { leather: lin(0x111113), band: lin(0x0b0b0c), pull: lin(0xf7d11e) },
   };
   const cleanup: Array<() => void> = [];
+  const ease01 = (v: number) => v * v * (3 - 2 * v);
+  /** The part of the opening in which the covers move (the zipper comes first). */
+  const unfolded = () => ease01(Math.max(0, Math.min(1, (t.open - 0.32) / 0.6)));
+  let posed = '';
   const draw = () => {
-    spin.rotation.set(t.pitch, t.yaw, 0);
-    shadow.scale.set(0.9 + 2.9 * Math.abs(Math.cos(t.yaw)) + 0.6 * Math.abs(Math.sin(t.yaw)), 1.5, 1);
+    const k = unfolded(), key = t.open + '/' + t.flip;
+    if (key !== posed) { pose(t.open, t.flip); posed = key; }
+    // closed, the front cover faces the visitor; open, the inside does
+    book.rotation.y = (1 - k) * (Math.PI / 2);
+    const depth = (1 - k) * (SIZE.width / 2 - 0.08) + k * 0.2;
+    book.position.set(-Math.sin(book.rotation.y) * depth, 0, -Math.cos(book.rotation.y) * depth);
+    // an open wing pointing at the visitor: look at it straight on and from further away
+    const wing = k * Math.abs(Math.sin(t.yaw));
+    spin.rotation.set(t.pitch * (1 - 0.7 * wing), t.yaw, 0);
+    const wide = 3.6 + k * 4, deep = 1.1;
+    shadow.scale.set(0.5 + wide * Math.abs(Math.cos(t.yaw)) + deep * Math.abs(Math.sin(t.yaw)), 1.6 + 0.5 * wide * Math.abs(Math.sin(t.yaw)), 1);
+    // the camera steps back just enough for the open book
+    const fit = 2 * Math.tan((camera.fov * Math.PI) / 360);
+    const need = (h: number, w: number) => Math.max(h / fit, w / (fit * camera.aspect));
+    const d = (need(5, 4.5) * (1 - k) + need(4.8, 8.3) * k) * (1 + 0.3 * Math.sin(k * Math.PI) + 0.22 * Math.sin(t.flip * Math.PI))
+      + 3 * wing; // extra room while a cover, a page or a turned wing comes closer
+    camera.position.set(0, (d * 0.045 + k * 0.35) * (1 - 0.7 * wing), d);
+    camera.lookAt(0, -0.08, 0);
     renderer.render(scene, camera);
   };
 
-  // ---- sizing: the whole case stays in frame at any angle
+  // ---- sizing
   const resize = () => {
-    const r = canvas.parentElement!.getBoundingClientRect();
-    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, SHOWROOM.maxPixelRatio));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const fit = 2 * Math.tan((camera.fov * Math.PI) / 360);
-    const d = Math.max(4.9 / fit, 3.9 / (fit * camera.aspect));
-    camera.position.set(0, 0.5, d);
-    camera.lookAt(0, -0.08, 0);
     camera.updateProjectionMatrix();
     draw();
   };
@@ -264,31 +177,36 @@ async function createScene(canvas: HTMLCanvasElement) {
   });
 
   // ---- render loop: stops as soon as everything has settled
-  const frame = () => {
+  const approach = (from: number, to: number, step: number) => (reducedMotion() || Math.abs(to - from) <= step ? to : from + Math.sign(to - from) * step);
+  const frame = (now: number) => {
+    const dt = Math.min(0.05, (now - (t.last || now)) / 1000); t.last = now;
+    t.open = approach(t.open, t.openTo, dt / (t.openTo ? OPENING : CLOSING));
+    t.flip = approach(t.flip, t.flipTo, dt / FLIPPING);
+    const moving = t.open !== t.openTo || t.flip !== t.flipTo;
     if (!t.dragging) { t.dragYaw += t.vel; t.vel *= 0.94; t.dragPitch *= 0.94; }
     const ease = reducedMotion() ? 1 : 0.07;
-    const dYaw = REST_YAW + t.dragYaw - t.yaw, dPitch = 0.1 + t.dragPitch - t.pitch;
+    const dYaw = (t.openTo ? OPEN_YAW : REST_YAW) + t.dragYaw - t.yaw, dPitch = 0.1 + t.dragPitch - t.pitch;
     t.yaw += dYaw * ease;
     t.pitch += dPitch * ease;
     let shift = 0;
-    for (const [mat, to] of [[mats.leather, t.target.leather], [mats.band, t.target.band], [mats.pullMat, t.target.pull]]) {
+    for (const [mat, to] of [[mats.leather, t.target.leather], [mats.band, t.target.band], [mats.pull, t.target.pull]]) {
       shift += Math.abs(mat.color.r - to.r) + Math.abs(mat.color.g - to.g) + Math.abs(mat.color.b - to.b);
       mat.color.lerp(to, 0.14);
     }
     draw();
-    if (!t.dragging && Math.abs(dYaw) + Math.abs(dPitch) + Math.abs(t.vel) < 0.0008 && shift < 0.002) { stop(); return; }
+    if (!moving && !t.dragging && Math.abs(dYaw) + Math.abs(dPitch) + Math.abs(t.vel) < 0.0008 && shift < 0.002) { stop(); return; }
     t.raf = requestAnimationFrame(frame);
   };
   function start() {
     if (t.running || !t.visible || document.hidden) return;
-    t.running = true; t.raf = requestAnimationFrame(frame);
+    t.running = true; t.last = 0; t.raf = requestAnimationFrame(frame);
   }
   function stop() {
     t.running = false; cancelAnimationFrame(t.raf);
   }
 
   const io = new IntersectionObserver((es) => {
-    t.visible = es[0]?.isIntersecting ?? false;
+    t.visible = es[es.length - 1]?.isIntersecting ?? false; // several changes can arrive at once
     if (t.visible) start();
     else stop();
   }, { threshold: 0.25 });
@@ -307,11 +225,18 @@ async function createScene(canvas: HTMLCanvasElement) {
       if (immediate) {
         mats.leather.color.copy(t.target.leather);
         mats.band.color.copy(t.target.band);
-        mats.pullMat.color.copy(t.target.pull);
+        mats.pull.color.copy(t.target.pull);
         draw();
       }
       start();
     },
+    setOpen(open: boolean) {
+      t.openTo = open ? 1 : 0; t.vel = 0; t.dragPitch = 0;
+      t.dragYaw = Math.round(t.dragYaw / (2 * Math.PI)) * 2 * Math.PI; // face the visitor again
+      if (!open) t.flipTo = 1;
+      start();
+    },
+    flipPages() { t.flipTo = t.flipTo ? 0 : 1; start(); },
     turn(dir: number) { t.dragYaw += (dir * Math.PI) / 3; start(); },
     destroy() { stop(); cleanup.forEach((f) => f()); renderer.dispose(); },
   };
@@ -330,7 +255,7 @@ export function initShowroom(section: HTMLElement | null): void {
 
   const showFallback = () => {
     scene?.destroy(); scene = null;
-    stage.classList.add('bx3--fallback');
+    stage.classList.add('bx3--fallback'); section.classList.remove('is-open');
     fallback.hidden = false;
   };
 
@@ -343,6 +268,18 @@ export function initShowroom(section: HTMLElement | null): void {
 
   section.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach((b) => b.addEventListener('click', () => scene?.turn(Number(b.dataset.turn))));
 
+  // Look inside / close, and turn the card pages while it is open
+  const openBtn = section.querySelector<HTMLButtonElement>('[data-open]')!;
+  const flipBtn = section.querySelector<HTMLButtonElement>('[data-flip]')!;
+  openBtn.addEventListener('click', () => {
+    if (!scene) return;
+    const open = section.classList.toggle('is-open');
+    openBtn.querySelector('span')!.textContent = open ? tr('Kapat', 'Close') : tr('İçini aç', 'Look inside');
+    flipBtn.hidden = !open;
+    scene.setOpen(open);
+  });
+  flipBtn.addEventListener('click', () => scene?.flipPages());
+
   if (!hasWebGL()) { showFallback(); return; }
 
   // Load Three.js (~600 KB) only when the visitor approaches the section.
@@ -353,6 +290,7 @@ export function initShowroom(section: HTMLElement | null): void {
       await loadScript(SHOWROOM.threeSrc);
       scene = await createScene(canvas);
       if (current) scene.setColors(current.color, current.pull, true);
+      openBtn.disabled = false;
       // GPU reset: the canvas stays blank, so show the photo instead
       canvas.addEventListener('webglcontextlost', showFallback, { once: true });
     } catch (e) {

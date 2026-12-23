@@ -28,7 +28,7 @@ export interface PullColor {
 }
 
 export const COLORS: readonly LeatherColor[] = [
-  { id: 'black', name: 'Gece Siyahı', nameEn: 'Midnight Black', leather: 0x1e1e20, band: 0x111112, swatch: '#1C1C1E', photoX: 0 },
+  { id: 'black', name: 'Gece Siyahı', nameEn: 'Midnight Black', leather: 0x111113, band: 0x0b0b0c, swatch: '#1C1C1E', photoX: 0 },
   { id: 'red', name: 'Bordo', nameEn: 'Burgundy', leather: 0x7a1216, band: 0x3e0a0c, swatch: '#8E1B1F', photoX: 50 },
   { id: 'green', name: 'Orman Yeşili', nameEn: 'Forest Green', leather: 0x16392a, band: 0x0c2017, swatch: '#1F4A33', photoX: 100 },
 ];
