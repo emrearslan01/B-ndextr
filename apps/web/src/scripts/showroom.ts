@@ -136,7 +136,7 @@ async function createScene(canvas: HTMLCanvasElement) {
     // the camera steps back just enough for the open book
     const fit = 2 * Math.tan((camera.fov * Math.PI) / 360);
     const need = (h: number, w: number) => Math.max(h / fit, w / (fit * camera.aspect));
-    const d = (need(4.8, 4.1) * (1 - k) + need(7.4, 8.3) * k) * (1 + 0.3 * Math.sin(k * Math.PI) + 0.22 * Math.sin(t.flip * Math.PI))
+    const d = (need(5.4, 4.6) * (1 - k) + need(7.4, 8.3) * k) * (1 + 0.3 * Math.sin(k * Math.PI) + 0.22 * Math.sin(t.flip * Math.PI))
       + 3 * wing; // extra room while a cover, a page or a turned wing comes closer
     camera.position.set(0, (d * 0.045 + k * 0.35) * (1 - 0.7 * wing), d);
     camera.lookAt(0, -0.08, 0);
