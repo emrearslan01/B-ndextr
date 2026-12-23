@@ -48,7 +48,9 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   await page.locator('#shippingAddress-city').selectOption('İzmir');
   await page.locator('#shippingAddress-district').selectOption('Karşıyaka');
   await page.locator('#shippingAddress-addressLine').fill('Bostanlı Mah. 1234 Sok. No: 5 D: 3');
-  await page.getByRole('radio', { name: 'Kurumsal' }).check({ force: true });
+  // Click the visible label: a forced click on the hidden radio can miss while the page is still scrolling.
+  await page.getByText('Kurumsal', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Kurumsal' })).toBeChecked();
   await page.locator('#billing-companyName').fill('Örnek Teknoloji A.Ş.');
   await page.locator('#billing-taxOffice').fill('Karşıyaka');
   await page.locator('#billing-taxNumber').fill('4610001638');
