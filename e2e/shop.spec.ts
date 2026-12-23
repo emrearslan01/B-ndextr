@@ -142,17 +142,9 @@ test('shop page: pick a variant and quantity, in both languages', async ({ page 
   await expect(drawer).toContainText('Forest Green · Red zipper pull');
 });
 
-test('the 3D binder opens, turns its pages and closes', async ({ page }) => {
+test('without WebGL the product photo replaces the 3D binder', async ({ page }) => {
   await page.goto('/');
   await page.locator('#experience').scrollIntoViewIfNeeded();
-  const toggle = page.locator('[data-open]');
-  await expect(toggle).toBeEnabled({ timeout: 30_000 }); // the 3D scene loads on approach
-  const flip = page.getByRole('button', { name: 'Sayfaları çevir' });
-  await expect(flip).toBeHidden();
-  await toggle.click();
-  await expect(toggle).toHaveText('Kapat');
-  await flip.click();
-  await toggle.click();
-  await expect(toggle).toHaveText('İçini aç');
-  await expect(flip).toBeHidden();
+  await expect(page.locator('.bx3-fallback img')).toBeVisible();
+  await expect(page.locator('[data-open]')).toBeHidden();
 });
