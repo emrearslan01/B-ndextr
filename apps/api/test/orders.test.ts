@@ -102,6 +102,26 @@ describe('stock reservation', () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ error: { fields: { 'items.0': 'Bu üründen stokta yalnızca 1 adet kaldı.' } } });
   });
+
+  it('counts lines with different names against the same stock', async () => {
+    await setVariant('BDX-GRN-BLK', { stock_mode: 'in_stock', stock_qty: 2 });
+    const line = (customName: string, qty: number) => ({ sku: 'BDX-GRN-BLK', qty, customName });
+    expect((await postOrder(checkoutBody({ items: [line('AYŞE', 2), line('ALİ', 1)] }))).status).toBe(409);
+    await createOrderOk(checkoutBody({ items: [line('AYŞE', 1), line('ALİ', 1)] }));
+    expect(await variantRow('BDX-GRN-BLK')).toMatchObject({ reserved_qty: 2 });
+  });
+});
+
+describe('name on the cover', () => {
+  it('is stored with the order line', async () => {
+    const { orderId } = await createOrderOk(checkoutBody({ items: [{ sku: 'BDX-BLK-GLD', qty: 1, customName: 'AYŞE' }, { sku: 'BDX-BLK-GLD', qty: 1 }] }));
+    const { results } = await env.DB.prepare('SELECT custom_name FROM order_items WHERE order_id = ? ORDER BY id').bind(orderId).all();
+    expect(results).toEqual([{ custom_name: 'AYŞE' }, { custom_name: null }]);
+  });
+
+  it('is refused when it cannot be printed', async () => {
+    expect((await postOrder(checkoutBody({ items: [{ sku: 'BDX-BLK-GLD', qty: 1, customName: '<b>x</b>' }] }))).status).toBe(422);
+  });
 });
 
 describe('POST /api/checkout/quote', () => {

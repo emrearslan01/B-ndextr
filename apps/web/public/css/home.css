@@ -80,7 +80,19 @@
 .hm-features li::before{content:"–"}
 
 .hm-buy{grid-area:buy;align-self:center;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.hm-offer{display:flex;text-align:left;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:16px;padding-top:18px;border-top:1px solid #DCE3E8}
+/* Name for the cover: written on a hairline that fades out at both ends */
+.nm{width:100%;margin-top:14px;text-align:center}
+.nm__line{position:relative;margin-top:4px}
+.nm__line::before,.nm__line::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#AEB9C1 22%,#AEB9C1 78%,transparent)}
+.nm__line::after{height:2px;background:linear-gradient(90deg,transparent,var(--ink) 25%,var(--ink) 75%,transparent);transform:scaleX(0);transition:transform .7s var(--ease)}
+.nm__line:focus-within::after{transform:none}
+.nm__input{display:block;width:100%;height:50px;padding:0 0 0 .2em;border:0;border-radius:0;background:none;color:var(--ink);font:italic 500 23px/1 Inter,var(--font);letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.nm__input:focus-visible{outline:0} /* the line shows the focus */
+.nm__input::placeholder{color:#7A868E;opacity:1;font-weight:300;transition:opacity .3s}
+.nm__input:focus::placeholder{opacity:.35}
+.nm__hint{margin-top:9px;font-size:12px;letter-spacing:.04em;color:#5B6871;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){.nm__line::after{transition:none}}
+.hm-offer{display:flex;text-align:left;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:4px;padding-top:16px;border-top:1px solid #DCE3E8}
 .hm-offer .bx-btn{width:100%;justify-content:center}
 .hm-offer[hidden]{display:none}
 .hm-offer p{display:flex;flex-direction:column;gap:2px}
@@ -95,6 +107,7 @@
   .hm-pick__lead,.hm-features,.hm-buy,.hm-inside{position:relative;z-index:1}
 }
 
+@media (min-width: 1100px) and (max-height: 719px){.hm-pick .hm-mark{display:none}} /* no room beside the button */
 @media (max-width: 1099px){
   .hm-comb__track{--k:calc(84cqw / 1920)}
   .hm-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"lead lead" "view view" "buy buy" "feat feat";gap:12px 20px;min-height:0;padding-bottom:120px}
@@ -116,5 +129,8 @@
   .hm-pick{grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "view" "buy" "feat"}
   .bx3-stage{min-height:clamp(280px, calc(100svh - 408px), 460px)}
   .hm-buy{max-width:none}
+  /* next to the binder, so both stay visible above the keyboard */
+  .hm-buy .nm{order:-1}
+  .nm__input{scroll-margin-bottom:24px}
 }
 @media (max-width: 759px) and (max-height: 520px){.bx3-stage{min-height:280px}}

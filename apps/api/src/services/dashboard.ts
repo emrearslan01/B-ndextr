@@ -82,7 +82,7 @@ export async function ordersCsv(db: D1Database, opts: { status?: string; from?: 
       `SELECT o.public_no, o.status, o.created_at, o.paid_at, o.first_name, o.last_name, o.email, o.phone,
               o.ship_city, o.ship_district, o.ship_address, o.billing_type, o.billing_company, o.billing_tax_office, o.billing_tax_number,
               o.subtotal_kurus, o.shipping_kurus, o.vat_kurus, o.total_kurus, o.refunded_kurus, o.carrier_name, o.tracking_number,
-              (SELECT GROUP_CONCAT(qty || 'x ' || variant_name, ' | ') FROM order_items WHERE order_id = o.id) AS items
+              (SELECT GROUP_CONCAT(qty || 'x ' || variant_name || COALESCE(' · İsim: ' || custom_name, ''), ' | ') FROM order_items WHERE order_id = o.id) AS items
          FROM orders o ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY o.created_at DESC LIMIT 5000`,
     )
     .bind(...binds)

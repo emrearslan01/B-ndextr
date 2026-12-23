@@ -18,6 +18,7 @@ export async function customerSummary(db: Db, order: OrderRow, items: OrderItemR
     items: items.map((i) => ({
       name: i.productName,
       variantName: i.variantName,
+      customName: i.customName,
       qty: i.qty,
       unitPriceKurus: i.unitPriceKurus,
       lineTotalKurus: i.lineTotalKurus,

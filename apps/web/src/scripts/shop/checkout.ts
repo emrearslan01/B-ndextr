@@ -6,8 +6,7 @@ import {
   formatTrPhone,
   normalizeTrPhone,
   type CheckoutInput,
-  type QuoteResponse,
-} from '@bindex/shared';
+  type QuoteResponse, withCustomName } from '@bindex/shared';
 import { distanceSalesContract, kvkkNotice, marketingConsentText, preInformationForm, type LegalOrderData } from '../../legal/documents';
 import { ApiError, getProducts, postJson } from './api';
 import { onCartChange, readCart, type CartLine } from './cart';
@@ -71,7 +70,7 @@ function collect(form: HTMLFormElement, items: CartLine[], turnstileToken: strin
   const type = value(form, 'billing.type') === 'corporate' ? 'corporate' : 'individual';
   const same = checked(form, 'billingSameAsShipping');
   return {
-    items: items.map((l) => ({ sku: l.sku, qty: l.qty })),
+    items: items.map((l) => ({ ...l })),
     contact: {
       firstName: value(form, 'contact.firstName'),
       lastName: value(form, 'contact.lastName'),
@@ -114,7 +113,7 @@ function renderSummary(quote: QuoteResponse, imageUrl: string): void {
     name.textContent = line.name;
     const variant = document.createElement('p');
     variant.className = 'bx-line__variant';
-    variant.textContent = `${line.variantName} · ${line.qty} adet`;
+    variant.textContent = `${withCustomName(line.variantName, line.customName)} · ${line.qty} adet`;
     info.append(name, variant);
     if (line.stockMode === 'preorder') {
       const eta = document.createElement('p');

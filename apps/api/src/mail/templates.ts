@@ -1,4 +1,4 @@
-import { formatKurus, formatTrPhone, ORDER_STATUS_LABELS, isOrderStatus } from '@bindex/shared';
+import { formatKurus, formatTrPhone, ORDER_STATUS_LABELS, isOrderStatus, withCustomName } from '@bindex/shared';
 import type { OrderItemRow, OrderRow } from '../db/schema';
 import { esc, layout, textFooter, ui } from './layout';
 import type { EmailType, RenderedEmail } from './types';
@@ -24,7 +24,7 @@ function itemsHtml(items: OrderItemRow[]): string {
     .map(
       (i) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>
 <td style="padding:12px 0;border-bottom:1px solid #E8E2D8;font:600 15px/1.4 Inter,-apple-system,Arial,sans-serif;color:#1D1D1F">${esc(i.productName)}
-<div style="font-weight:400;font-size:13px;color:#6E6E73">${esc(i.variantName)} · ${i.qty} adet</div>
+<div style="font-weight:400;font-size:13px;color:#6E6E73">${esc(withCustomName(i.variantName, i.customName))} · ${i.qty} adet</div>
 ${i.stockMode === 'preorder' ? `<div style="font-weight:500;font-size:13px;color:#7A5C30">Ön sipariş · Tahmini kargo: ${esc(i.preorderEtaText ?? 'en kısa sürede')}</div>` : ''}
 </td><td align="right" valign="top" style="padding:12px 0;border-bottom:1px solid #E8E2D8;font:600 15px Inter,-apple-system,Arial,sans-serif;color:#1D1D1F;white-space:nowrap">${esc(formatKurus(i.lineTotalKurus))}</td></tr></table>`,
     )
@@ -35,7 +35,7 @@ function itemsText(items: OrderItemRow[]): string {
   return items
     .map(
       (i) =>
-        `- ${i.productName} (${i.variantName}) × ${i.qty}: ${formatKurus(i.lineTotalKurus)}` +
+        `- ${i.productName} (${withCustomName(i.variantName, i.customName)}) × ${i.qty}: ${formatKurus(i.lineTotalKurus)}` +
         (i.stockMode === 'preorder' ? `\n  Ön sipariş · Tahmini kargo: ${i.preorderEtaText ?? 'en kısa sürede'}` : ''),
     )
     .join('\n');

@@ -1,3 +1,4 @@
+import { CUSTOM_NAME_MAX, typedCustomName } from '@bindex/shared';
 import { COVER, PULLS, DEFAULT_SELECTION, type CoverColor, type PullColor } from './config';
 import { isEn, t as tr } from './i18n';
 import { createZipper } from './zipper';
@@ -13,7 +14,7 @@ const nameOf = (item: PullColor): string => (isEn ? item.nameEn : item.name);
 // --------------------------------------------------------------------------
 // Zipper pull picker (UI) — works with or without WebGL
 // --------------------------------------------------------------------------
-export function createConfigurator(section: HTMLElement, onChange: (pull: PullColor) => void) {
+export function createConfigurator(section: HTMLElement, onChange: (pull: PullColor) => void, onName: (name: string) => void = () => {}) {
   let selected = DEFAULT_SELECTION.pull;
   const wrap = section.querySelector<HTMLElement>('[data-swatches="pulls"]')!;
   const live = section.querySelector('[data-bind="liveStatus"]');
@@ -50,6 +51,25 @@ export function createConfigurator(section: HTMLElement, onChange: (pull: PullCo
     selected = PULLS[i]!.id;
     render(true);
   });
+
+  // Name for the cover: every key press goes straight to the 3D model
+  const field = section.querySelector<HTMLInputElement>('[data-name]')!;
+  const count = section.querySelector<HTMLElement>('[data-name-count]')!;
+  const readName = (tidy: boolean) => {
+    const name = typedCustomName(field.value, isEn);
+    // Rewriting the field while a phone keyboard is still composing a word would break its input.
+    if (tidy && field.value !== name) {
+      const caret = field.selectionStart ?? name.length;
+      field.value = name;
+      field.setSelectionRange(caret, caret);
+    }
+    count.textContent = `${name.length} / ${CUSTOM_NAME_MAX}`;
+    onName(name);
+  };
+  field.addEventListener('input', (e) => readName(!(e as InputEvent).isComposing));
+  field.addEventListener('change', () => readName(true));
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) field.blur(); });
+  if (field.value) readName(true); // kept by the browser after going back
 
   function render(announce: boolean) {
     const p = PULLS.find((x) => x.id === selected) ?? PULLS[0]!;

@@ -144,6 +144,8 @@ export const orderItems = sqliteTable(
     sku: text('sku').notNull(),
     productName: text('product_name').notNull(),
     variantName: text('variant_name').notNull(),
+    /** Name to print on the cover (capitals, up to 12 characters). */
+    customName: text('custom_name'),
     unitPriceKurus: integer('unit_price_kurus').notNull(),
     qty: integer('qty').notNull(),
     lineTotalKurus: integer('line_total_kurus').notNull(),

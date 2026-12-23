@@ -49,26 +49,31 @@ function lineView(line: CartLine, v: PublicVariant | undefined, imageUrl: string
   const info = el('div', { class: 'bx-line__info' });
   info.append(el('p', { class: 'bx-line__name' }, 'BINDEX Organizer'));
   info.append(el('p', { class: 'bx-line__variant' }, v ? variantLabel(v) : line.sku));
+  if (line.customName) {
+    const name = el('p', { class: 'bx-line__variant' }, t('İsim: ', 'Name: '));
+    name.append(el('b', { class: 'bx-line__custom' }, line.customName));
+    info.append(name);
+  }
   if (v?.stockMode === 'preorder') {
     info.append(el('p', { class: 'bx-line__eta' }, isEn ? 'Pre-order' : v.preorderEtaText ? `Ön sipariş · Tahmini kargo: ${v.preorderEtaText}` : 'Ön sipariş'));
   }
   if (!v || !v.purchasable) info.append(el('p', { class: 'bx-line__error', role: 'alert' }, t('Bu ürün şu an satışta değil. Lütfen sepetten çıkar.', 'This item is not for sale right now. Please remove it.')));
 
   const controls = el('div', { class: 'bx-line__controls' });
-  const label = v ? variantLabel(v) : line.sku;
+  const label = [v ? variantLabel(v) : line.sku, line.customName].filter(Boolean).join(', ');
   const minus = el('button', { type: 'button', class: 'bx-qty__btn', 'aria-label': t(`${label}: adedi azalt`, `${label}: decrease quantity`) }, '−');
   const qty = el('span', { class: 'bx-qty__value', 'aria-live': 'polite', 'aria-label': t(`Adet: ${line.qty}`, `Quantity: ${line.qty}`) }, String(line.qty));
   const plus = el('button', { type: 'button', class: 'bx-qty__btn', 'aria-label': t(`${label}: adedi artır`, `${label}: increase quantity`) }, '+');
   const maxQty = v?.stockMode === 'in_stock' && v.availableQty !== null ? Math.min(v.availableQty, MAX_QTY_PER_LINE) : MAX_QTY_PER_LINE;
   minus.disabled = line.qty <= 1;
   plus.disabled = line.qty >= maxQty;
-  minus.addEventListener('click', () => setQty(line.sku, line.qty - 1));
-  plus.addEventListener('click', () => setQty(line.sku, line.qty + 1));
+  minus.addEventListener('click', () => setQty(line, line.qty - 1));
+  plus.addEventListener('click', () => setQty(line, line.qty + 1));
   const stepper = el('div', { class: 'bx-qty', role: 'group', 'aria-label': t('Adet', 'Quantity') });
   stepper.append(minus, qty, plus);
   const remove = el('button', { type: 'button', class: 'bx-line__remove' }, t('Kaldır', 'Remove'));
   remove.setAttribute('aria-label', t(`${label} ürününü sepetten kaldır`, `Remove ${label} from the cart`));
-  remove.addEventListener('click', () => removeFromCart(line.sku));
+  remove.addEventListener('click', () => removeFromCart(line));
   controls.append(stepper, remove);
   info.append(controls);
   li.append(info);

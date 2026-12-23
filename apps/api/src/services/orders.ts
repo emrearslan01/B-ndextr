@@ -78,9 +78,9 @@ export async function createOrder(env: Env, data: CheckoutData, meta: CreateOrde
   for (const line of cart.lines) {
     statements.push(
       D1.prepare(
-        `INSERT INTO order_items (order_id, sku, product_name, variant_name, unit_price_kurus, qty, line_total_kurus, stock_mode, preorder_eta_text, reserved)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).bind(orderId, line.sku, line.name, line.variantName, line.unitPriceKurus, line.qty, line.lineTotalKurus, line.stockMode, line.preorderEtaText, line.reserve ? 1 : 0),
+        `INSERT INTO order_items (order_id, sku, product_name, variant_name, custom_name, unit_price_kurus, qty, line_total_kurus, stock_mode, preorder_eta_text, reserved)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).bind(orderId, line.sku, line.name, line.variantName, line.customName, line.unitPriceKurus, line.qty, line.lineTotalKurus, line.stockMode, line.preorderEtaText, line.reserve ? 1 : 0),
     );
   }
 

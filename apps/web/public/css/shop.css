@@ -197,3 +197,5 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-timeline__label{font-weight:600}
 .bx-timeline__at{color:var(--muted)}
 .bx-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+.bx-line__custom{font-style:italic;font-weight:700;letter-spacing:.06em;color:var(--ink)}

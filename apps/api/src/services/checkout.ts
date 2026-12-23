@@ -29,8 +29,12 @@ export interface PricedCart extends Omit<QuoteResponse, 'lines'> {
  * prices, shipping, VAT and the total are computed here. Unsellable lines raise
  * a 409 whose `fields` point at the offending cart line.
  */
-export async function priceCart(db: Db, items: ReadonlyArray<{ sku: string; qty: number }>): Promise<PricedCart> {
+export async function priceCart(db: Db, items: ReadonlyArray<{ sku: string; qty: number; customName?: string | undefined }>): Promise<PricedCart> {
   const [variants, settings] = await Promise.all([getVariantsBySku(db, items.map((i) => i.sku)), getSettings(db)]);
+
+  // One variant can be on several lines (different names), so stock is checked against their sum.
+  const wanted = new Map<string, number>();
+  for (const i of items) wanted.set(i.sku, (wanted.get(i.sku) ?? 0) + i.qty);
 
   const fields: Record<string, string> = {};
   const lines: PricedLine[] = [];
@@ -40,7 +44,7 @@ export async function priceCart(db: Db, items: ReadonlyArray<{ sku: string; qty:
       fields[`items.${i}`] = 'Bu ürün şu an satışta değil. Lütfen sepetinden çıkar.';
       return;
     }
-    if (v.stockMode === 'in_stock' && freeQty(v) < item.qty) {
+    if (v.stockMode === 'in_stock' && freeQty(v) < wanted.get(item.sku)!) {
       const left = freeQty(v);
       fields[`items.${i}`] = `Bu üründen stokta yalnızca ${left} adet kaldı.`;
       return;
@@ -53,6 +57,7 @@ export async function priceCart(db: Db, items: ReadonlyArray<{ sku: string; qty:
       sku: v.sku,
       name: v.productName,
       variantName: variantName(v.colorName, v.pullName),
+      customName: item.customName ?? null,
       unitPriceKurus: v.priceKurus,
       qty: item.qty,
       lineTotalKurus: v.priceKurus * item.qty,

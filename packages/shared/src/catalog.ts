@@ -36,6 +36,8 @@ export interface QuoteLine {
   sku: string;
   name: string;
   variantName: string;
+  /** Name printed on the cover, if the customer asked for one. */
+  customName: string | null;
   unitPriceKurus: Kurus;
   qty: number;
   lineTotalKurus: Kurus;
@@ -67,7 +69,7 @@ export interface CustomerOrderSummary {
   status: OrderStatus;
   statusLabel: string;
   createdAt: number;
-  items: Array<{ name: string; variantName: string; qty: number; unitPriceKurus: number; lineTotalKurus: number; preorderEtaText: string | null }>;
+  items: Array<{ name: string; variantName: string; customName: string | null; qty: number; unitPriceKurus: number; lineTotalKurus: number; preorderEtaText: string | null }>;
   subtotalKurus: number;
   shippingKurus: number;
   vatKurus: number;

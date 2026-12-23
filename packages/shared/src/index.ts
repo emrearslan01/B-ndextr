@@ -7,3 +7,4 @@ export * from './company';
 export * from './catalog';
 export * from './tr-locations';
 export * from './content';
+export * from './custom-name';

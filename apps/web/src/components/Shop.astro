@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import NameField from './NameField.astro';
 import { MARK } from '../lib/brand';
 import { html, langKey, type Lang } from '../lib/content';
 
@@ -64,6 +65,7 @@ const promises = ['M5 5h5v3h4V5h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1
           <div class="hm-pulls" role="group" aria-labelledby="sp-pull-label" data-swatches="pulls"></div>
         </div>
       </div>
+      <NameField lang={lang} />
       <div class="sp-offer" data-offer hidden>
         <p><span class="hm-offer__price" data-offer-price></span> <span class="hm-offer__status" data-offer-status></span></p>
         <p class="sp-qty-label" id="sp-qty-label">{en ? 'Quantity' : 'Adet'}</p>

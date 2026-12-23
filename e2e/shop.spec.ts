@@ -23,12 +23,14 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   const configurator = page.locator('#experience');
   await configurator.scrollIntoViewIfNeeded();
   await configurator.getByRole('button', { name: 'Mor çekecek' }).click();
+  await configurator.getByLabel('İSMİNİ YAZ').fill('ışıl');
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
   await add.click();
 
   const drawer = page.locator('#bx-cart');
   await expect(drawer).toBeVisible();
+  await expect(drawer).toContainText('İsim: IŞIL');
   await expect(drawer).toContainText('Gece Siyahı · Mor çekecek');
   await drawer.getByRole('button', { name: /adedi artır/ }).click();
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
@@ -36,7 +38,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
 
   // 2. Checkout.
   await expect(page).toHaveURL(/\/odeme$/);
-  await expect(page.locator('[data-summary] .bx-line')).toContainText('2 adet');
+  await expect(page.locator('[data-summary] .bx-line')).toContainText('İsim: IŞIL · 2 adet');
   await page.getByRole('button', { name: 'Ödemeye geç' }).click();
   await expect(page.locator('#err-contact-email')).not.toBeEmpty(); // client-side errors first
 
@@ -77,6 +79,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   expect(list.items).toHaveLength(1);
   const id: string = list.items[0].id;
   const detail = await (await admin.get(`/api/admin/orders/${id}`)).json();
+  expect(detail.items[0].customName).toBe('IŞIL');
   expect(detail.order.billingCompany).toBe('Örnek Teknoloji A.Ş.');
   expect((await admin.post(`/api/admin/orders/${id}/status`, { data: { to: 'preparing' } })).ok()).toBeTruthy();
   const shipped = await admin.post(`/api/admin/orders/${id}/shipment`, { data: { carrierId: detail.carriers[0].id, trackingNumber: 'E2E123456' } });

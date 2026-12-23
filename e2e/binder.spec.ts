@@ -25,3 +25,18 @@ test('the 3D binder opens, turns its pages and closes', async ({ page }) => {
   await expect(flip).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('the name is written on the cover letter by letter', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#experience').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-open]')).toBeEnabled({ timeout: 30_000 });
+  const field = page.getByLabel('İSMİNİ YAZ'), canvas = page.locator('.bx3-canvas');
+  await field.pressSequentially('i');
+  await expect(field).toHaveValue('İ');
+  await expect(page.locator('[data-name-count]')).toHaveText('1 / 12');
+  await page.waitForTimeout(1000); // the cover has turned to the front
+  const one = await canvas.screenshot();
+  await field.pressSequentially('z<');
+  await expect(field).toHaveValue('İZ');
+  await expect.poll(async () => (await canvas.screenshot()).equals(one)).toBe(false);
+});

@@ -1,4 +1,4 @@
-import { formatKurus, MAX_QTY_PER_LINE, type ProductsResponse, type PublicVariant } from '@bindex/shared';
+import { customNameOf, formatKurus, MAX_QTY_PER_LINE, type ProductsResponse, type PublicVariant } from '@bindex/shared';
 import { DEFAULT_SELECTION } from '../config';
 import { isEn, t } from '../i18n';
 import type { Selection } from '../configurator';
@@ -75,7 +75,7 @@ export function initProductOffer(section: HTMLElement | null): void {
 
   button.addEventListener('click', () => {
     if (!current?.purchasable) return;
-    addToCart(current.sku, qty);
+    addToCart(current.sku, qty, customNameOf(section.querySelector<HTMLInputElement>('[data-name]')?.value ?? '', isEn));
     openCart();
   });
 

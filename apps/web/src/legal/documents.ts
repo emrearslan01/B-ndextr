@@ -1,4 +1,4 @@
-import { COMPANY, formatKurus } from '@bindex/shared';
+import { COMPANY, formatKurus, withCustomName } from '@bindex/shared';
 
 /**
  * [HUKUKİ METİN – avukat onayı gerekli]
@@ -15,7 +15,7 @@ export interface LegalOrderData {
   buyerPhone: string;
   deliveryAddress: string;
   billingSummary: string;
-  lines: Array<{ name: string; variantName: string; qty: number; unitPriceKurus: number; lineTotalKurus: number; preorderEtaText: string | null }>;
+  lines: Array<{ name: string; variantName: string; customName: string | null; qty: number; unitPriceKurus: number; lineTotalKurus: number; preorderEtaText: string | null }>;
   subtotalKurus: number;
   shippingKurus: number;
   vatKurus: number;
@@ -64,7 +64,7 @@ function productTable(d: LegalOrderData | null): string {
   const rows = d.lines
     .map(
       (l) =>
-        `<tr><th>${esc(l.name)} — ${esc(l.variantName)}</th><td>${l.qty} adet × ${esc(formatKurus(l.unitPriceKurus))} = ${esc(formatKurus(l.lineTotalKurus))}${
+        `<tr><th>${esc(l.name)} — ${esc(withCustomName(l.variantName, l.customName))}</th><td>${l.qty} adet × ${esc(formatKurus(l.unitPriceKurus))} = ${esc(formatKurus(l.lineTotalKurus))}${
           l.preorderEtaText ? `<br><small>Ön sipariş · Tahmini kargo: ${esc(l.preorderEtaText)}</small>` : ''
         }</td></tr>`,
     )

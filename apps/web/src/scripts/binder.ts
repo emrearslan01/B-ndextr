@@ -65,6 +65,66 @@ function wordmarkPlane(T: Three, width: number) {
   return new T.Mesh(new T.PlaneGeometry(c.width * k, c.height * k), mat);
 }
 
+// The customer's name, foil-stamped in silver on the front cover. Sizes in book units.
+const NAME = { width: 1.7, height: 0.24, size: 0.135, spacing: 0.03, slant: 0.2, pad: 0.04, baseline: 0.175, letterTime: 0.42 };
+
+/** A strip whose letters appear one by one. Text ends at the right edge, so earlier letters glide to the left. */
+async function nameStrip(T: Three) {
+  await document.fonts.load('600 40px Inter', 'AĞİŞ').catch(() => []); // Turkish letters are in a second file
+  const k = 900, px = NAME.size * k;
+  const { c, g } = canvas(Math.round(NAME.width * k), Math.round(NAME.height * k));
+  const map = colourTexture(T, c);
+  const mesh = new T.Mesh(new T.PlaneGeometry(NAME.width, NAME.height), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  mesh.visible = false;
+  let letters: Array<{ ch: string; at: number; to: 0 | 1 }> = []; // at: 0 not there … 1 finished
+  const foil = g.createLinearGradient(0, -px * 0.75, 0, px * 0.1);
+  foil.addColorStop(0, '#fbfcfd'); foil.addColorStop(0.45, '#c3c7cd'); foil.addColorStop(0.55, '#aeb3ba'); foil.addColorStop(1, '#e9ebee');
+
+  const paint = () => {
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+    g.font = `600 ${px}px Inter, 'Lucida Sans Unicode', sans-serif`;
+    const widths = letters.map((l) => (g.measureText(l.ch).width + NAME.spacing * k) * smooth(l.at * 1.6));
+    const total = widths.reduce((a, b) => a + b, 0), room = (NAME.width - NAME.pad * 2) * k;
+    const s = Math.min(1, room / Math.max(1, total)); // long names get smaller letters
+    let x = c.width - NAME.pad * k - total * s;
+    letters.forEach((l, i) => {
+      const p = smooth(l.at), y = NAME.baseline * k + (1 - p) * px * 0.22;
+      g.setTransform(s, 0, -NAME.slant * s, s, x, y);
+      g.globalAlpha = p * 0.6; g.fillStyle = '#000'; g.fillText(l.ch, -2, -3); // pressed-in upper edge
+      g.globalAlpha = p; g.fillStyle = foil;
+      g.shadowColor = `rgba(255,255,255,${(1 - p) * 0.9})`; g.shadowBlur = (1 - p) * 40;
+      g.fillText(l.ch, 0, 0);
+      g.shadowBlur = 0; g.shadowColor = 'transparent';
+      x += widths[i]! * s;
+    });
+    g.globalAlpha = 1; map.needsUpdate = true; mesh.visible = letters.length > 0;
+  };
+
+  return {
+    mesh,
+    set(text: string) {
+      const old = letters.filter((l) => l.to === 1), next = [...text];
+      let head = 0, tail = 0;
+      while (head < Math.min(old.length, next.length) && old[head]!.ch === next[head]) head++;
+      while (tail < Math.min(old.length, next.length) - head && old[old.length - 1 - tail]!.ch === next[next.length - 1 - tail]) tail++;
+      const fresh = next.slice(head, next.length - tail).map((ch) => ({ ch, at: 0, to: 1 as const }));
+      const gone = new Set(old.slice(head, old.length - tail));
+      const before = head ? letters.indexOf(old[head - 1]!) + 1 : 0;
+      letters.splice(before, 0, ...fresh);
+      letters.forEach((l) => { if (gone.has(l)) l.to = 0; });
+    },
+    /** Moves the letters on by `dt` seconds; false when nothing is left to do. */
+    step(dt: number): boolean {
+      const busy = letters.filter((l) => l.at !== l.to);
+      if (!busy.length) return false;
+      for (const l of busy) l.at = l.to ? Math.min(1, l.at + dt / NAME.letterTime) : Math.max(0, l.at - (dt / NAME.letterTime) * 2);
+      letters = letters.filter((l) => l.to === 1 || l.at > 0);
+      paint();
+      return true;
+    },
+  };
+}
+
 const PAGE = { length: 3.14, height: 3.62, bind: 0.345, card: [0.8, 1.115] as Pt, gap: 0.07 };
 
 /** One card page: 3 × 3 pockets holding plain BX cards. Binding edge on the left. */
@@ -226,6 +286,10 @@ export async function createBinder(T: Three) {
 
   const backLogo = wordmarkPlane(T, 1.25); backLogo.position.set(face, -1.42, -BOARD - 0.003); backLogo.rotation.y = Math.PI; rear.add(backLogo);
 
+  // ---- the customer's name, lower right of the front cover
+  const name = await nameStrip(T);
+  name.mesh.position.set(-(W - 0.32 - NAME.width / 2), -1.64 + NAME.baseline - NAME.height / 2, -BOARD - 0.003); name.mesh.rotation.y = Math.PI; front.add(name.mesh);
+
   // ---- inside the front cover: name label behind a stitched frame, BINDEX below
   const lx = -mid, ly = 1.16, fw = 2.36, fh = 0.8, notch = 0.17;
   const frame = new T.Shape();
@@ -312,7 +376,7 @@ export async function createBinder(T: Three) {
     pull.rotation.x = -0.06;
   };
 
-  return { book, mats, pose };
+  return { book, mats, pose, name };
 }
 
 /** The page seen from behind: same layout with the binding edge swapped, so logos stay readable. */

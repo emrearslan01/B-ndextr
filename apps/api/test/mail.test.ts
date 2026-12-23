@@ -32,7 +32,7 @@ const order = {
 } as unknown as OrderRow;
 
 const items = [
-  { productName: 'BINDEX Organizer', variantName: 'Gece Siyahı · Sarı çekecek', qty: 1, lineTotalKurus: 349900, unitPriceKurus: 349900, stockMode: 'preorder', preorderEtaText: '3–4 hafta' },
+  { productName: 'BINDEX Organizer', variantName: 'Gece Siyahı · Sarı çekecek', customName: 'AYŞE & ALİ', qty: 1, lineTotalKurus: 349900, unitPriceKurus: 349900, stockMode: 'preorder', preorderEtaText: '3–4 hafta' },
 ] as unknown as OrderItemRow[];
 
 describe('mail templates', () => {
@@ -44,6 +44,12 @@ describe('mail templates', () => {
     }
     expect(m.html).not.toContain('<b>Ayşe</b>'); // customer input is escaped
     expect(m.html).toContain('<html');
+  });
+
+  it('shows the name to print on the cover, escaped', () => {
+    const m = renderEmail('order_confirmation', { order, items, siteUrl: 'https://bindex.test', adminUrl: 'https://admin.bindex.test' });
+    expect(m.html).toContain('İsim: AYŞE &amp; ALİ');
+    expect(m.text).toContain('İsim: AYŞE & ALİ');
   });
 
   it('shows money in Turkish format and the preorder ETA', () => {

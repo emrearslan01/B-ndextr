@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isValidDistrict, isValidProvince } from './tr-locations';
 import { isValidTckn, isValidVkn, normalizeTrPhone } from './validators';
 import { ORDER_STATUSES } from './order-status';
+import { customNameSchema } from './custom-name';
 
 /**
  * Zod schemas shared by the browser (instant field errors) and the API
@@ -104,13 +105,14 @@ export const cartItemSchema = z.object({
     .int('Adet geçersiz.')
     .min(1, 'Adet en az 1 olmalı.')
     .max(MAX_QTY_PER_LINE, `Tek seferde en fazla ${MAX_QTY_PER_LINE} adet alınabilir.`),
+  customName: customNameSchema.optional(),
 });
 
 export const cartItemsSchema = z
   .array(cartItemSchema)
   .min(1, 'Sepetiniz boş.')
   .max(MAX_LINES, 'Sepette çok fazla ürün var.')
-  .refine((items) => new Set(items.map((i) => i.sku)).size === items.length, 'Sepette tekrarlanan ürün var.');
+  .refine((items) => new Set(items.map((i) => `${i.sku}|${i.customName ?? ''}`)).size === items.length, 'Sepette tekrarlanan ürün var.');
 
 const mustAccept = (message: string) => z.literal(true, { error: message });
 

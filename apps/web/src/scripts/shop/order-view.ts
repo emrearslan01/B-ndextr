@@ -1,4 +1,4 @@
-import { formatKurus, type CustomerOrderSummary } from '@bindex/shared';
+import { formatKurus, type CustomerOrderSummary, withCustomName } from '@bindex/shared';
 
 /** Renders a customer order summary (result page, order tracking) with DOM APIs only. */
 
@@ -51,7 +51,7 @@ export function renderOrder(o: CustomerOrderSummary): HTMLElement {
     const li = el('li', 'bx-line');
     li.style.gridTemplateColumns = '1fr auto';
     const info = el('div', 'bx-line__info');
-    info.append(el('p', 'bx-line__name', i.name), el('p', 'bx-line__variant', `${i.variantName} · ${i.qty} adet`));
+    info.append(el('p', 'bx-line__name', i.name), el('p', 'bx-line__variant', `${withCustomName(i.variantName, i.customName)} · ${i.qty} adet`));
     if (i.preorderEtaText) info.append(el('p', 'bx-line__eta', `Ön sipariş · Tahmini kargo: ${i.preorderEtaText}`));
     li.append(info, el('p', 'bx-line__price', formatKurus(i.lineTotalKurus)));
     list.append(li);
