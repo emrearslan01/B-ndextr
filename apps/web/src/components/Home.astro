@@ -66,8 +66,8 @@ const features = [1, 2, 3, 4, 5, 6, 7].map((n) => k(`chooser.feature${n}`));
           {cells.map((c) => (
             <li class="hm-cell" style={`--x:${c.x};--y:${c.y};--at:${c.dot}`}>
               <picture>
-                <source type="image/avif" srcset={`/assets/img/home/${c.img}-340.avif 340w, /assets/img/home/${c.img}-680.avif 680w`} sizes="(max-width: 759px) 46vw, 15vw" />
-                <img src={`/assets/img/home/${c.img}-680.webp`} srcset={`/assets/img/home/${c.img}-340.webp 340w, /assets/img/home/${c.img}-680.webp 680w`} sizes="(max-width: 759px) 46vw, 15vw" width="680" height="658" decoding="async" alt={en ? c.en : c.tr} />
+                <source type="image/avif" srcset={`/assets/img/home/${c.img}-340.avif 340w, /assets/img/home/${c.img}-680.avif 680w`} sizes="(max-width: 759px) 40vw, 190px" />
+                <img src={`/assets/img/home/${c.img}-680.webp`} srcset={`/assets/img/home/${c.img}-340.webp 340w, /assets/img/home/${c.img}-680.webp 680w`} sizes="(max-width: 759px) 40vw, 190px" width="680" height="658" decoding="async" alt={en ? c.en : c.tr} />
               </picture>
             </li>
           ))}
