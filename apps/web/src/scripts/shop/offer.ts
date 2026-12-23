@@ -1,7 +1,7 @@
-import { formatKurus, type ProductsResponse, type PublicVariant } from '@bindex/shared';
+import { formatKurus, MAX_QTY_PER_LINE, type ProductsResponse, type PublicVariant } from '@bindex/shared';
 import { DEFAULT_SELECTION } from '../config';
 import { isEn, t } from '../i18n';
-import type { Selection } from '../showroom';
+import type { Selection } from '../configurator';
 import { getProducts } from './api';
 import { addToCart } from './cart';
 import { openCart } from './drawer';
@@ -28,6 +28,23 @@ export function initProductOffer(section: HTMLElement | null): void {
   const button = section.querySelector<HTMLButtonElement>('[data-offer-add]');
   if (!box || !price || !status || !button) return;
 
+  // Quantity stepper (shop page only)
+  const qtyValue = section.querySelector<HTMLElement>('[data-qty-value]');
+  const qtyButtons = section.querySelectorAll<HTMLButtonElement>('[data-qty-step]');
+  let qty = 1;
+  const renderQty = (): void => {
+    const max = current?.stockMode === 'in_stock' && current.availableQty !== null ? Math.min(current.availableQty, MAX_QTY_PER_LINE) : MAX_QTY_PER_LINE;
+    qty = Math.max(1, Math.min(qty, max));
+    if (qtyValue) qtyValue.textContent = String(qty);
+    qtyButtons.forEach((b) => (b.disabled = !current?.purchasable || (Number(b.dataset.qtyStep) < 0 ? qty <= 1 : qty >= max)));
+  };
+  qtyButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      qty += Number(b.dataset.qtyStep);
+      renderQty();
+    }),
+  );
+
   let selection = { color: DEFAULT_SELECTION.color, pull: DEFAULT_SELECTION.pull };
   let data: ProductsResponse | null = null;
   let current: PublicVariant | null = null;
@@ -36,6 +53,7 @@ export function initProductOffer(section: HTMLElement | null): void {
     if (!data) return;
     current = data.product.variants.find((v) => v.color === selection.color && v.pull === selection.pull) ?? null;
     box.hidden = false;
+    renderQty();
     if (!current) {
       price.textContent = '';
       status.textContent = t('Bu kombinasyon satışta değil', 'This combination is not for sale');
@@ -57,7 +75,7 @@ export function initProductOffer(section: HTMLElement | null): void {
 
   button.addEventListener('click', () => {
     if (!current?.purchasable) return;
-    addToCart(current.sku, 1);
+    addToCart(current.sku, qty);
     openCart();
   });
 

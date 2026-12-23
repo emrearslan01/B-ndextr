@@ -178,6 +178,22 @@ export function returnsPolicy(): string {
 <p>[6502 sayılı Kanun kapsamında ayıplı mal halinde seçimlik haklar ve başvuru yolu.]</p>`;
 }
 
+export function termsOfUse(): string {
+  return `
+<h2>1. Kapsam</h2>
+<p>Bu koşullar, ${esc(COMPANY.siteUrl.replace(/^https?:\/\//, ''))} sitesinin kullanımını düzenler. Sitenin işletmecisi ${esc(COMPANY.legalName)} şirketidir. Satın alma işlemlerinde ayrıca Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi geçerlidir.</p>
+<h2>2. Ürün bilgileri ve fiyatlar</h2>
+<p>Fiyatlara KDV dahildir. Ürün renkleri ekrandan ekrana küçük farklılıklar gösterebilir. [Fiyat veya stok hatası halinde uygulanacak yol.]</p>
+<h2>3. Fikri mülkiyet</h2>
+<p>Sitedeki logo, metin, görsel ve tasarımlar izinsiz kopyalanamaz ve ticari amaçla kullanılamaz.</p>
+<h2>4. Sorumluluk</h2>
+<p>[Hizmet kesintileri, bağlantı verilen siteler ve sorumluluğun sınırları.]</p>
+<h2>5. Uygulanacak hukuk</h2>
+<p>Bu koşullara Türk hukuku uygulanır. [Yetkili merciler ve tüketicinin başvuru yolları.]</p>
+<h2>6. İletişim</h2>
+<p>Sorularınız için ${esc(COMPANY.email)}.</p>`;
+}
+
 export interface LegalDoc {
   slug: string;
   title: string;
@@ -191,6 +207,7 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
   { slug: 'mesafeli-satis-sozlesmesi', title: 'Mesafeli Satış Sözleşmesi', description: 'BINDEX mesafeli satış sözleşmesi.', html: () => distanceSalesContract(null) },
   { slug: 'kvkk-aydinlatma-metni', title: 'KVKK Aydınlatma Metni', description: 'Kişisel verilerin işlenmesine ilişkin aydınlatma metni.', html: kvkkNotice },
   { slug: 'gizlilik-ve-cerez-politikasi', title: 'Gizlilik ve Çerez Politikası', description: 'Gizlilik ve çerez politikası.', html: privacyAndCookies },
+  { slug: 'kullanim-kosullari', title: 'Kullanım Koşulları', description: 'BINDEX sitesinin kullanım koşulları.', html: termsOfUse },
   { slug: 'iade-ve-degisim', title: 'İade ve Değişim', description: 'Cayma hakkı, iade ve değişim koşulları.', html: returnsPolicy },
   { slug: 'ticari-ileti-izni', title: 'Ticari Elektronik İleti Açık Rıza Metni', description: 'Kampanya ve duyuru iletileri için açık rıza metni.', html: marketingConsentText },
 ];

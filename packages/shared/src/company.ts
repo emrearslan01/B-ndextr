@@ -12,7 +12,7 @@ export const COMPANY = {
   taxNumber: '[VERGİ NO]',
   kepAddress: '[kep-adresi@hs01.kep.tr]',
   phone: '[0 (212) 000 00 00]',
-  email: 'hello@bindex.com',
+  email: 'bindex.contact@gmail.com',
   siteUrl: 'https://bindextr.com',
   /** Withdrawal (cayma) period in days, Mesafeli Sözleşmeler Yönetmeliği md. 9. */
   withdrawalDays: 14,

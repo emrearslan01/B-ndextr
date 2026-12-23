@@ -122,3 +122,22 @@ test('failed payment keeps the cart and offers a retry', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Tekrar dene' })).toHaveAttribute('href', '/odeme');
   expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toContain('BDX-GRN-GLD');
 });
+
+test('shop page: pick a variant and quantity, in both languages', async ({ page }) => {
+  await page.goto('/magaza');
+  await page.getByRole('button', { name: 'Orman Yeşili', exact: true }).click();
+  await page.getByRole('button', { name: 'Kırmızı çekecek' }).click();
+  const add = page.locator('[data-offer-add]');
+  await expect(add).toBeEnabled();
+  await page.getByRole('button', { name: 'Adedi artır', exact: true }).click();
+  await add.click();
+  const drawer = page.locator('#bx-cart');
+  await expect(drawer).toContainText('Orman Yeşili · Kırmızı çekecek');
+  await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
+  await drawer.getByRole('button', { name: 'Sepeti kapat' }).click();
+
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/shop$/);
+  await page.getByRole('button', { name: /^Cart/ }).click();
+  await expect(drawer).toContainText('Forest Green · Red zipper pull');
+});

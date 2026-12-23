@@ -11,6 +11,8 @@ interface Props {
   path?: string;
   noindex?: boolean;
   lang?: Lang;
+  /** Path of the same page in the other language (header switch, hreflang). */
+  alternate?: string;
   /** Home page: the header has no logo (the page shows it) and links stay in-page. */
   home?: boolean;
   /** Hide the cart button (payment result…). */
@@ -26,6 +28,7 @@ const {
   path,
   noindex = false,
   lang = 'tr',
+  alternate,
   home = false,
   showCart = true,
   titleKey,
@@ -45,6 +48,8 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 <meta name="color-scheme" content="light">
 {noindex && <meta name="robots" content="noindex, nofollow">}
 {canonical && <link rel="canonical" href={canonical}>}
+{path && alternate && <link rel="alternate" hreflang={lang} href={canonical}>}
+{path && alternate && <link rel="alternate" hreflang={lang === 'en' ? 'tr' : 'en'} href={new URL(alternate, 'https://bindextr.com').toString()}>}
 <slot name="head" />
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -57,11 +62,11 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 <a class="skip-link" href="#main">{lang === 'en' ? 'Skip to content' : 'İçeriğe geç'}</a>
 
 <div class="bx-root">
-  <Header lang={lang} home={home} showCart={showCart} />
+  <Header lang={lang} alternate={alternate} home={home} showCart={showCart} />
   <slot />
   <Footer lang={lang} />
 </div>
-{showCart && <CartDrawer />}
+{showCart && <CartDrawer lang={lang} />}
 <script>
   import '../scripts/shop/global';
 </script>

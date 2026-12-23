@@ -1,4 +1,6 @@
 import { calculateTotals, formatKurus, MAX_QTY_PER_LINE, variantName, type ProductsResponse, type PublicVariant } from '@bindex/shared';
+import { COLORS, PULLS } from '../config';
+import { isEn, t } from '../i18n';
 import { getProducts } from './api';
 import { cartCount, onCartChange, readCart, removeFromCart, setQty, type CartLine } from './cart';
 
@@ -33,6 +35,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
+/** "Bordo · Mor çekecek" from the catalogue, or the English names on English pages. */
+function variantLabel(v: PublicVariant): string {
+  const color = COLORS.find((c) => c.id === v.color), pull = PULLS.find((p) => p.id === v.pull);
+  return isEn && color && pull ? `${color.nameEn} · ${pull.nameEn} zipper pull` : variantName(v.colorName, v.pullName);
+}
+
 function lineView(line: CartLine, v: PublicVariant | undefined, imageUrl: string): HTMLElement {
   const li = el('li', { class: 'bx-line' });
   const img = el('img', { class: 'bx-line__img', src: imageUrl, alt: '', width: '72', height: '72', loading: 'lazy', decoding: 'async' });
@@ -41,26 +49,26 @@ function lineView(line: CartLine, v: PublicVariant | undefined, imageUrl: string
 
   const info = el('div', { class: 'bx-line__info' });
   info.append(el('p', { class: 'bx-line__name' }, 'BINDEX Organizer'));
-  info.append(el('p', { class: 'bx-line__variant' }, v ? variantName(v.colorName, v.pullName) : line.sku));
+  info.append(el('p', { class: 'bx-line__variant' }, v ? variantLabel(v) : line.sku));
   if (v?.stockMode === 'preorder') {
-    info.append(el('p', { class: 'bx-line__eta' }, v.preorderEtaText ? `Ön sipariş · Tahmini kargo: ${v.preorderEtaText}` : 'Ön sipariş'));
+    info.append(el('p', { class: 'bx-line__eta' }, isEn ? 'Pre-order' : v.preorderEtaText ? `Ön sipariş · Tahmini kargo: ${v.preorderEtaText}` : 'Ön sipariş'));
   }
-  if (!v || !v.purchasable) info.append(el('p', { class: 'bx-line__error', role: 'alert' }, 'Bu ürün şu an satışta değil. Lütfen sepetten çıkar.'));
+  if (!v || !v.purchasable) info.append(el('p', { class: 'bx-line__error', role: 'alert' }, t('Bu ürün şu an satışta değil. Lütfen sepetten çıkar.', 'This item is not for sale right now. Please remove it.')));
 
   const controls = el('div', { class: 'bx-line__controls' });
-  const label = v ? variantName(v.colorName, v.pullName) : line.sku;
-  const minus = el('button', { type: 'button', class: 'bx-qty__btn', 'aria-label': `${label}: adedi azalt` }, '−');
-  const qty = el('span', { class: 'bx-qty__value', 'aria-live': 'polite', 'aria-label': `Adet: ${line.qty}` }, String(line.qty));
-  const plus = el('button', { type: 'button', class: 'bx-qty__btn', 'aria-label': `${label}: adedi artır` }, '+');
+  const label = v ? variantLabel(v) : line.sku;
+  const minus = el('button', { type: 'button', class: 'bx-qty__btn', 'aria-label': t(`${label}: adedi azalt`, `${label}: decrease quantity`) }, '−');
+  const qty = el('span', { class: 'bx-qty__value', 'aria-live': 'polite', 'aria-label': t(`Adet: ${line.qty}`, `Quantity: ${line.qty}`) }, String(line.qty));
+  const plus = el('button', { type: 'button', class: 'bx-qty__btn', 'aria-label': t(`${label}: adedi artır`, `${label}: increase quantity`) }, '+');
   const maxQty = v?.stockMode === 'in_stock' && v.availableQty !== null ? Math.min(v.availableQty, MAX_QTY_PER_LINE) : MAX_QTY_PER_LINE;
   minus.disabled = line.qty <= 1;
   plus.disabled = line.qty >= maxQty;
   minus.addEventListener('click', () => setQty(line.sku, line.qty - 1));
   plus.addEventListener('click', () => setQty(line.sku, line.qty + 1));
-  const stepper = el('div', { class: 'bx-qty', role: 'group', 'aria-label': 'Adet' });
+  const stepper = el('div', { class: 'bx-qty', role: 'group', 'aria-label': t('Adet', 'Quantity') });
   stepper.append(minus, qty, plus);
-  const remove = el('button', { type: 'button', class: 'bx-line__remove' }, 'Kaldır');
-  remove.setAttribute('aria-label', `${label} ürününü sepetten kaldır`);
+  const remove = el('button', { type: 'button', class: 'bx-line__remove' }, t('Kaldır', 'Remove'));
+  remove.setAttribute('aria-label', t(`${label} ürününü sepetten kaldır`, `Remove ${label} from the cart`));
   remove.addEventListener('click', () => removeFromCart(line.sku));
   controls.append(stepper, remove);
   info.append(controls);
@@ -76,7 +84,7 @@ function render(lines: readonly CartLine[], data: ProductsResponse | null): void
     b.textContent = String(count);
     b.hidden = count === 0;
   });
-  document.querySelectorAll<HTMLElement>('[data-cart-open]').forEach((b) => b.setAttribute('aria-label', count ? `Sepet, ${count} ürün` : 'Sepet, boş'));
+  document.querySelectorAll<HTMLElement>('[data-cart-open]').forEach((b) => b.setAttribute('aria-label', count ? t(`Sepet, ${count} ürün`, `Cart, ${count} items`) : t('Sepet, boş', 'Cart, empty')));
   if (!dialog) return;
 
   const body = $('[data-cart-body]', dialog)!;
@@ -85,8 +93,8 @@ function render(lines: readonly CartLine[], data: ProductsResponse | null): void
 
   if (lines.length === 0) {
     const empty = el('div', { class: 'bx-drawer__empty' });
-    empty.append(el('p', { class: 'bx-drawer__empty-title' }, 'Sepetin boş.'));
-    const link = el('a', { href: '/#experience', class: 'bx-link-md' }, 'Renk seç, BINDEX’ini oluştur ›');
+    empty.append(el('p', { class: 'bx-drawer__empty-title' }, t('Sepetin boş.', 'Your cart is empty.')));
+    const link = el('a', { href: t('/magaza', '/en/shop'), class: 'bx-link-md' }, t('Renk seç, BINDEX’ini oluştur ›', 'Choose a colour and build your BINDEX ›'));
     link.addEventListener('click', () => closeCart());
     empty.append(link);
     body.append(empty);
@@ -94,7 +102,7 @@ function render(lines: readonly CartLine[], data: ProductsResponse | null): void
     return;
   }
   if (!data) {
-    body.append(el('p', { class: 'bx-drawer__loading' }, 'Fiyatlar yükleniyor…'));
+    body.append(el('p', { class: 'bx-drawer__loading' }, t('Fiyatlar yükleniyor…', 'Loading prices…')));
     foot.hidden = true;
     return;
   }
@@ -110,17 +118,17 @@ function render(lines: readonly CartLine[], data: ProductsResponse | null): void
   });
   const totals = calculateTotals(priced, data.shipping, data.vatRateBp);
   $('[data-cart-subtotal]', foot)!.textContent = formatKurus(totals.subtotalKurus);
-  $('[data-cart-shipping]', foot)!.textContent = totals.shippingKurus === 0 ? 'Ücretsiz' : formatKurus(totals.shippingKurus);
+  $('[data-cart-shipping]', foot)!.textContent = totals.shippingKurus === 0 ? t('Ücretsiz', 'Free') : formatKurus(totals.shippingKurus);
   $('[data-cart-total]', foot)!.textContent = formatKurus(totals.totalKurus);
 
   const hint = $('[data-cart-hint]', foot)!;
   const threshold = data.shipping.freeShippingThresholdKurus;
   const blocked = lines.some((l) => !bySku.get(l.sku)?.purchasable);
   if (blocked) {
-    hint.textContent = 'Satışta olmayan ürünleri kaldırınca ödemeye geçebilirsin.';
+    hint.textContent = t('Satışta olmayan ürünleri kaldırınca ödemeye geçebilirsin.', 'Remove the unavailable items to check out.');
     hint.hidden = false;
   } else if (threshold !== null && totals.shippingKurus > 0) {
-    hint.textContent = `${formatKurus(threshold - totals.subtotalKurus)} daha ekle, kargo ücretsiz olsun.`;
+    hint.textContent = t(`${formatKurus(threshold - totals.subtotalKurus)} daha ekle, kargo ücretsiz olsun.`, `Add ${formatKurus(threshold - totals.subtotalKurus)} more for free shipping.`);
     hint.hidden = false;
   } else hint.hidden = true;
   const checkout = $<HTMLAnchorElement>('a[href="/odeme"]', foot)!;
