@@ -146,8 +146,8 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İletişim', 'contact.email', 'İletişim e-postası', 'bindex.contact@gmail.com', 'email', 120),
   f('İletişim', 'contact.location', 'Ana konum', 'İstanbul, Kadıköy, Caddebostan', 'text', 100),
   f('İletişim', 'contact.delivery', 'Teslim noktaları', 'Kadıköy – Sarıyer', 'text', 100),
-  f('İletişim', 'contact.instagram', 'Instagram bağlantısı', 'https://www.instagram.com/bindextr', 'url', 200, 'https:// ile başlayan tam adres.'),
-  f('İletişim', 'contact.instagramName', 'Instagram kullanıcı adı', 'Bindextr', 'text', 40),
+  f('İletişim', 'contact.instagram', 'Instagram bağlantısı', 'https://www.instagram.com/bindex.tr', 'url', 200, 'https:// ile başlayan tam adres.'),
+  f('İletişim', 'contact.instagramName', 'Instagram kullanıcı adı', 'bindex.tr', 'text', 40),
   f('İletişim', 'contact.lead', 'İletişim sayfası açıklaması', 'Siparişin, kurumsal alım ya da ürün hakkında sorun için formu doldur; genellikle bir iş günü içinde dönüyoruz.', 'multiline', 300),
 
   f('SSS', 'faq.items', 'Sıkça sorulan sorular', JSON.stringify(DEFAULT_FAQ), 'faq', 20_000),
