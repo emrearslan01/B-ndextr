@@ -1,4 +1,5 @@
 import { customNameOf, formatKurus, MAX_QTY_PER_LINE, type ProductsResponse, type PublicVariant } from '@bindex/shared';
+import { SHOWCASE } from '../../lib/showcase';
 import { DEFAULT_SELECTION } from '../config';
 import { isEn, t } from '../i18n';
 import type { Selection } from '../configurator';
@@ -8,6 +9,7 @@ import { openCart } from './drawer';
 
 /** Text shown next to the price for a variant. */
 export function stockLabel(v: PublicVariant): string {
+  if (SHOWCASE) return t('KDV dahil · Yakında satışta', 'VAT included · On sale soon');
   if (v.stockMode === 'unavailable' || !v.purchasable) return t('Tükendi', 'Sold out');
   // The estimated shipping text comes from the catalogue, which is Turkish only.
   if (v.stockMode === 'preorder' && isEn) return 'Pre-order';

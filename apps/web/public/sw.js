@@ -2,7 +2,7 @@
 // Caches static, rarely changing files so the landing page works on unreliable
 // fair Wi-Fi. It never touches the API, checkout, or order pages: prices,
 // stock and orders must always come from the network.
-const VERSION = 'bindex-v120';
+const VERSION = 'bindex-v121';
 
 const PRECACHE = [
   '/vendor/three.min.js',

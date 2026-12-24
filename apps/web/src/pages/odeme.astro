@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Field from '../components/Field.astro';
 import AddressFields from '../components/AddressFields.astro';
 import LegalModal from '../components/LegalModal.astro';
+import { SHOWCASE } from '../lib/showcase';
 ---
 <Base title="Ödeme — BINDEX" path="/odeme" noindex>
   <main id="main" class="bx-page">
@@ -14,6 +15,8 @@ import LegalModal from '../components/LegalModal.astro';
     <div class="bx-alert bx-alert--info" data-checkout-empty hidden>
       Sepetin boş. <a class="bx-link-md" href="/magaza">Çekeceğini seç, BINDEX’ini oluştur ›</a>
     </div>
+
+    {SHOWCASE && <div class="bx-alert bx-alert--info" style="margin-bottom:32px">Siparişler çok yakında açılıyor. Bu sayfa şu an sipariş ve ödeme almaz; yazdığın bilgiler gönderilmez.</div>}
 
     <div class="bx-checkout" data-checkout>
       <form class="bx-form" id="checkout-form" novalidate>
@@ -85,7 +88,7 @@ import LegalModal from '../components/LegalModal.astro';
           <p class="bx-error" id="err-turnstileToken" aria-live="polite"></p>
         </div>
 
-        <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit disabled>Ödemeye geç</button>
+        <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit disabled>{SHOWCASE ? 'Ödeme çok yakında' : 'Ödemeye geç'}</button>
         <p class="bx-help">Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır. Kart bilgilerin bize ulaşmaz.</p>
       </form>
 

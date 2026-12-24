@@ -8,10 +8,12 @@ import {
   type CheckoutInput,
   type QuoteResponse, withCustomName } from '@bindex/shared';
 import { distanceSalesContract, kvkkNotice, marketingConsentText, preInformationForm, type LegalOrderData } from '../../legal/documents';
+import { SHOWCASE } from '../../lib/showcase';
 import { ApiError, getProducts, postJson } from './api';
 import { onCartChange, readCart, type CartLine } from './cart';
 import { mountTurnstile, type TurnstileWidget } from './turnstile';
 import { savePendingOrder } from './pending-order';
+import { showcaseQuote } from './showcase-catalog';
 import { clearErrorOnInput, clearFormErrors as clearErrors, setFieldError, showFormErrors as showErrors } from './form-errors';
 
 const $ = <E extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<E>(sel);
@@ -258,12 +260,12 @@ export function initCheckout(): void {
   let turnstile: TurnstileWidget | null = null;
   let busy = false;
   const refreshSubmit = (): void => {
-    submit.disabled = busy || !quote;
+    submit.disabled = SHOWCASE || busy || !quote;
   };
 
   const loadQuote = async (): Promise<void> => {
     try {
-      const [q, products] = await Promise.all([postJson<QuoteResponse>('/api/checkout/quote', { items: readCart() }), getProducts()]);
+      const [q, products] = await Promise.all([SHOWCASE ? showcaseQuote(readCart()) : postJson<QuoteResponse>('/api/checkout/quote', { items: readCart() }), getProducts()]);
       quote = q;
       renderSummary(q, products.product.imageUrl);
     } catch (e) {
@@ -308,6 +310,8 @@ export function initCheckout(): void {
     if (lines.length === 0) window.location.reload();
     else void loadQuote();
   });
+
+  if (SHOWCASE) return; // no orders yet: what is typed stays on the page
 
   const tsBox = $<HTMLElement>('[data-turnstile]', form)!;
   mountTurnstile(tsBox, 'checkout', (token) => {

@@ -28,14 +28,14 @@ export const esc = (v: string | number): string =>
 
 const SITE = COMPANY.siteUrl.replace(/^https?:\/\//, '');
 
-function sellerTable(): string {
+/** The contract of an order names the owner and the phone number; the public pages leave them to the contact page. */
+function sellerTable(inOrder: boolean): string {
   return `<table>
 <tr><th>Marka</th><td>${esc(COMPANY.brand)}</td></tr>
-<tr><th>Unvan</th><td>${esc(COMPANY.ownerName)} – ${esc(COMPANY.legalName)}</td></tr>
+<tr><th>Unvan</th><td>${inOrder ? `${esc(COMPANY.ownerName)} – ` : ''}${esc(COMPANY.legalName)}</td></tr>
 <tr><th>Adres</th><td>${esc(COMPANY.address)}</td></tr>
 <tr><th>Vergi dairesi / No</th><td>${esc(COMPANY.taxOffice)} / ${esc(COMPANY.taxNumber)}</td></tr>
-<tr><th>Telefon</th><td>${esc(COMPANY.phone)}</td></tr>
-<tr><th>E-posta</th><td>${esc(COMPANY.email)}</td></tr>
+${inOrder ? `<tr><th>Telefon</th><td>${esc(COMPANY.phone)}</td></tr>\n` : ''}<tr><th>E-posta</th><td>${esc(COMPANY.email)}</td></tr>
 <tr><th>İnternet sitesi</th><td>${esc(SITE)}</td></tr>
 </table>`;
 }
@@ -88,7 +88,7 @@ const returnTerms = (d: LegalOrderData | null): string =>
 export function preInformationForm(d: LegalOrderData | null): string {
   return `
 <h2>1. Satıcı bilgileri</h2>
-${sellerTable()}
+${sellerTable(d !== null)}
 <h2>2. Alıcı bilgileri</h2>
 ${d ? buyerTable(d) : BUYER_ON_PAGE}
 <h2>3. Sözleşme konusu ürün ve fiyat</h2>
@@ -109,7 +109,7 @@ export function distanceSalesContract(d: LegalOrderData | null): string {
   return `
 <h2>Madde 1 — Taraflar</h2>
 ${d ? '<h3>1.1 Satıcı</h3>' : ''}
-${sellerTable()}
+${sellerTable(d !== null)}
 ${d ? `<h3>1.2 Alıcı</h3>\n${buyerTable(d)}` : BUYER_ON_PAGE}
 <h2>Madde 2 — Konu</h2>
 <p>İşbu sözleşmenin konusu, Alıcı’nın Satıcı’ya ait ${esc(SITE)} internet sitesinden elektronik ortamda siparişini verdiği aşağıda nitelikleri ve satış fiyatı belirtilen ürünün satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerinin belirlenmesidir.</p>
@@ -136,7 +136,7 @@ export function kvkkNotice(): string {
   return `
 <p>${esc(COMPANY.brand)} markası altında faaliyet gösteren ${esc(COMPANY.legalName)}, müşterilerinin ve internet sitesi ziyaretçilerinin kişisel verilerinin korunmasına önem vermektedir. Kişisel veriler, veri sorumlusu sıfatıyla, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) ve ilgili mevzuat hükümleri doğrultusunda işlenmektedir.</p>
 ${sections(
-    ['Veri sorumlusu', sellerTable()],
+    ['Veri sorumlusu', sellerTable(false)],
     ['İşlenen kişisel veriler', C.PERSONAL_DATA],
     ['İşlenme amaçları', C.DATA_PURPOSES],
     ['Toplanma yöntemi ve hukuki sebep', C.DATA_LEGAL_BASIS],

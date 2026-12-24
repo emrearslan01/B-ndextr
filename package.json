@@ -11,7 +11,7 @@
   "scripts": {
     "build": "pnpm --filter @bindex/web build",
     "build:showcase": "pnpm --filter @bindex/web build:showcase",
-    "deploy:showcase": "pnpm build:showcase && wrangler pages deploy apps/web/dist-showcase --project-name=b-ndextr --branch=main",
+    "deploy:showcase": "pnpm build:showcase && cd apps/web && wrangler pages deploy --branch=main",
     "dev": "pnpm build && pnpm db:migrate:local && wrangler dev",
     "dev:node": "pnpm build && node scripts/dev-node.mjs",
     "dev:web": "pnpm --filter @bindex/web dev",

@@ -1,4 +1,6 @@
 import type { ApiErrorBody, ProductsResponse } from '@bindex/shared';
+import { SHOWCASE } from '../../lib/showcase';
+import { showcaseProducts } from './showcase-catalog';
 
 /** Error thrown for any non-2xx API response. `fields` maps "contact.email" → Turkish message. */
 export class ApiError extends Error {
@@ -41,6 +43,7 @@ let productsPromise: Promise<ProductsResponse> | null = null;
 
 /** GET /api/products, fetched once per page load. */
 export function getProducts(): Promise<ProductsResponse> {
+  if (SHOWCASE) return Promise.resolve(showcaseProducts);
   productsPromise ??= apiFetch<ProductsResponse>('/api/products').catch((e: unknown) => {
     productsPromise = null; // allow a retry later
     throw e;

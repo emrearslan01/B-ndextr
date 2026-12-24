@@ -2,11 +2,12 @@
    BINDEX — home page. Sizes follow the 1920 × 1080 design file:
    --k is one design pixel at the current width.
    ========================================================================== */
-/* Opening, over and over: the line draws from left to right and each capsule pops up like a
-   bubble when the line reaches it; then they fade out one by one in the same order.
-   Everything runs --loop long; --reach is when the line gets to a capsule. */
-@keyframes hm-bubble{0%{opacity:0;transform:translateY(34px) scale(.3)}5%{opacity:1}8%{transform:translateY(-4px) scale(1.05,1.03)}10.5%{transform:translateY(0) scale(.98,.99)}13%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
-@keyframes hm-dot{0%{opacity:1;transform:scale(.001)}6%{transform:scale(1.35)}8%{transform:scale(.88)}10%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
+/* Opening, over and over: the line draws from left to right and each capsule rises softly
+   when the line reaches it; then they fade out one by one in the same order.
+   Everything runs --loop long; --reach is when the line gets to a capsule.
+   scripts/opening.ts starts it (.is-on) and stops it for a moment (.is-held). */
+@keyframes hm-bubble{0%{opacity:0;transform:translateY(26px) scale(.86)}18%,64%{opacity:1;transform:none;animation-timing-function:ease-in-out}78%,100%{opacity:0;transform:none}}
+@keyframes hm-dot{0%{opacity:0;transform:scale(.3)}12%,64%{opacity:1;transform:none;animation-timing-function:ease-in-out}78%,100%{opacity:0;transform:none}}
 /* The line and its dots move against each other: the dots stand still, the window over them slides.
    Lengths, not %: browsers move % on the processor, frame by frame. */
 @keyframes hm-draw{0%{transform:translateX(calc(var(--k) * -1051))}27%,66%{transform:translateX(0)}93%,100%{transform:translateX(calc(var(--k) * 1051))}}
@@ -29,15 +30,16 @@
 .hm-hero__lead{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .55em;padding:0 20px;text-align:center;font:700 clamp(15px, min(5vw, 12px + .85vw), 26px)/1.4 'Segoe Script','Bradley Hand',cursive}
 .hm-hero__lead img{display:block;width:calc(var(--w) * .01em);height:auto}
 
-.hm-comb{--loop:5s;--draw:1.35s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
+.hm-comb{--loop:6.5s;--draw:1.755s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
 .hm-comb__track{--k:min(74cqw / 1051, 1160px / 1051, max(200px, 100vh - 350px) / 412);--dots:max(2px, calc(var(--k) * 2.6));position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}
 .hm-cell,.hm-comb__dot{--reach:calc((var(--x) + var(--w) / 2) / 1051 * var(--draw))}
-.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) ease-out var(--reach) infinite backwards}
+.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) cubic-bezier(.22,.8,.3,1) var(--reach) infinite backwards}
 .hm-cell img{display:block;width:100%;height:100%;object-fit:cover}
 .hm-comb__line{position:absolute;left:0;right:0;top:calc(var(--k) * var(--v) * 205.5);height:var(--dots);margin-top:calc(var(--dots) / -2);overflow:hidden;animation:hm-draw var(--loop) linear infinite backwards}
 .hm-comb__line i{display:block;height:100%;background:radial-gradient(circle closest-side,var(--sand) 88%,transparent) 0 0/calc(var(--dots) * 2) 100%;animation:hm-hold var(--loop) linear infinite backwards}
-.hm-comb__dot{--d:max(11px, calc(var(--k) * 19));position:absolute;left:calc(var(--k) * (var(--x) + var(--w) / 2) - var(--d) / 2);top:calc(var(--k) * var(--v) * 205.5 - var(--d) / 2);width:var(--d);height:var(--d);border-radius:50%;background:var(--sand);animation:hm-dot var(--loop) ease-out var(--reach) infinite backwards}
-.hm-comb:hover :is(.hm-cell,.hm-comb__line,.hm-comb__line i,.hm-comb__dot){animation-play-state:paused}
+.hm-comb__dot{--d:max(11px, calc(var(--k) * 19));position:absolute;left:calc(var(--k) * (var(--x) + var(--w) / 2) - var(--d) / 2);top:calc(var(--k) * var(--v) * 205.5 - var(--d) / 2);width:var(--d);height:var(--d);border-radius:50%;background:var(--sand);animation:hm-dot var(--loop) cubic-bezier(.22,.8,.3,1) var(--reach) infinite backwards}
+html:not(.no-js) .hm-comb:not(.is-on) :is(.hm-cell,.hm-comb__line,.hm-comb__line i,.hm-comb__dot),
+.hm-comb:is(:hover,.is-held) :is(.hm-cell,.hm-comb__line,.hm-comb__line i,.hm-comb__dot){animation-play-state:paused}
 
 /* ---- Product chooser ---- */
 /* Desktop: texts on the left, the big binder in the middle, zipper and price on the right. */

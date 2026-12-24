@@ -19,7 +19,8 @@
 :root{
   --ice-black:linear-gradient(180deg,#151A20 0%,#0B0E12 100%);  /* feature box, buttons */
   --ice:#EAF1F6;             /* text and icons on ice black */
-  --bar:#111214 url(/assets/img/leather-bar.webp) 0 0/230px 102px;  /* black leather with a faint, fine grain: header and boxes */
+  --soft-black:#222224;  /* footer and plain boxes */
+  --bar:#111214 url(/assets/img/leather-bar.webp) 0 0/230px 102px;  /* black leather with a faint, fine grain: header and coming soon */
   --accent:#12171D;          /* buttons, focus, small marks */
   --accent-ink:#35505F;      /* links: steel blue, readable next to black text */
   --ink:#111111;
@@ -106,7 +107,7 @@ input,button,select,textarea,code{font-family:inherit}
 .is-away,.is-away *,.is-away ::before,.is-away ::after{animation-play-state:paused!important}
 
 /* ---- Footer ---- */
-.bx-footer{position:relative;background:#222224;padding:clamp(40px, 4.4vw, 68px) clamp(20px, 5vw, 96px) calc(22px + env(safe-area-inset-bottom, 0px));color:var(--ice);font-size:14px;line-height:1.55}
+.bx-footer{position:relative;background:var(--soft-black);padding:clamp(40px, 4.4vw, 68px) clamp(20px, 5vw, 96px) calc(22px + env(safe-area-inset-bottom, 0px));color:var(--ice);font-size:14px;line-height:1.55}
 .bx-footer a{color:#FFF}
 .bx-footer a:hover{color:#FFF;text-decoration:underline;text-underline-offset:4px}
 .ft-top{display:grid;grid-template-columns:minmax(210px,1.5fr) repeat(3,auto) minmax(190px,auto);justify-content:space-between;gap:40px clamp(28px, 4vw, 72px);max-width:1360px;margin:0 auto}

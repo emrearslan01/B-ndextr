@@ -2,6 +2,7 @@ import { env, SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import type { VotesResponse } from '@bindex/shared';
 import { clearContentCache } from '../src/services/content';
+import votesOnly, { memoryLimiter } from '../src/votes-only';
 import { BASE, nextIp } from './helpers';
 
 const read = async () => (await SELF.fetch(`${BASE}/api/votes`)).json<VotesResponse>();
@@ -43,5 +44,25 @@ describe('/api/votes', () => {
     const statuses: number[] = [];
     for (let i = 0; i < 16; i++) statuses.push((await vote({ question: 3, voter: crypto.randomUUID(), yes: true }, ip)).status);
     expect(statuses).toContain(429);
+  });
+});
+
+describe('votes behind the showcase site', () => {
+  const ask = (path: string, init?: RequestInit) => votesOnly.fetch!(new Request(BASE + path, init) as never, env as never, {} as never);
+
+  it('answers votes and nothing else', async () => {
+    const before = await (await ask('/api/votes')).json<VotesResponse>();
+    const res = await ask('/api/votes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 1, voter: crypto.randomUUID(), yes: true }) });
+    expect(counts(await res.json<VotesResponse>(), 1)[0]).toBe(counts(before, 1)[0]! + 1);
+    for (const path of ['/api/orders', '/api/admin/orders', '/api/products']) expect((await ask(path)).status).toBe(404);
+  });
+
+  it('limits votes per key and minute', async () => {
+    let now = 0;
+    const limiter = memoryLimiter(2, 60_000, () => now);
+    const go = async (key: string) => (await limiter.limit({ key })).success;
+    expect([await go('a'), await go('a'), await go('a'), await go('b')]).toEqual([true, true, false, true]);
+    now = 60_000;
+    expect(await go('a')).toBe(true);
   });
 });

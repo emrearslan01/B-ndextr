@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import NameField from './NameField.astro';
 import Soon from './Soon.astro';
 import Votes from './Votes.astro';
-import { SHOWCASE } from '../lib/showcase';
 import { WORDMARK } from '../lib/brand';
 import { html, langKey, text, type Lang } from '../lib/content';
 
@@ -140,7 +139,7 @@ const lead = en
     </div>
   </section>
 
-  {!SHOWCASE && <Votes lang={lang} />}
+  <Votes lang={lang} />
   <Soon lang={lang} />
 </main>
 

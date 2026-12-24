@@ -1,9 +1,8 @@
 import { Hono } from 'hono';
-import { HTTPException } from 'hono/http-exception';
 import { checkConfig, type AppEnv, type Env } from './env';
-import { HttpError } from './lib/errors';
 import { log } from './lib/log';
 import { randomToken } from './lib/crypto';
+import { onError } from './lib/on-error';
 import { securityHeaders } from './middleware/security-headers';
 import { IMPLEMENTED_PROVIDERS } from './payments/registry';
 import { productRoutes } from './routes/products';
@@ -65,14 +64,7 @@ export function createApp() {
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Bulunamadı.' } }, 404));
 
-  app.onError((err, c) => {
-    if (err instanceof HttpError) return c.json(err.toBody(), err.status as 400);
-    if (err instanceof HTTPException) {
-      return c.json({ error: { code: 'http_error', message: err.message || 'İstek işlenemedi.' } }, err.status);
-    }
-    log.error('request.unhandled', { requestId: c.get('requestId'), path: c.req.path, error: err });
-    return c.json({ error: { code: 'internal_error', message: 'Beklenmeyen bir hata oluştu. Lütfen tekrar dene.' } }, 500);
-  });
+  app.onError(onError);
 
   return app;
 }

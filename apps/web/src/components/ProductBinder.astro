@@ -77,7 +77,7 @@ const promises = [
         <nav class="sp-crumbs" aria-label={en ? 'Breadcrumb' : 'Sayfa yolu'}><a href={en ? '/en/shop' : '/magaza'} data-content={k('shop.list.title')} set:html={html(k('shop.list.title'))} /> <span aria-hidden="true">›</span> <span aria-current="page" data-content={k('shop.binder.name')} set:html={html(k('shop.binder.name'))} /></nav>
         <h1 id="sp-title" data-content={k('shop.title')} set:html={html(k('shop.title'))} />
         <p class="sp-price" data-offer-price>{SHOWCASE && formatKurus(SHOWCASE_PRICE_KURUS)}</p>
-        {SHOWCASE ? <p class="sp-status">{en ? 'VAT included · On sale soon' : 'KDV dahil · Yakında satışta'}</p> : <p class="sp-status" data-offer-status aria-live="polite">{en ? 'Loading price…' : 'Fiyat yükleniyor…'}</p>}
+        <p class="sp-status" data-offer-status aria-live="polite">{en ? 'Loading price…' : 'Fiyat yükleniyor…'}</p>
       </div>
 
       <div class="sp-cap">
@@ -108,14 +108,14 @@ const promises = [
         </div>
       </div>
 
-      {SHOWCASE ? <div class="sp-offer"><button type="button" class="bx-btn bx-btn--accent" disabled>{en ? 'Coming soon' : 'Çok yakında'}</button></div> : <div class="sp-offer" data-offer>
+      <div class="sp-offer" data-offer>
         <div class="sp-qty" role="group" aria-label={en ? 'Quantity' : 'Adet'}>
           <button type="button" data-qty-step="-1" disabled aria-label={en ? 'Decrease quantity' : 'Adedi azalt'}>−</button>
           <span data-qty-value aria-live="polite">1</span>
           <button type="button" data-qty-step="1" disabled aria-label={en ? 'Increase quantity' : 'Adedi artır'}>+</button>
         </div>
         <button type="button" class="bx-btn bx-btn--accent" data-offer-add disabled>{en ? 'Add to cart' : 'Sepete ekle'}</button>
-      </div>}
+      </div>
     </section>
   </div>
 

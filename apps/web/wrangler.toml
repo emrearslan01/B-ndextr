@@ -1,0 +1,16 @@
+# The showcase site on Cloudflare Pages (`pnpm deploy:showcase`): static pages and /api/votes.
+# The shop itself is the Worker in /wrangler.toml.
+name = "b-ndextr"
+pages_build_output_dir = "dist-showcase"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bindex-votes"
+database_id = "1eb7220f-0f32-41cc-820e-db56524efdbf"
+
+# Trial votes on the preview address stay out of the real ones.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "bindex-votes-preview"
+database_id = "fd635202-c7e7-49fa-baac-c59693eb7b3f"

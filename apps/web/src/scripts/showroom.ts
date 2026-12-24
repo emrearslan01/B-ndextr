@@ -10,6 +10,7 @@ import { SIZE, createBinder } from './binder';
 import { SHOWROOM, type PullColor } from './config';
 import { createConfigurator } from './configurator';
 import { t as tr } from './i18n';
+import type { Opening } from './opening';
 import { warmUpShaders } from './shader-warmup';
 
 // Three.js r149 is loaded at runtime as a UMD global (vendor/three.min.js). That build
@@ -282,7 +283,7 @@ async function createScene(canvas: HTMLCanvasElement) {
 // --------------------------------------------------------------------------
 // Public entry
 // --------------------------------------------------------------------------
-export function initShowroom(section: HTMLElement | null): void {
+export function initShowroom(section: HTMLElement | null, opening: Opening): void {
   if (!section) return;
   const stage = section.querySelector<HTMLElement>('.bx3-stage')!;
   const canvas = section.querySelector<HTMLCanvasElement>('.bx3-canvas')!;
@@ -324,9 +325,10 @@ export function initShowroom(section: HTMLElement | null): void {
   const io = new IntersectionObserver(async (es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
-    if (!hasWebGL()) { showFallback(); return; }
     try {
       await loadScript(SHOWROOM.threeSrc);
+      await opening.hold(); // from here on the page is busy for a moment
+      if (!hasWebGL()) { showFallback(); return; }
       scene = await createScene(canvas);
       if (current) scene.setPull(current, true);
       if (written) scene.setName(written, false);
@@ -336,6 +338,8 @@ export function initShowroom(section: HTMLElement | null): void {
     } catch (e) {
       console.warn('BINDEX 3D init failed, showing photo fallback', e);
       showFallback();
+    } finally {
+      opening.go();
     }
   }, { rootMargin: '50% 0px' });
   io.observe(section);

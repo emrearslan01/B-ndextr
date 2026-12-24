@@ -1,8 +1,8 @@
 /**
  * Showcase build (`pnpm build:showcase`): the site without the shop behind it, as the
  * payment provider wants to see it: product, price, legal texts and seller details,
- * but no cart, orders or votes, which need the API.
- * integrations/showcase.ts leaves out the pages for ordering.
+ * cart and checkout form, but no orders and payments, which need the shop API.
+ * Votes work (apps/api/src/votes-only.ts). integrations/showcase.ts leaves out the pages after an order.
  */
 export const SHOWCASE = import.meta.env.MODE === 'showcase';
 

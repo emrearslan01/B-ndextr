@@ -1,8 +1,7 @@
 // Runs on every page: cart badge + drawer, offline cache for static assets.
-import { SHOWCASE } from '../../lib/showcase';
 import { initCart } from './drawer';
 
-if (!SHOWCASE) initCart();
+initCart();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {

@@ -335,6 +335,8 @@ test('big monitor: the same composition as on a laptop, only larger', async ({ p
 });
 
 test('animations stand still while their section is out of sight', async ({ page }) => {
+  // the gallery also stands still while the 3D view is prepared: leave that out here
+  await page.route('**/vendor/three.min.js', (r) => r.abort());
   await page.goto('/');
   const gallery = (): Promise<string[]> =>
     page.locator('.hm-comb').evaluate((comb) => [...new Set(comb.getAnimations({ subtree: true }).map((a) => a.playState))]);
@@ -384,6 +386,7 @@ test('legal pages: the footer leads to delivery and returns, and no section wait
     await page.goto(`/yasal/${slug}`);
     await expect(page.locator('.bx-prose h2').first()).toBeVisible();
     await expect(page.locator('.bx-prose')).not.toContainText('['); // nothing left to fill in
+    await expect(page.locator('.bx-prose')).not.toContainText('Can Tanyeri'); // only on the contact page
   }
 });
 
