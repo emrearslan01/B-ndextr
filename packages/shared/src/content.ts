@@ -70,7 +70,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   ),
 
   f('Çok yakında', 'soon.title', 'Başlık', 'ÇOK YAKINDA', 'text', 40),
-  f('Çok yakında', 'soon.text', 'Metin', 'Şu anda yeni fazlarımız üzerinde çalışıyoruz.\nBizi takip et, daha fazlası yolda...', 'multiline', 160),
+  f('Çok yakında', 'soon.text', 'Metin', 'Şu anda yeni fazlarımız üzerinde çalışıyoruz. Bizi takip et, daha fazlası yolda...', 'multiline', 160),
   f('Çok yakında', 'soon.phases', 'Metnin altı, fazlar', 'Faz 1 - Faz 2 - Faz 3', 'text', 60),
   ...[1, 2, 3].map((n) => f('Çok yakında', `soon.phase${n}`, `${n}. faz`, `FAZ ${n}`, 'text', 20)),
   ...SOON_NAMES.map((t, i) => f('Çok yakında', `soon.item${i + 1}`, `${i + 1}. ürün`, t, 'text', 30)),
@@ -108,7 +108,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need, so trust the journey', 'text', 80),
   f('İngilizce sayfa', 'en.soon.title', 'Çok yakında, başlık', 'COMING SOON', 'text', 40),
-  f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are currently working on our next phases.\nFollow us and stay tuned for more...', 'multiline', 160),
+  f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are currently working on our next phases. Follow us and stay tuned for more...', 'multiline', 160),
   f('İngilizce sayfa', 'en.soon.phases', 'Çok yakında, metnin altı, fazlar', 'Phase 1 - Phase 2 - Phase 3', 'text', 60),
   ...[1, 2, 3].map((n) => f('İngilizce sayfa', `en.soon.phase${n}`, `Çok yakında, ${n}. faz`, `PHASE ${n}`, 'text', 20)),
   ...SOON_NAMES.map((t, i) => f('İngilizce sayfa', `en.soon.item${i + 1}`, `Çok yakında, ${i + 1}. ürün`, t, 'text', 30)),

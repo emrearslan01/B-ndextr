@@ -159,7 +159,12 @@
 .sn-band img{width:100%;height:100%;object-fit:cover;object-position:36% 50%}
 .sn-text{position:relative;width:100%;max-width:640px;padding:44px 20px;text-align:center;color:#FFF}
 .sn-text h2{font:300 clamp(32px, 4.2vw, 68px)/1.1 var(--font);letter-spacing:.1em;margin-right:-.1em}
-.sn-text>p{margin-top:clamp(12px, 1.2vw, 20px);font-size:clamp(15px, 1.15vw, 18px);line-height:1.65;white-space:pre-line}
+.sn-text>p{margin-top:clamp(12px, 1.2vw, 20px);font-size:clamp(15px, 1.15vw, 18px);line-height:1.65;text-wrap:balance}
+@media (min-width: 1000px){ /* the sentence on one line, clear of the lit doorway */
+  .sn-text{max-width:none}
+  .sn-text>p{white-space:nowrap}
+  .sn-band picture{left:-6vw}
+}
 .sn-text>.sn-phases{margin-top:clamp(16px, 1.7vw, 28px);font:300 clamp(14px, 1.05vw, 17px)/1.5 var(--font);letter-spacing:.08em;color:#D5D9DD}
 
 /* Three phases, parted by upright lines. Names take turns above and below the line. */
