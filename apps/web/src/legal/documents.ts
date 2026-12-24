@@ -241,5 +241,4 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
   { slug: 'kullanim-kosullari', title: 'Kullanım Koşulları', description: 'BINDEX sitesinin kullanım koşulları.', html: termsOfUse },
   { slug: 'iade-ve-degisim', title: 'İade ve Değişim', description: 'Cayma hakkı, iade ve değişim koşulları.', html: returnsPolicy },
   { slug: 'garanti-ve-urun-bakimi', title: 'Garanti ve Ürün Bakımı', description: 'Üretim kusurları, tüketici hakları, ürün kullanımı ve bakımı.', html: warrantyAndCare },
-  { slug: 'ticari-ileti-izni', title: 'Ticari Elektronik İleti Açık Rıza Metni', description: 'Kampanya ve duyuru iletileri için açık rıza metni.', html: marketingConsentText },
 ];
