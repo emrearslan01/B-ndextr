@@ -15,14 +15,17 @@ const escapeHtml = (s: string): string =>
 
 /** Minimal BINDEX-styled HTML page (no scripts). */
 function page(c: Context<AppEnv>, title: string, body: string, opts: { status?: number } = {}) {
-  c.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+  c.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
   c.header('Cache-Control', 'no-store');
   c.header('X-Robots-Tag', 'noindex, nofollow');
   return c.html(
     `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#F7F3EC;color:#1D1D1F;font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+@font-face{font-family:'Bodoni Moda';font-weight:400 900;size-adjust:110%;src:url(/assets/fonts/bodoni-moda-latin-ext-opsz-normal.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-weight:400 900;size-adjust:110%;src:url(/assets/fonts/bodoni-moda-latin-opsz-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+*{font-variation-settings:'opsz' 6}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:#F7F3EC;color:#1D1D1F;font-family:'Bodoni Moda',Didot,Georgia,serif;font-weight:500;-webkit-font-smoothing:antialiased}
 .card{width:100%;max-width:440px;background:#FFF;border-radius:24px;padding:32px;box-shadow:0 30px 80px -40px rgba(60,45,25,.35)}
 .tag{display:inline-block;padding:4px 10px;border-radius:980px;background:#FFF4E5;color:#7A4A00;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 h1{margin:16px 0 6px;font-size:24px;letter-spacing:-.02em}

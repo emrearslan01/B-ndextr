@@ -112,7 +112,7 @@
 .nm__line::before,.nm__line::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#AEB9C1 22%,#AEB9C1 78%,transparent)}
 .nm__line::after{height:2px;background:linear-gradient(90deg,transparent,var(--ink) 25%,var(--ink) 75%,transparent);transform:scaleX(0);transition:transform .7s var(--ease)}
 .nm__line:focus-within::after{transform:none}
-.nm__input{display:block;width:100%;height:38px;padding:0 0 0 .2em;border:0;border-radius:0;background:none;color:var(--ink);font:italic 600 16px/1 Inter,var(--font);letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.nm__input{display:block;width:100%;height:38px;padding:0 0 0 .2em;border:0;border-radius:0;background:none;color:var(--ink);font:italic 600 16px/1 var(--font);letter-spacing:.2em;text-align:center;text-transform:uppercase}
 .nm__input:focus-visible{outline:0} /* the line shows the focus */
 .nm__input::placeholder{color:#6B777F;opacity:1;font-size:11px;font-weight:400;transition:opacity .3s}
 .nm__input:focus::placeholder{opacity:.35}
@@ -158,9 +158,9 @@
 .sn-band picture{position:absolute;inset:0;display:block}
 .sn-band img{width:100%;height:100%;object-fit:cover;object-position:36% 50%}
 .sn-text{position:relative;width:100%;max-width:640px;padding:44px 20px;text-align:center;color:#FFF}
-.sn-text h2{font:300 clamp(32px, 4.2vw, 68px)/1.1 Inter,var(--font);letter-spacing:.1em;margin-right:-.1em}
+.sn-text h2{font:300 clamp(32px, 4.2vw, 68px)/1.1 var(--font);letter-spacing:.1em;margin-right:-.1em}
 .sn-text>p{margin-top:clamp(12px, 1.2vw, 20px);font-size:clamp(15px, 1.15vw, 18px);line-height:1.65;white-space:pre-line}
-.sn-text>.sn-phases{margin-top:clamp(16px, 1.7vw, 28px);font:300 clamp(14px, 1.05vw, 17px)/1.5 Inter,var(--font);letter-spacing:.08em;color:#D5D9DD}
+.sn-text>.sn-phases{margin-top:clamp(16px, 1.7vw, 28px);font:300 clamp(14px, 1.05vw, 17px)/1.5 var(--font);letter-spacing:.08em;color:#D5D9DD}
 
 /* Three phases, parted by upright lines. Names take turns above and below the line. */
 .sn-line{--dot:clamp(14px, 1.5vw, 22px);position:relative;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;max-width:1120px;margin:clamp(116px, 11vw, 168px) auto clamp(28px, 3vw, 48px);padding:0 clamp(8px, 2vw, 32px);list-style:none}

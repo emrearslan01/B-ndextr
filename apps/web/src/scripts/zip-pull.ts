@@ -88,5 +88,7 @@ export function initZipPull(): void {
     push(260);
     scrollTo({ top: 0 }); // smooth unless the visitor wants less motion (style.css)
   });
-  addEventListener('resize', () => place(x));
+  addEventListener('resize', () => {
+    if (grab === null) place(0);
+  });
 }

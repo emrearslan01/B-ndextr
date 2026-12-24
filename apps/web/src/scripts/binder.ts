@@ -55,7 +55,7 @@ const NAME = { width: 2.2, height: 0.24, size: 0.135, spacing: 0.03, slant: 0.2,
 
 /** A strip whose letters appear one by one. Text ends at the right edge, so earlier letters glide to the left. */
 async function nameStrip(T: Three) {
-  await document.fonts.load('700 40px Inter', 'AĞİŞ').catch(() => []); // Turkish letters are in a second file
+  await document.fonts.load('700 40px "Bodoni Moda Name"', 'AĞİŞ').catch(() => []); // Turkish letters are in a second file
   const k = 720, px = NAME.size * k;
   const { c, g } = canvas(Math.round(NAME.width * k), Math.round(NAME.height * k));
   const map = colourTexture(T, c);
@@ -65,7 +65,7 @@ async function nameStrip(T: Three) {
 
   const paint = () => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-    g.font = `700 ${px}px Inter, 'Lucida Sans Unicode', sans-serif`;
+    g.font = `700 ${px}px 'Bodoni Moda Name', Georgia, serif`;
     const widths = letters.map((l) => (g.measureText(l.ch).width + NAME.spacing * k) * smooth(l.at * 1.6));
     const total = widths.reduce((a, b) => a + b, 0);
     const s = Math.min(1, ((NAME.width - NAME.pad * 2) * k) / Math.max(1, total)); // twelve wide letters still fit

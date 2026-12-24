@@ -17,7 +17,7 @@
 .sl-card h2 a::after{content:'';position:absolute;inset:0;border-radius:32px} /* the whole card is the link */
 .sl-card h2 a:focus-visible{outline:0}
 .sl-card:focus-within{outline:2px solid var(--ink);outline-offset:4px}
-.sl-card__text p{margin-bottom:20px;font:300 14px/1.6 Inter,var(--font);letter-spacing:.01em;color:rgba(17,20,24,.64)} /* thin, see-through */
+.sl-card__text p{margin-bottom:20px;font:300 14px/1.6 var(--font);letter-spacing:.01em;color:rgba(17,20,24,.64)} /* thin, see-through */
 .sl-card .bx-btn{margin-top:auto}
 /* Coming soon: the leather of the header and footer */
 .sl-card--soon{align-items:center;justify-content:center;min-height:150px;padding:24px 20px;background:none}
