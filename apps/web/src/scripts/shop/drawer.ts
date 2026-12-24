@@ -35,7 +35,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
-/** "Gece Siyahı · Mor çekecek" from the catalogue, or the English names on English pages. */
+/** "Siyah · Mor çekecek" from the catalogue, or the English names on English pages. */
 function variantLabel(v: PublicVariant): string {
   const color = v.color === COVER.id ? COVER : null, pull = PULLS.find((p) => p.id === v.pull);
   return isEn && color && pull ? `${color.nameEn} · ${pull.nameEn} zipper pull` : variantName(v.colorName, v.pullName);

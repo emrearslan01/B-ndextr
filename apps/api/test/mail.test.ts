@@ -32,7 +32,7 @@ const order = {
 } as unknown as OrderRow;
 
 const items = [
-  { productName: 'BINDEX Standart', variantName: 'Gece Siyahı · Sarı çekecek', customName: 'AYŞE & ALİ', qty: 1, lineTotalKurus: 349900, unitPriceKurus: 349900, stockMode: 'preorder', preorderEtaText: '3–4 hafta' },
+  { productName: 'BINDEX Standart', variantName: 'Siyah · Sarı çekecek', customName: 'AYŞE & ALİ', qty: 1, lineTotalKurus: 349900, unitPriceKurus: 349900, stockMode: 'preorder', preorderEtaText: '3–4 hafta' },
 ] as unknown as OrderItemRow[];
 
 describe('mail templates', () => {

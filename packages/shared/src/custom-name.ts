@@ -24,5 +24,5 @@ export const customNameSchema = z
   .max(CUSTOM_NAME_MAX, `İsim en fazla ${CUSTOM_NAME_MAX} karakter olabilir.`)
   .regex(VALID, 'İsimde yalnızca büyük harf, rakam, boşluk ve . & \' - kullanılabilir.');
 
-/** "Gece Siyahı · Mor çekecek · İsim: AYŞE" */
+/** "Siyah · Mor çekecek · İsim: AYŞE" */
 export const withCustomName = (variant: string, name: string | null | undefined): string => (name ? `${variant} · İsim: ${name}` : variant);

@@ -20,7 +20,7 @@ export interface PullColor {
   swatch: string;
 }
 
-export const COVER: CoverColor = { id: 'black', name: 'Gece Siyahı', nameEn: 'Midnight Black' };
+export const COVER: CoverColor = { id: 'black', name: 'Siyah', nameEn: 'Black' };
 
 export const PULLS: readonly PullColor[] = [
   { id: 'gold', name: 'Sarı', nameEn: 'Yellow', hex: 0xf7d11e, swatch: '#FFE100' },

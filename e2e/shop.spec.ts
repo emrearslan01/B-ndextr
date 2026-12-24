@@ -32,7 +32,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   const drawer = page.locator('#bx-cart');
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText('İsim: IŞIL');
-  await expect(drawer).toContainText('Gece Siyahı · Mor çekecek');
+  await expect(drawer).toContainText('Siyah · Mor çekecek');
   await drawer.getByRole('button', { name: /adedi artır/ }).click();
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
   await drawer.getByRole('link', { name: 'Ödemeye geç' }).click();
@@ -164,7 +164,7 @@ test('shop page: the product goes into the cart and stays there, in both languag
   await page.getByRole('button', { name: 'Adedi artır', exact: true }).click();
   await add.click();
   const drawer = page.locator('#bx-cart');
-  await expect(drawer).toContainText('Gece Siyahı · Kırmızı çekecek');
+  await expect(drawer).toContainText('Siyah · Kırmızı çekecek');
   await expect(drawer).toContainText('İsim: IŞIL 7');
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
 
@@ -173,7 +173,7 @@ test('shop page: the product goes into the cart and stays there, in both languag
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/shop\/binder$/);
   await page.getByRole('button', { name: /^Cart/ }).click();
-  await expect(drawer).toContainText('Midnight Black · Red zipper pull');
+  await expect(drawer).toContainText('Black · Red zipper pull');
 });
 
 test('shop page: every small photo brings its large one', async ({ page }) => {
