@@ -96,7 +96,6 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('Mağaza sayfası', 'shop.promise1.title', '1. güvence', '14 gün iade hakkı', 'text', 50),
   f('Mağaza sayfası', 'shop.promise1.text', '1. güvence, açıklama', 'Sebep göstermeden iade edebilirsin.', 'text', 80),
   f('Mağaza sayfası', 'shop.promise2.title', '2. güvence', 'Türkiye’nin her yerine kargo', 'text', 50),
-  f('Mağaza sayfası', 'shop.promise2.text', '2. güvence, açıklama', 'Siparişten sonra 3–4 hafta içinde.', 'text', 80),
   f('Mağaza sayfası', 'shop.promise3.title', '3. güvence', 'Güvenli ödeme', 'text', 50),
   f('Mağaza sayfası', 'shop.promise3.text', '3. güvence, açıklama', 'Kart bilgilerin bizde saklanmaz.', 'text', 80),
 
@@ -133,7 +132,6 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.shop.promise1.title', '1. güvence', '14-day right of return', 'text', 50),
   f('İngilizce sayfa', 'en.shop.promise1.text', '1. güvence, açıklama', 'No reason needed.', 'text', 80),
   f('İngilizce sayfa', 'en.shop.promise2.title', '2. güvence', 'Delivery across Türkiye', 'text', 50),
-  f('İngilizce sayfa', 'en.shop.promise2.text', '2. güvence, açıklama', 'Within 3–4 weeks of ordering.', 'text', 80),
   f('İngilizce sayfa', 'en.shop.promise3.title', '3. güvence', 'Secure payment', 'text', 50),
   f('İngilizce sayfa', 'en.shop.promise3.text', '3. güvence, açıklama', 'We never store your card details.', 'text', 80),
   f('İngilizce sayfa', 'en.contact.location', 'Ana konum', 'Istanbul, Kadikoy, Caddebostan', 'text', 100),
