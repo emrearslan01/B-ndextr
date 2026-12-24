@@ -64,7 +64,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('Ürün seçici', 'chooser.lead2', '1. dönen başlık, 2. satır', 'tek premium binder', 'text', 40),
   f('Ürün seçici', 'chooser.title2', '2. dönen başlık', 'Fermuarının rengini\nsen seç', 'multiline', 80, 'Başlıklar 3 saniyede bir değişir. En fazla iki satır.'),
   f('Ürün seçici', 'chooser.title3', '3. dönen başlık', 'İsmin kapağa\nişlensin', 'multiline', 80, 'Başlıklar 3 saniyede bir değişir. En fazla iki satır.'),
-  ...['Kalem yuvası', 'Ekstra büyük saklama cepleri', 'Bindex’ini etiketle', 'Güçlü, dayanıklı sayfalar', 'Yumuşak deri dokusu', 'Premium fermuar kalitesi', 'Suya dayanıklı'].map((t, i) =>
+  ...['Kalem yuvası', 'Ekstra saklama cepleri', 'Bindex’ini etiketle', 'Güçlü, dayanıklı sayfalar', 'Yumuşak deri dokusu', 'Premium fermuar kalitesi', 'Suya dayanıklı'].map((t, i) =>
     f('Ürün seçici', `chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
 
@@ -97,7 +97,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.chooser.lead2', '1. dönen başlık, 2. satır', 'that offers more', 'text', 40),
   f('İngilizce sayfa', 'en.chooser.title2', '2. dönen başlık', 'Your zipper,\nyour colour', 'multiline', 80),
   f('İngilizce sayfa', 'en.chooser.title3', '3. dönen başlık', 'Your name,\npressed into the cover', 'multiline', 80),
-  ...['Pencil holder', 'Extra large pockets for storage', 'Label your Bindex', 'Strong durable pages', 'Soft leather touch', 'Premium zipper quality', 'Durable water-resistant'].map((t, i) =>
+  ...['Pencil holder', 'Extra pockets for storage', 'Label your Bindex', 'Strong durable pages', 'Soft leather touch', 'Premium zipper quality', 'Water-resistant'].map((t, i) =>
     f('İngilizce sayfa', `en.chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
 
