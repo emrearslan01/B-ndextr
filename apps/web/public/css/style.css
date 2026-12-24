@@ -19,8 +19,7 @@
 :root{
   --ice-black:linear-gradient(180deg,#151A20 0%,#0B0E12 100%);  /* feature box, buttons */
   --ice:#EAF1F6;             /* text and icons on ice black */
-  --soft-black:#222224;  /* footer and plain boxes */
-  --bar:#111214 url(/assets/img/leather-bar.webp) 0 0/230px 102px;  /* black leather with a faint, fine grain: header and coming soon */
+  --soft-black:#222224;  /* footer, boxes, coming soon */
   --accent:#12171D;          /* buttons, focus, small marks */
   --accent-ink:#35505F;      /* links: steel blue, readable next to black text */
   --ink:#111111;
@@ -68,11 +67,11 @@ input,button,select,textarea,code{font-family:inherit}
 
 /* ---- Header ---- */
 .bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 10px max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
-/* the leather lets a little of the page through, darkened so the bar stays close to black */
-.bx-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);opacity:.75;pointer-events:none}
-.bx-nav::before{bottom:11px} /* below it the zipper, as see-through as the leather */
+/* see-through black: the page shimmers through, blurred and darkened so the white text stays readable */
+.bx-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(10,10,12,.66);pointer-events:none}
+.bx-nav::before{bottom:11px} /* below it the zipper, as see-through as the bar */
 /* Larger than the bar and cut to size: blur leaves a light rim at its own edges. */
-.bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px 24px 13px);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(.38);backdrop-filter:blur(6px) saturate(1.9) brightness(.38);pointer-events:none}
+.bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px 24px 13px);-webkit-backdrop-filter:blur(9px) saturate(2) brightness(.42);backdrop-filter:blur(9px) saturate(2) brightness(.42);pointer-events:none}
 .bx-nav a,.bx-nav a:hover{color:var(--ice)}
 .bx-nav :focus-visible{outline-color:var(--ice)}
 .bx-nav__link{display:inline-flex;align-items:center;gap:7px;min-height:44px;font:600 17px/1.2 var(--font);letter-spacing:.015em}
