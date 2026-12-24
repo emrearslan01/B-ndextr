@@ -19,7 +19,7 @@
 :root{
   --ice-black:linear-gradient(180deg,#151A20 0%,#0B0E12 100%);  /* feature box, buttons */
   --ice:#EAF1F6;             /* text and icons on ice black */
-  --bar:#111214 url(/assets/img/leather-bar.webp) 0 0/230px 102px;  /* black leather with a faint, fine grain: header and footer */
+  --bar:#111214 url(/assets/img/leather-bar.webp) 0 0/230px 102px;  /* black leather with a faint, fine grain: header and boxes */
   --accent:#12171D;          /* buttons, focus, small marks */
   --accent-ink:#35505F;      /* links: steel blue, readable next to black text */
   --ink:#111111;
@@ -68,9 +68,8 @@ input,button,select,textarea,code{font-family:inherit}
 /* ---- Header ---- */
 .bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 10px max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
 /* the leather lets a little of the page through, darkened so the bar stays close to black */
-.bx-nav::before,.bx-footer::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);opacity:.75;pointer-events:none}
+.bx-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);opacity:.75;pointer-events:none}
 .bx-nav::before{bottom:11px} /* below it the zipper, as see-through as the leather */
-.bx-footer::before{opacity:.91} /* only white behind it: the same tone as the header */
 /* Larger than the bar and cut to size: blur leaves a light rim at its own edges. */
 .bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px 24px 13px);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(.38);backdrop-filter:blur(6px) saturate(1.9) brightness(.38);pointer-events:none}
 .bx-nav a,.bx-nav a:hover{color:var(--ice)}
@@ -107,7 +106,7 @@ input,button,select,textarea,code{font-family:inherit}
 .is-away,.is-away *,.is-away ::before,.is-away ::after{animation-play-state:paused!important}
 
 /* ---- Footer ---- */
-.bx-footer{position:relative;isolation:isolate;padding:clamp(40px, 4.4vw, 68px) clamp(20px, 5vw, 96px) calc(22px + env(safe-area-inset-bottom, 0px));color:var(--ice);font-size:14px;line-height:1.55}
+.bx-footer{position:relative;background:#222224;padding:clamp(40px, 4.4vw, 68px) clamp(20px, 5vw, 96px) calc(22px + env(safe-area-inset-bottom, 0px));color:var(--ice);font-size:14px;line-height:1.55}
 .bx-footer a{color:#FFF}
 .bx-footer a:hover{color:#FFF;text-decoration:underline;text-underline-offset:4px}
 .ft-top{display:grid;grid-template-columns:minmax(210px,1.5fr) repeat(3,auto) minmax(190px,auto);justify-content:space-between;gap:40px clamp(28px, 4vw, 72px);max-width:1360px;margin:0 auto}
