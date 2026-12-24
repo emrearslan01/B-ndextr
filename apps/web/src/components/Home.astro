@@ -34,6 +34,11 @@ const features = [
   'M12 3.500c3.800 4.300 6 7.300 6 10.200a6 6 0 0 1-12 0c0-2.900 2.200-5.900 6-10.200ZM9 14a3 3 0 0 0 3 3', // drop
   'M12 3 19.500 5.800v5.700c0 4.600-3.100 7.900-7.500 9.500-4.400-1.600-7.500-4.900-7.500-9.500V5.800ZM16 12H9M11.500 9.200 8.700 12l2.800 2.800', // shield, loading from the side
 ].map((icon, i) => ({ icon, key: k(`chooser.feature${i + 1}`) }));
+// The slogan is a drawing in Segoe Script (scripts/draw-lead.ps1), in two parts that become two lines on phones.
+const [first = '', second = ''] = text(k('hero.lead')).split(/(?<=\.\.\.) /);
+const lead = en
+  ? [{ img: 'lead-en-1a', w: 1291, text: first }, { img: 'lead-en-1b', w: 1005, text: second }]
+  : [{ img: 'lead-tr-1a', w: 1667, text: first }, { img: 'lead-tr-1b', w: 931, text: second }];
 ---
 <Base lang={lang} title={text(k('seo.home.title'))} description={text(k('seo.home.description'))} titleKey={k('seo.home.title')} descriptionKey={k('seo.home.description')}>
 <Fragment slot="head">
@@ -77,7 +82,9 @@ const features = [
         {cells.map((c) => <span class="hm-comb__dot" style={`--x:${c.x};--w:${c.w}`} aria-hidden="true"></span>)}
       </div>
     </div>
-    <p class="hm-hero__lead" data-content={k('hero.lead')} set:html={html(k('hero.lead'))} />
+    <p class="hm-hero__lead" data-content={k('hero.lead')} data-content-drawn>
+      {lead.map((l) => <img src={`/assets/img/${l.img}.svg`} width={l.w} height="134" alt={l.text} style={`--w:${l.w}`} />)}
+    </p>
   </section>
 
   <!-- Ürün seçici: 3D model, renkler, çekecek, sepete ekle -->

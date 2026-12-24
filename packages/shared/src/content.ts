@@ -60,7 +60,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('SEO (ana sayfa)', 'seo.home.shareTitle', 'Paylaşım başlığı (WhatsApp, sosyal medya)', 'BINDEX | Premium binder', 'text', 90),
   f('SEO (ana sayfa)', 'seo.home.shareDescription', 'Paylaşım açıklaması', 'Daha fazlasını sunan premium binder. Çekecek rengini seç.', 'multiline', 200),
 
-  f('Açılış', 'hero.lead', 'Slogan (galerinin altında)', 'İhtiyacın olan tek şey Bindex, yolculuğa güven', 'text', 80),
+  f('Açılış', 'hero.lead', 'Slogan (galerinin altında)', 'İhtiyacın olan tek şey Bindex... Yolculuğa güven !', 'text', 80),
 
   f('Ürün seçici', 'chooser.lead1', '1. dönen başlık', '%100 YERLİ ÜRETİM', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
   f('Ürün seçici', 'chooser.title2', '2. dönen başlık', 'Daha fazlasını sunan tek binder', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
@@ -106,7 +106,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: a soft leather-touch binder with a pencil holder, extra large pockets, durable pages and a premium zipper. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.seo.home.shareTitle', 'Paylaşım başlığı', 'BINDEX | Premium binder', 'text', 90),
   f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your zipper pull.', 'multiline', 200),
-  f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need, so trust the journey', 'text', 80),
+  f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need... Trust the journey !', 'text', 80),
   f('İngilizce sayfa', 'en.soon.title', 'Çok yakında, başlık', 'COMING SOON', 'text', 40),
   f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are currently working on our next phases. Follow us and stay tuned for more...', 'multiline', 160),
   f('İngilizce sayfa', 'en.soon.phases', 'Çok yakında, metnin altı, fazlar', 'Phase 1 - Phase 2 - Phase 3', 'text', 60),

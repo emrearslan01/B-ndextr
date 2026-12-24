@@ -24,7 +24,9 @@
 @supports (height:100svh){.hm-hero{min-height:calc(100svh - 56px)}}
 .hm-hero__logo{align-self:center;width:min(64vw, 14vw + 180px)}
 .hm-hero__logo svg{width:100%;height:auto}
-.hm-hero__lead{padding:0 20px;text-align:center;font-size:clamp(16px, 1.25vw, 22px);font-style:italic;line-height:1.4;letter-spacing:.02em;text-wrap:balance}
+/* 1em = the size of the handwriting; the font itself is only seen when the panel holds another text */
+.hm-hero__lead{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em .55em;padding:0 20px;text-align:center;font:700 clamp(15px, min(5vw, 12px + .85vw), 26px)/1.4 'Segoe Script','Bradley Hand',cursive}
+.hm-hero__lead img{display:block;width:calc(var(--w) * .01em);height:auto}
 
 .hm-comb{--loop:5s;--draw:1.35s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
 .hm-comb__track{--k:min(74cqw / 1051, 1160px / 1051, max(200px, 100vh - 350px) / 412);--dots:max(2px, calc(var(--k) * 2.6));position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}

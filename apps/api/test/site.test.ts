@@ -17,6 +17,14 @@ describe('injectContent', () => {
     expect(html).not.toContain('eski');
   });
 
+  it('keeps a drawn text until the panel holds another one', async () => {
+    const drawn = '<p data-content="hero.lead" data-content-drawn><img src="/x.svg" alt=""></p>';
+    expect(await injectContent(page(drawn), { ...CONTENT_DEFAULTS }).text()).toContain('/x.svg');
+    const html = await injectContent(page(drawn), { ...CONTENT_DEFAULTS, 'hero.lead': 'Yeni slogan' }).text();
+    expect(html).toContain('Yeni slogan');
+    expect(html).not.toContain('/x.svg');
+  });
+
   it('fills attribute templates and keeps security headers', async () => {
     const values = { ...CONTENT_DEFAULTS, 'seo.home.description': 'Açıklama "tırnak"', 'chooser.lead1': '{price} ile' };
     const res = injectContent(

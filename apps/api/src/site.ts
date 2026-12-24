@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import { contentHtml, faqHtml, fillTemplate, parseFaq } from '@bindex/shared';
+import { CONTENT_DEFAULTS, contentHtml, faqHtml, fillTemplate, parseFaq } from '@bindex/shared';
 import type { AppEnv } from './env';
 import { contentValues } from './services/content';
 import { log } from './lib/log';
@@ -9,6 +9,7 @@ import { log } from './lib/log';
  * into HTML pages on the way out:
  *
  *   data-content="key"                    → inner HTML = formatted text
+ *   … with data-content-drawn             → only a text that differs from the default (that one is drawn)
  *   data-content-faq="key"                → inner HTML = FAQ list
  *   data-content-attr="attr=template;…"   → attribute from a {key} template
  *
@@ -35,7 +36,9 @@ export function injectContent(res: Response, values: Readonly<Record<string, str
   const rewritten = new HTMLRewriter()
     .on('[data-content]', {
       element(el) {
-        const value = values[el.getAttribute('data-content') ?? ''];
+        const key = el.getAttribute('data-content') ?? '';
+        const value = values[key];
+        if (el.hasAttribute('data-content-drawn') && value === CONTENT_DEFAULTS[key]) return;
         if (value !== undefined) el.setInnerContent(contentHtml(value), { html: true });
       },
     })
