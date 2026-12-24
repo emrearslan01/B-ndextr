@@ -354,3 +354,23 @@ test('all product photos load, also the small one in the cart', async ({ page })
   await expect.poll(() => page.locator('.bx-line__img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   expect(missing).toEqual([]);
 });
+
+test('votes: one per browser, remembered, and live on another open page', async ({ page, browser, baseURL }) => {
+  const other = await browser.newPage({ baseURL });
+  const box = (p: typeof page) => p.locator('[data-vote="1"]');
+  const count = async (p: typeof page) => Number((await box(p).locator('[data-count]').innerText()).match(/^(\d+) oy/)?.[1] ?? 0);
+  for (const p of [page, other]) {
+    await p.goto('/');
+    await box(p).scrollIntoViewIfNeeded();
+    await expect(box(p).locator('[data-count]')).toHaveText(/oy/);
+  }
+  const before = await count(other);
+  await box(page).getByRole('button', { name: 'Evet' }).click();
+  await expect(box(page).getByRole('button', { name: 'Evet' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(box(page).getByRole('button', { name: 'Evet' })).toContainText('%');
+  await expect.poll(() => count(other), { timeout: 15_000 }).toBeGreaterThan(before);
+  await page.reload();
+  await box(page).scrollIntoViewIfNeeded();
+  await expect(box(page).getByRole('button', { name: 'Evet' })).toHaveAttribute('aria-pressed', 'true');
+  await other.close();
+});

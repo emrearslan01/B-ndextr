@@ -29,6 +29,13 @@
       "when": 1798131184633,
       "tag": "0003_binder_photo",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798133679865,
+      "tag": "0004_votes",
+      "breakpoints": true
     }
   ]
 }

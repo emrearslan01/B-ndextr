@@ -279,6 +279,24 @@ export const siteContent = sqliteTable('site_content', {
   updatedBy: text('updated_by'),
 });
 
+/** Votes on the questions of the home page. vote_totals is kept by triggers (migration 0004). */
+export const votes = sqliteTable(
+  'votes',
+  {
+    question: text('question').notNull(),
+    voter: text('voter').notNull(),
+    yes: integer('yes', { mode: 'boolean' }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.question, t.voter] })],
+);
+
+export const voteTotals = sqliteTable('vote_totals', {
+  question: text('question').primaryKey(),
+  yes: integer('yes').notNull().default(0),
+  no: integer('no').notNull().default(0),
+});
+
 export type OrderRow = typeof orders.$inferSelect;
 export type VariantRow = typeof variants.$inferSelect;
 export type OrderItemRow = typeof orderItems.$inferSelect;

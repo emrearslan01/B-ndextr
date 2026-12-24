@@ -78,7 +78,7 @@ const pass = { limit: async () => ({ success: true }) };
 const env = {
   ...parseEnv(readFileSync(existsSync('.dev.vars') ? '.dev.vars' : '.dev.vars.example', 'utf8')),
   SITE_URL: `http://localhost:${PORT}`,
-  DB, ORDER_RATE_LIMITER: pass, TRACK_RATE_LIMITER: pass, CONTACT_RATE_LIMITER: pass,
+  DB, ORDER_RATE_LIMITER: pass, TRACK_RATE_LIMITER: pass, CONTACT_RATE_LIMITER: pass, VOTE_RATE_LIMITER: pass,
 };
 if (env.ENVIRONMENT !== 'development') throw new Error('dev-node only runs with ENVIRONMENT=development');
 

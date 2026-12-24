@@ -48,6 +48,11 @@ name = "CONTACT_RATE_LIMITER"
 namespace_id = "1003"
 simple = { limit = 5, period = 60 }
 
+[[ratelimits]]
+name = "VOTE_RATE_LIMITER"
+namespace_id = "1004"
+simple = { limit = 12, period = 60 }
+
 [observability]
 enabled = true
 

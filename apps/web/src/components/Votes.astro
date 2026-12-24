@@ -1,0 +1,43 @@
+---
+/** Three questions to the visitors: tick or cross, with the live result. Needs the API. */
+import { html, langKey, type Lang } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const en = lang === 'en';
+const k = (key: string): string => langKey(lang, key);
+const answers = [
+  { yes: true, label: en ? 'Yes' : 'Evet', d: 'M5 12.5l4.6 4.6L19 7.6' },
+  { yes: false, label: en ? 'No' : 'Hayır', d: 'M6.5 6.5l11 11M17.5 6.5l-11 11' },
+];
+---
+
+<section class="vt" aria-labelledby="h-votes" data-votes>
+  <h2 id="h-votes" data-content={k('vote.title')} set:html={html(k('vote.title'))} />
+  <ul>
+    {[1, 2, 3].map((n) => (
+      <li class="vt-box" data-vote={n}>
+        <h3 id={`vote-${n}`} data-content={k(`vote.q${n}`)} set:html={html(k(`vote.q${n}`))} />
+        <div class="vt-answers" role="group" aria-labelledby={`vote-${n}`}>
+          {answers.map(({ yes, label, d }) => (
+            <button type="button" class={yes ? 'vt-yes' : 'vt-no'} data-answer={yes ? 'yes' : 'no'} aria-pressed="false">
+              <i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></i>
+              <span>{label}</span>
+              <b data-share>–</b>
+            </button>
+          ))}
+        </div>
+        <div class="vt-bar" aria-hidden="true"><i></i></div>
+        <p class="vt-count" data-count>&nbsp;</p>
+      </li>
+    ))}
+  </ul>
+  <p class="sr-only" role="status" data-vote-status></p>
+</section>
+
+<script>
+  import { initVotes } from '../scripts/votes';
+  initVotes(document.querySelector<HTMLElement>('[data-votes]'));
+</script>

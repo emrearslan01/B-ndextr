@@ -4,7 +4,7 @@ import { tooManyRequests } from '../lib/errors';
 import { clientIp } from '../lib/request';
 import { sha256Hex } from '../lib/crypto';
 
-type LimiterName = 'ORDER_RATE_LIMITER' | 'TRACK_RATE_LIMITER' | 'CONTACT_RATE_LIMITER';
+type LimiterName = 'ORDER_RATE_LIMITER' | 'TRACK_RATE_LIMITER' | 'CONTACT_RATE_LIMITER' | 'VOTE_RATE_LIMITER';
 
 /**
  * Cloudflare Rate Limiting binding, keyed by a hash of the client IP (the raw IP

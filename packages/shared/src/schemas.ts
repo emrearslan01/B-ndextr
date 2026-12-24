@@ -171,6 +171,20 @@ export const contactMessageSchema = z.object({
   turnstileToken: z.string().min(1, 'Lütfen robot doğrulamasını tamamlayın.').max(4096),
 });
 
+/** Content keys of the questions visitors vote on; a vote names its question by position (1–3). */
+export const VOTE_QUESTIONS = ['vote.q1', 'vote.q2', 'vote.q3'] as const;
+
+export const voteSchema = z.object({
+  question: z.number().int().min(1).max(VOTE_QUESTIONS.length),
+  /** Random id made by the browser, so that everyone has one vote per question. */
+  voter: z.uuid(),
+  yes: z.boolean(),
+});
+
+export interface VotesResponse {
+  questions: { id: string; yes: number; no: number }[];
+}
+
 // ---------------------------------------------------------------------------
 // Settings & admin
 // ---------------------------------------------------------------------------

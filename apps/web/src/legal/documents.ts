@@ -150,6 +150,7 @@ export function privacyAndCookies(): string {
 <p>Sitede reklam, analitik veya üçüncü taraf takip çerezi kullanılmaz. Yalnızca hizmetin çalışması için zorunlu olan teknik depolama kullanılır:</p>
 <table>
 <tr><th>Sepet (localStorage, <code>bindex.cart.v1</code>)</th><td>Sepetinizdeki ürün kodları ve adetleri. Fiyat veya kişisel veri içermez; siz silene kadar tarayıcınızda kalır.</td></tr>
+<tr><th>Oylama (localStorage, <code>bindex.votes.v1</code>)</th><td>Ana sayfadaki sorulara oy verirseniz oluşturulan rastgele bir numara ve cevaplarınız. Kimliğinizle ilişkilendirilmez; numara, aynı soruya bir kez oy verilmesi için oyunuzla birlikte sunucuda saklanır.</td></tr>
 <tr><th>Ödeme oturumu (sessionStorage)</th><td>Sipariş numarası ve sipariş sonucunu görmenizi sağlayan tek kullanımlık anahtar. Sekme kapanınca silinir.</td></tr>
 <tr><th>Cloudflare Turnstile</th><td>Ödeme ve iletişim formunda robot doğrulaması için Cloudflare tarafından işlenen teknik veriler. [Cloudflare gizlilik politikasına bağlantı]</td></tr>
 <tr><th>Çevrimdışı önbellek (Service Worker)</th><td>Sitenin hızlı açılması için görseller ve stil dosyaları. Kişisel veri içermez.</td></tr>

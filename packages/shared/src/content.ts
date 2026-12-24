@@ -54,6 +54,12 @@ const f = (group: string, key: string, label: string, def: string, kind: Content
 /** Products to come, in the order of the timeline on the home page. */
 const SOON_NAMES = ['Bindex Colors', 'Bindex Mini', 'Bindex Daily', 'Bindex Tokens', 'Bindex Mega & More'];
 
+/** Questions visitors vote on. The Turkish text decides which votes belong to a question. */
+const VOTE_TEXTS = {
+  tr: ['Bindex’in başka renkleri de çıksın mı?', 'Daha küçük bir binder, Bindex Mini, ister misin?', 'Bindex’inin üstünde kendi adın yazsın mı?'],
+  en: ['Should Bindex come in more colours?', 'Would you like a smaller binder, Bindex Mini?', 'Would you like your own name on your Bindex?'],
+};
+
 export const CONTENT_FIELDS: readonly ContentField[] = [
   f('SEO (ana sayfa)', 'seo.home.title', 'Sayfa başlığı (sekme ve Google)', 'BINDEX | Daha fazlasını sunan premium binder', 'text', 70, 'Google’da en fazla ~60 karakter görünür.'),
   f('SEO (ana sayfa)', 'seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: kalem yuvası, ekstra büyük cepleri, dayanıklı sayfaları ve premium fermuarıyla yumuşak deri dokulu binder. Çekecek rengini seç.', 'multiline', 200, 'Google’da ~155 karakter görünür.'),
@@ -68,6 +74,9 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   ...['Kalem yuvası', 'Ekstra saklama cepleri', 'Bindex’ini etiketle', 'Güçlü, dayanıklı sayfalar', 'Yumuşak deri dokusu', 'Premium fermuar kalitesi', 'Suya dayanıklı', 'Yandan yüklemeli, güvenli tasarım'].map((t, i) =>
     f('Ürün seçici', `chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
+
+  f('Oylama', 'vote.title', 'Başlık', 'Sence?', 'text', 40),
+  ...VOTE_TEXTS.tr.map((q, i) => f('Oylama', `vote.q${i + 1}`, `${i + 1}. soru`, q, 'text', 90, 'Tik ya da çarpıyla cevaplanır. Soruyu değiştirirsen oylar sıfırdan başlar.')),
 
   f('Çok yakında', 'soon.title', 'Başlık', 'ÇOK YAKINDA', 'text', 40),
   f('Çok yakında', 'soon.text', 'Metin', 'Şu anda yeni fazlarımız üzerinde çalışıyoruz. Bizi takip et, daha fazlası yolda...', 'multiline', 160),
@@ -107,6 +116,8 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.seo.home.shareTitle', 'Paylaşım başlığı', 'BINDEX | Premium binder', 'text', 90),
   f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need... Trust the journey !', 'text', 80),
+  f('İngilizce sayfa', 'en.vote.title', 'Oylama, başlık', 'What do you think?', 'text', 40),
+  ...VOTE_TEXTS.en.map((q, i) => f('İngilizce sayfa', `en.vote.q${i + 1}`, `Oylama, ${i + 1}. soru`, q, 'text', 90, 'Türkçe sorunun çevirisi; oylar ortaktır.')),
   f('İngilizce sayfa', 'en.soon.title', 'Çok yakında, başlık', 'COMING SOON', 'text', 40),
   f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are currently working on our next phases. Follow us and stay tuned for more...', 'multiline', 160),
   f('İngilizce sayfa', 'en.soon.phases', 'Çok yakında, metnin altı, fazlar', 'Phase 1 - Phase 2 - Phase 3', 'text', 60),

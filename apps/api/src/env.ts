@@ -5,6 +5,7 @@ export interface Env {
   ORDER_RATE_LIMITER: RateLimit;
   TRACK_RATE_LIMITER: RateLimit;
   CONTACT_RATE_LIMITER: RateLimit;
+  VOTE_RATE_LIMITER: RateLimit;
 
   ENVIRONMENT: 'production' | 'staging' | 'development' | 'test';
   SITE_URL: string;
