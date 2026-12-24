@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import cssScale from './integrations/css-scale';
 import cssVersions from './integrations/css-versions';
 import securityHeaders from './integrations/security-headers';
 import showcase from './integrations/showcase';
@@ -19,6 +20,6 @@ export default defineConfig({
       assetsInlineLimit: 0,
     },
   },
-  integrations: [...(process.argv.includes('showcase') ? [showcase()] : []), cssVersions(), securityHeaders()],
+  integrations: [...(process.argv.includes('showcase') ? [showcase()] : []), cssScale(), cssVersions(), securityHeaders()],
   devToolbar: { enabled: false },
 });

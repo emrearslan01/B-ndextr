@@ -27,8 +27,8 @@
 @media (min-width: 1024px){.sl-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ---- Shop: product page (.sp) ---- */
-.sp{max-width:1400px;margin:0 auto;padding:24px clamp(20px, 3.4vw, 60px) clamp(56px, 6vw, 96px)}
-.sp-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px, 31vw, 460px);gap:clamp(24px, 3vw, 48px)}
+.sp{max-width:1480px;margin:0 auto;padding:24px clamp(20px, 3.4vw, 60px) clamp(56px, 6vw, 96px)}
+.sp-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px, 30vw, 460px);gap:clamp(24px, 3vw, 48px)}
 
 /* gallery: as high as the column next to it, small pictures on the left */
 .sp-gallery{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;min-height:0}
@@ -59,8 +59,8 @@
 .sp-cap__number b{font-size:50px;font-weight:700;letter-spacing:.01em;color:#FFF;font-variant-numeric:tabular-nums}
 .sp-cap__detail{font-size:13px;color:#CBD4DB}
 .sp-cap__cards{position:absolute;right:12px;bottom:-14px;width:150px;height:auto;overflow:visible}
-.sp-cap__cards g{transform:rotate(var(--turn));transform-origin:75px 118px;transition:transform .6s var(--ease)}
-.sp-cap:hover .sp-cap__cards g{transform:rotate(calc(var(--turn) * 1.35)) translateY(-3px)}
+.sp-cap__cards g{transform:rotate(var(--turn));transform-origin:75PX 118PX;transition:transform .6s var(--ease)}
+.sp-cap:hover .sp-cap__cards g{transform:rotate(calc(var(--turn) * 1.35)) translateY(-3PX)}
 .sp-cap__cards rect:first-child{fill:#EAF1F6;stroke:#15181C;stroke-width:1.2}
 .sp-cap__cards rect+rect{fill:#20252B}
 .sp-cap__cards g:last-child rect+rect{fill:#F2C500}
@@ -122,6 +122,9 @@
 .sp-promises a:hover{opacity:1}
 
 .sp-stage picture:first-child img{object-position:14% 50%} /* a narrow stage keeps the whole front cover */
+
+/* the zipper pull hangs beside the small photos, not over them */
+@media (min-width: 1000px){.sp{padding-left:max(clamp(20px, 3.4vw, 60px), clamp(14px, 2.6vw, 48px) + 40px)}}
 
 /* low windows: the cart button stays in view */
 @media (max-height: 690px) and (min-width: 1000px){.sp-offer{position:sticky;bottom:0;z-index:2;padding:8px 0}}

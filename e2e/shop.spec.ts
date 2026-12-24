@@ -317,3 +317,19 @@ test('phone: the shop word stays in the header, clear of the logo', async ({ pag
     expect(logo.x + logo.width).toBeLessThan(lang.x);
   }
 });
+
+test('big monitor: the same composition as on a laptop, only larger', async ({ page }) => {
+  const parts = ['.nv-pull', '.sp-stage', '.sp-buy h1', '.sp-cap', '.sp-offer'];
+  const seen: number[][] = [];
+  for (const [width, height] of [[1440, 760], [2880, 1520]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/magaza/binder');
+    await expect(page.locator('[data-offer-add]')).toBeEnabled();
+    const boxes = await Promise.all(parts.map((p) => page.locator(p).first().boundingBox()));
+    seen.push(boxes.flatMap((b) => [b!.x, b!.y, b!.width, b!.height].map((n) => (n / width) * 1440)));
+    // the pull does not cover the small photos
+    const pull = boxes[0]!;
+    expect(pull.x + pull.width).toBeLessThanOrEqual((await page.locator('.sp-thumbs').boundingBox())!.x);
+  }
+  seen[0]!.forEach((n, i) => expect(Math.abs(n - seen[1]![i]!)).toBeLessThan(3));
+});

@@ -36,8 +36,8 @@ const soon = Array.from({ length: Math.max(0, 4 - products.length) });
     {products.map((p) => (
       <li class="sl-card">
         <picture>
-          <source type="image/avif" srcset={`/assets/img/shop/${p.img}-800.avif 800w, /assets/img/shop/${p.img}-${p.max}.avif ${p.max}w`} sizes="(max-width: 619px) 100vw, (max-width: 1023px) 50vw, 300px" />
-          <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={`/assets/img/shop/${p.img}-800.webp 800w, /assets/img/shop/${p.img}-${p.max}.webp ${p.max}w`} sizes="(max-width: 619px) 100vw, (max-width: 1023px) 50vw, 300px" width="800" height="600" alt={p.alt} decoding="async" />
+          <source type="image/avif" srcset={`/assets/img/shop/${p.img}-800.avif 800w, /assets/img/shop/${p.img}-${p.max}.avif ${p.max}w`} sizes="(max-width: 619px) 100vw, (max-width: 1023px) 50vw, 21vw" />
+          <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={`/assets/img/shop/${p.img}-800.webp 800w, /assets/img/shop/${p.img}-${p.max}.webp ${p.max}w`} sizes="(max-width: 619px) 100vw, (max-width: 1023px) 50vw, 21vw" width="800" height="600" alt={p.alt} decoding="async" />
         </picture>
         <div class="sl-card__text">
           <h2><a href={p.href} data-content={p.name} set:html={html(p.name)} /></h2>

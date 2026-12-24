@@ -21,7 +21,7 @@ const photos = [
   { img: 'leather', max: 1600, tr: 'Çapraz dokulu siyah kaplama ve dikiş, yakından', en: 'Cross-grain black cover and stitching, close up' },
 ];
 const srcset = (img: string, max: number, type: string): string => [800, max].filter((w, i, all) => all.indexOf(w) === i).map((w) => `/assets/img/shop/${img}-${w}.${type} ${w}w`).join(', ');
-const stageSizes = '(max-width: 999px) 100vw, 760px';
+const stageSizes = '(max-width: 999px) 100vw, 53vw';
 
 const dims = ['A', 'B', 'C'].map((letter) => ({ letter, value: k(`shop.dim${letter}.value`) }));
 

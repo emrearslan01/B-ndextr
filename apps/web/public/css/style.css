@@ -35,6 +35,10 @@
 /* ---- Base ---- */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* Write sizes in px as seen in a 1440 × 760 window; the build turns them into rem (integrations/css-scale.ts).
+   Lengths inside an SVG are units of the drawing: write them as PX and they stay.
+   On larger windows everything grows together, as far as both width and height allow. */
+html{font-size:max(16px, min(100vw / 90, 100vh / 47.5))}
 body{margin:0;background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 a{color:var(--accent-ink);text-decoration:none}a:hover{color:#12171D}
 img,svg{display:block}
@@ -87,7 +91,7 @@ input,button,select,textarea,code{font-family:inherit}
 .bx-nav .nv-pull:focus-visible{outline:2px solid #F2C80F;outline-offset:3px;border-radius:8px}
 .nv-pull.is-held{cursor:grabbing}
 .nv-pull svg{display:block;width:34px;height:88px;overflow:visible;filter:drop-shadow(0 3px 4px rgba(20,25,40,.3))}
-.nv-pull__tag{transform-origin:17px 17px;animation:nv-swing 2.4s ease-in-out .5s backwards}
+.nv-pull__tag{transform-origin:17PX 17PX;animation:nv-swing 2.4s ease-in-out .5s backwards}
 .nv-pull.is-free .nv-pull__tag{animation:none}
 @keyframes nv-swing{0%{transform:rotate(38deg)}22%{transform:rotate(-24deg)}42%{transform:rotate(15deg)}60%{transform:rotate(-8deg)}78%{transform:rotate(4deg)}100%{transform:none}}
 .bx-nav__logo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:44px}
