@@ -65,7 +65,7 @@ function wordmarkPlane(T: Three, width: number) {
   return new T.Mesh(new T.PlaneGeometry(c.width * k, c.height * k), mat);
 }
 
-// The customer's name, pressed into the leather of the front cover like the BINDEX wordmark on the back. Sizes in book units.
+// The customer's name, pressed into the leather of the front cover. Sizes in book units.
 const NAME = { width: 2.2, height: 0.24, size: 0.135, spacing: 0.03, slant: 0.2, pad: 0.04, baseline: 0.065, letterTime: 0.42 };
 
 /** A strip whose letters appear one by one. Text ends at the right edge, so earlier letters glide to the left. */
@@ -281,9 +281,6 @@ export async function createBinder(T: Three) {
   };
   const front = makeCover(-1), rear = makeCover(1);
   const mid = 1.61; // centre of the inside panel
-  const face = 1.8; // centre of the outside, between the spine seam and the edge
-
-  const backLogo = wordmarkPlane(T, 1.25); backLogo.position.set(face, -1.42, -BOARD - 0.003); backLogo.rotation.y = Math.PI; rear.add(backLogo);
 
   // ---- the customer's name, lower right of the front cover
   const name = await nameStrip(T);
