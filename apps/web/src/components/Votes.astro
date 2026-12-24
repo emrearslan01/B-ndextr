@@ -25,13 +25,13 @@ const answers = [
           <div class="vt-answers" role="group" aria-labelledby={`vote-${n}`}>
             {answers.map(({ yes, label, d }) => (
               <button type="button" class={yes ? 'vt-yes' : 'vt-no'} data-answer={yes ? 'yes' : 'no'} aria-pressed="false">
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 <span class="sr-only">{label}</span>
                 <b data-share>–</b>
               </button>
             ))}
+            <div class="vt-bar" aria-hidden="true"><i></i></div>
           </div>
-          <div class="vt-bar" aria-hidden="true"><i></i></div>
           <p class="vt-count" data-count>&nbsp;</p>
         </div>
       </li>
