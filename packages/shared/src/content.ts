@@ -52,6 +52,9 @@ const f = (group: string, key: string, label: string, def: string, kind: Content
   ...(help ? { help } : {}),
 });
 
+/** Products to come, in the order of the timeline on the home page. */
+const SOON_NAMES = ['Bindex Colors', 'Bindex Mini', 'Bindex Daily', 'Bindex Tokens', 'Bindex Mega'];
+
 export const CONTENT_FIELDS: readonly ContentField[] = [
   f('SEO (ana sayfa)', 'seo.home.title', 'Sayfa başlığı (sekme ve Google)', 'BINDEX | Daha fazlasını sunan premium binder', 'text', 70, 'Google’da en fazla ~60 karakter görünür.'),
   f('SEO (ana sayfa)', 'seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: kalem yuvası, ekstra büyük cepleri, dayanıklı sayfaları ve premium fermuarıyla yumuşak deri dokulu binder. Çekecek rengini seç.', 'multiline', 200, 'Google’da ~155 karakter görünür.'),
@@ -67,6 +70,11 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
     f('Ürün seçici', `chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
 
+  f('Çok yakında', 'soon.title', 'Başlık', 'ÇOK YAKINDA', 'text', 40),
+  f('Çok yakında', 'soon.text', 'Metin', 'Yeni ürünler üzerinde çalışıyoruz.\nHazır olduklarında ilk sen haberdar ol.', 'multiline', 160),
+  ...SOON_NAMES.map((t, i) => f('Çok yakında', `soon.item${i + 1}`, `${i + 1}. ürün`, t, 'text', 30)),
+  f('Mağaza sayfası', 'shop.list.title', 'Ürün listesi, başlık', 'Mağaza', 'text', 40),
+  f('Mağaza sayfası', 'shop.binder.name', 'Ürün listesi, binder kartının adı', 'Binder', 'text', 30),
   f('Mağaza sayfası', 'shop.title', 'Ürün adı', 'BINDEX Organizer', 'text', 40),
   f('Mağaza sayfası', 'shop.capacity.label', 'Kapasite kutusu, üst yazı', 'Kapasite', 'text', 24),
   f('Mağaza sayfası', 'shop.capacity.number', 'Kapasite, sayı', '360', 'text', 6),
@@ -92,12 +100,17 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('Mağaza sayfası', 'shop.promise3.title', '3. güvence', 'Güvenli ödeme', 'text', 50),
   f('Mağaza sayfası', 'shop.promise3.text', '3. güvence, açıklama', 'Kart bilgilerin bizde saklanmaz.', 'text', 80),
 
-  // English pages (/en, /en/shop, /en/contact). Same keys with an "en." prefix.
+  // English pages (/en, /en/shop, /en/shop/binder, /en/contact). Same keys with an "en." prefix.
   f('İngilizce sayfa', 'en.seo.home.title', 'Sayfa başlığı (sekme ve Google)', 'BINDEX | The premium binder that offers more', 'text', 70),
   f('İngilizce sayfa', 'en.seo.home.description', 'Açıklama (Google sonuçları)', 'BINDEX: a soft leather-touch binder with a pencil holder, extra large pockets, durable pages and a premium zipper. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.seo.home.shareTitle', 'Paylaşım başlığı', 'BINDEX | Premium binder', 'text', 90),
   f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need, so trust the journey', 'text', 80),
+  f('İngilizce sayfa', 'en.soon.title', 'Çok yakında, başlık', 'COMING SOON', 'text', 40),
+  f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are working on new products.\nBe the first to know when they are ready.', 'multiline', 160),
+  ...SOON_NAMES.map((t, i) => f('İngilizce sayfa', `en.soon.item${i + 1}`, `Çok yakında, ${i + 1}. ürün`, t, 'text', 30)),
+  f('İngilizce sayfa', 'en.shop.list.title', 'Ürün listesi, başlık', 'Shop', 'text', 40),
+  f('İngilizce sayfa', 'en.shop.binder.name', 'Ürün listesi, binder kartının adı', 'Binder', 'text', 30),
   f('İngilizce sayfa', 'en.shop.title', 'Ürün adı', 'BINDEX Organizer', 'text', 40),
   f('İngilizce sayfa', 'en.shop.capacity.label', 'Kapasite kutusu, üst yazı', 'Capacity', 'text', 24),
   f('İngilizce sayfa', 'en.shop.capacity.number', 'Kapasite, sayı', '360', 'text', 6),

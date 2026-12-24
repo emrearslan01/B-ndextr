@@ -71,6 +71,13 @@ const kurusText = (k: number) => (k / 100).toFixed(2).replace('.', ',');
 const isoTr = (ms: number | null) => (ms ? new Date(ms + 3 * 60 * 60 * 1000).toISOString().slice(0, 16).replace('T', ' ') : '');
 
 /** Orders as CSV (semicolon separated, Excel-TR friendly, with BOM). */
+/** Addresses that asked to hear about new products, newest first. */
+export async function subscribersCsv(db: D1Database): Promise<string> {
+  const { results } = await db.prepare('SELECT email, lang, created_at FROM subscribers ORDER BY created_at DESC').all<{ email: string; lang: string; created_at: number }>();
+  const lines = results.map((r) => [r.email, r.lang, isoTr(r.created_at)].map(csvField).join(';'));
+  return '\uFEFF' + ['E-posta;Dil;Onay tarihi', ...lines].join('\r\n') + '\r\n';
+}
+
 export async function ordersCsv(db: D1Database, opts: { status?: string; from?: number; to?: number }) {
   const where: string[] = [];
   const binds: unknown[] = [];

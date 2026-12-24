@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import NameField from './NameField.astro';
+import Soon from './Soon.astro';
 import { WORDMARK } from '../lib/brand';
 import { html, langKey, text, type Lang } from '../lib/content';
 
@@ -132,8 +133,9 @@ const features = [
       <NameField lang={lang} />
       <p class="sr-only" aria-live="polite" data-bind="liveStatus"></p>
     </div>
-    <a class="hm-up" href="#top" aria-label={en ? 'Back to top' : 'Başa dön'}></a>
   </section>
+
+  <Soon lang={lang} />
 </main>
 
 <script>

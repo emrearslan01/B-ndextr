@@ -98,7 +98,7 @@ function render(lines: readonly CartLine[], data: ProductsResponse | null): void
   if (lines.length === 0) {
     const empty = el('div', { class: 'bx-drawer__empty' });
     empty.append(el('p', { class: 'bx-drawer__empty-title' }, t('Sepetin boş.', 'Your cart is empty.')));
-    const link = el('a', { href: t('/magaza', '/en/shop'), class: 'bx-link-md' }, t('Renk seç, BINDEX’ini oluştur ›', 'Choose a colour and build your BINDEX ›'));
+    const link = el('a', { href: t('/magaza', '/en/shop'), class: 'bx-link-md' }, t('Mağazaya göz at ›', 'Visit the shop ›'));
     link.addEventListener('click', () => closeCart());
     empty.append(link);
     body.append(empty);

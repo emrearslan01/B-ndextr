@@ -171,6 +171,13 @@ export const contactMessageSchema = z.object({
   turnstileToken: z.string().min(1, 'Lütfen robot doğrulamasını tamamlayın.').max(4096),
 });
 
+/** "Coming soon" on the home page: an e-mail address to tell about new products. */
+export const notifySchema = z.object({
+  email: emailSchema,
+  lang: z.enum(['tr', 'en']).default('tr'),
+  turnstileToken: z.string().min(1, 'Lütfen robot doğrulamasını tamamlayın.').max(4096),
+});
+
 // ---------------------------------------------------------------------------
 // Settings & admin
 // ---------------------------------------------------------------------------

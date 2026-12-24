@@ -2,7 +2,33 @@
    BINDEX — shop page (.sp) and contact page (.ct), after the 1920 px design
    ========================================================================== */
 
-/* ---- Shop ---- */
+/* ---- Shop: list of products (.sl) ---- */
+.sl{max-width:1240px;margin:0 auto;padding:clamp(24px, 3vw, 44px) 20px clamp(56px, 6vw, 96px)}
+.sl h1{margin-bottom:clamp(20px, 2.4vw, 36px);text-align:center;font-size:clamp(26px, 2.2vw, 34px);font-weight:400;line-height:1.2}
+.sl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.sl-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:32px;background:#FFF;box-shadow:0 0 0 1px rgba(20,35,50,.12),0 30px 50px -36px rgba(20,25,40,.5);transition:box-shadow .5s,transform .6s var(--ease)}
+.sl-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(20,35,50,.2),0 40px 56px -34px rgba(20,25,40,.6)}
+.sl-card picture{display:block;overflow:hidden;background:#E2E0E9}
+.sl-card img{display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s var(--ease)}
+.sl-card:hover img{transform:scale(1.035)}
+.sl-card__text{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:24px 26px 26px;font-size:14px;line-height:1.6;color:var(--muted)}
+.sl-card h2{margin-bottom:6px;font-size:25px;font-weight:400;line-height:1.2;color:var(--ink)}
+.sl-card h2 a{color:inherit}
+.sl-card h2 a::after{content:'';position:absolute;inset:0;border-radius:32px} /* the whole card is the link */
+.sl-card h2 a:focus-visible{outline:0}
+.sl-card:focus-within{outline:2px solid var(--ink);outline-offset:4px}
+.sl-card__price{min-height:1.6em;margin:14px 0 18px;font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.sl-card .bx-btn{margin-top:auto}
+@media (min-width: 800px){
+  .sl-card:only-child{grid-column:1 / -1;display:grid;grid-template-columns:auto minmax(280px,1fr)}
+  .sl-card:only-child img{width:auto;height:clamp(300px, min(60vh, 42vw), 520px)}
+  .sl-card:only-child .sl-card__text{justify-content:center;padding:32px clamp(32px, 4.5vw, 64px);font-size:16px}
+  .sl-card:only-child h2{margin-bottom:12px;font-size:clamp(34px, 3.6vw, 48px)}
+  .sl-card:only-child .sl-card__price{margin:20px 0 24px;font-size:26px}
+  .sl-card:only-child .bx-btn{margin-top:0;padding:0 40px}
+}
+
+/* ---- Shop: product page (.sp) ---- */
 .sp{max-width:1400px;margin:0 auto;padding:16px clamp(20px, 3.4vw, 60px) clamp(56px, 6vw, 96px)}
 .sp-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px, 31vw, 460px);gap:clamp(24px, 3vw, 48px)}
 
@@ -24,6 +50,8 @@
 .sp-buy{display:flex;flex-direction:column;gap:14px;min-width:0}
 .sp-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 16px;padding:0 4px 1px}
 .sp-head h1{font-size:23px;font-weight:400;line-height:1.25;letter-spacing:.01em}
+.sp-crumbs{grid-column:1 / -1;margin-bottom:3px;font-size:12px;line-height:1.4;color:var(--muted)}
+.sp-crumbs a:hover{color:var(--ink)}
 .sp-price{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sp-status{grid-column:1 / -1;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .sp-status[data-state=soldout]{color:#B3261E}

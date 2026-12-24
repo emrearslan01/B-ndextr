@@ -1,7 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CUSTOM_NAME_MAX } from '@bindex/shared';
-import { DEFAULT_SELECTION, PULLS } from '../scripts/config';
 import { html, langKey, type Lang } from '../lib/content';
 
 interface Props {
@@ -11,151 +9,55 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const k = (key: string): string => langKey(lang, key);
 
-// The first picture fills the stage on arrival. max = widest file (scripts/shop-photos.mjs).
-const photos = [
-  { img: 'cover', max: 1024, tr: 'Siyah BINDEX, önden ve fermuar tarafından', en: 'Black BINDEX from the front and from the zipper side' },
-  { img: 'open', max: 1600, tr: 'Açık BINDEX: solda kart sayfaları, sağda cepler', en: 'BINDEX open: card pages on the left, pockets on the right' },
-  { img: 'zipper', max: 1000, tr: 'BX logolu sarı çekecek ve metal fermuar', en: 'Yellow BX zipper pull and metal zipper' },
-  { img: 'pockets', max: 800, tr: 'Arka kapağın içindeki cepler ve kalem yuvası', en: 'Pockets and pencil holder inside the back cover' },
-  { img: 'leather', max: 1600, tr: 'Çapraz dokulu siyah kaplama ve dikiş, yakından', en: 'Cross-grain black cover and stitching, close up' },
-];
-const srcset = (img: string, max: number, type: string): string => [800, max].filter((w, i, all) => all.indexOf(w) === i).map((w) => `/assets/img/shop/${img}-${w}.${type} ${w}w`).join(', ');
-const stageSizes = '(max-width: 999px) 100vw, 760px';
-
-const dims = ['A', 'B', 'C'].map((letter) => ({ letter, value: k(`shop.dim${letter}.value`) }));
-
-// One icon per line of the list (24 × 24, drawn as lines), in the order of shop.spec1 … 8.
-const specs = [
-  'M12 3.500 21 8l-9 4.500L3 8l9-4.500ZM3.500 12 12 16.300 20.500 12M3.500 16 12 20.300 20.500 16', // sheets
-  'M5 3.500h14v17H5ZM8.500 7h7M8.500 7l1.500-1.500M8.500 7 10 8.500M15.500 7 14 5.500M15.500 7 14 8.500', // pocket with its width
-  'M7 3.500h10a1.500 1.500 0 0 1 1.500 1.500v14a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500ZM10 3.500a2 2 0 0 0 4 0M8.500 9h7v8.500h-7Z', // toploader
-  'M12 3 19.500 5.800v5.700c0 4.600-3.100 7.900-7.500 9.500-4.400-1.600-7.500-4.900-7.500-9.500V5.800Z', // shield
-  'M12 3.500c3.800 4.300 6 7.300 6 10.200a6 6 0 0 1-12 0c0-2.900 2.200-5.900 6-10.200ZM9 14a3 3 0 0 0 3 3', // drop
-  'M6 10.500h12a1.200 1.200 0 0 1 1.200 1.200v7.600a1.200 1.200 0 0 1-1.200 1.200H6a1.200 1.200 0 0 1-1.200-1.200v-7.600A1.200 1.200 0 0 1 6 10.500ZM8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2', // lock
-  'M20.500 4v16h-9V4ZM3 12h11M10.500 8.500 14 12l-3.500 3.500', // card going in from the side
-  'M4 20 14.500 9.500M7 17c-1-6 3-12 13-13 .5 9-5 14-11 13.200M11 13h5', // leaf
-].map((icon, i) => ({ icon, key: k(`shop.spec${i + 1}`) }));
-
-const promises = [
-  { icon: 'M4 9.500h11a5 5 0 0 1 0 10H8M4 9.500l4.500-4.500M4 9.500 8.500 14', href: '/yasal/iade-ve-degisim', tr: 'İade koşulları', en: 'Return terms' },
-  { icon: 'M2.500 6h12v10.500h-12ZM14.500 9.500h3.700l3.300 3.700v3.300h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17.500 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z', href: '/siparis-takip', tr: 'Sipariş takibi', en: 'Track an order' },
-  { icon: 'M12 3 19.500 5.800v5.700c0 4.600-3.100 7.900-7.500 9.500-4.400-1.600-7.500-4.900-7.500-9.500V5.800ZM8.700 12l2.400 2.400 4.400-4.600', href: '/sss', tr: 'Sık sorulanlar', en: 'Questions and answers' },
+// One entry per product. The first one alone gets a wide card, from two on they stand side by side.
+// facts: site texts shown under the name.
+const products = [
+  {
+    href: en ? '/en/shop/binder' : '/magaza/binder',
+    img: 'cover',
+    max: 1024,
+    alt: en ? 'Black BINDEX binder from the front and from the side' : 'Siyah BINDEX binder, önden ve yandan',
+    name: k('shop.binder.name'),
+    facts: [[k('shop.capacity.number'), k('shop.capacity.unit')], [k('shop.capacity.detail')]],
+  },
 ];
 ---
 <Base
   lang={lang}
   title={en ? 'Shop | BINDEX' : 'Mağaza | BINDEX'}
-  description={en ? 'See the BINDEX binder from every side, with its capacity and sizes, and order it online.' : 'BINDEX binder’ın fotoğrafları, kapasitesi ve ölçüleri. Online sipariş ver.'}
+  description={en ? 'All BINDEX products in one place.' : 'BINDEX ürünlerinin hepsi bir arada.'}
   path={en ? '/en/shop' : '/magaza'}
   alternate={en ? '/magaza' : '/en/shop'}
 >
 <Fragment slot="head"><link rel="stylesheet" href="/css/pages.css"></Fragment>
-<main id="main" class="sp">
-  <div class="sp-top">
-    <section class="sp-gallery" aria-label={en ? 'Product photos' : 'Ürün fotoğrafları'} data-gallery>
-      <div class="sp-stage" tabindex="0" role="group" aria-label={en ? 'Photos, scroll sideways' : 'Fotoğraflar, yana kaydır'} data-gallery-stage>
-        {photos.map((p, i) => (
-          <picture>
-            <source type="image/avif" srcset={srcset(p.img, p.max, 'avif')} sizes={stageSizes} />
-            <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={srcset(p.img, p.max, 'webp')} sizes={stageSizes} width="800" height="600" alt={en ? p.en : p.tr} decoding="async" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? undefined : 'high'} />
-          </picture>
-        ))}
-      </div>
-      <div class="sp-thumbs">
-        {photos.map((p, i) => (
-          <button type="button" aria-label={en ? `Photo ${i + 1}: ${p.en}` : `Fotoğraf ${i + 1}: ${p.tr}`} aria-current={i === 0 ? 'true' : 'false'} data-gallery-thumb>
-            <picture><source type="image/avif" srcset={`/assets/img/shop/${p.img}-240.avif`} /><img src={`/assets/img/shop/${p.img}-240.webp`} width="240" height="180" alt="" decoding="async" /></picture>
-          </button>
-        ))}
-      </div>
-    </section>
-
-    <section id="shop-buy" class="sp-buy" aria-labelledby="sp-title">
-      <div class="sp-head">
-        <h1 id="sp-title" data-content={k('shop.title')} set:html={html(k('shop.title'))} />
-        <p class="sp-price" data-offer-price></p>
-        <p class="sp-status" data-offer-status aria-live="polite">{en ? 'Loading price…' : 'Fiyat yükleniyor…'}</p>
-      </div>
-
-      <div class="sp-cap">
-        <p class="sp-cap__label" data-content={k('shop.capacity.label')} set:html={html(k('shop.capacity.label'))} />
-        <p class="sp-cap__number"><b data-content={k('shop.capacity.number')} set:html={html(k('shop.capacity.number'))} /> <span data-content={k('shop.capacity.unit')} set:html={html(k('shop.capacity.unit'))} /></p>
-        <p class="sp-cap__detail" data-content={k('shop.capacity.detail')} set:html={html(k('shop.capacity.detail'))} />
-        <svg class="sp-cap__cards" viewBox="0 0 150 120" aria-hidden="true">
-          {[-26, -9, 8, 25].map((turn, i) => (
-            <g style={`--turn:${turn}deg;--i:${i}`}><rect x="50" y="22" width="50" height="70" rx="5" /><rect x="54.500" y="26.500" width="41" height="61" rx="2.500" /><path d="M75 47 84 57 75 67 66 57Z" /></g>
-          ))}
-        </svg>
-      </div>
-
-      <ul class="sp-specs">
-        {specs.map((s) => (
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d={s.icon} /></svg><span data-content={s.key} set:html={html(s.key)} /></li>
-        ))}
-      </ul>
-
-      <div class="sp-options">
-        <fieldset>
-          <legend>{en ? 'Zipper' : 'Fermuar'}: <b data-pull-name>{en ? PULLS[0]!.nameEn : PULLS[0]!.name}</b></legend>
-          <div class="sp-pulls">
-            {PULLS.map((p) => (
-              <label style={`--chip:${p.swatch}`} title={en ? p.nameEn : p.name}><input type="radio" name="pull" value={p.id} checked={p.id === DEFAULT_SELECTION.pull} aria-label={en ? `${p.nameEn} zipper pull` : `${p.name} çekecek`} /><i></i></label>
-            ))}
-          </div>
-        </fieldset>
-        <div class="sp-name">
-          <label for="sp-name">{en ? 'Name / number' : 'İsim / numara'} <span>({en ? 'optional' : 'isteğe bağlı'})</span></label>
-          <input id="sp-name" type="text" maxlength={CUSTOM_NAME_MAX} placeholder={en ? 'YOUR NAME' : 'İSMİN'} autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" data-name />
-          <span class="sp-name__count" aria-hidden="true" data-name-count>0 / {CUSTOM_NAME_MAX}</span>
+<main id="main" class="sl">
+  <h1 data-content={k('shop.list.title')} set:html={html(k('shop.list.title'))} />
+  <ul class="sl-list">
+    {products.map((p) => (
+      <li class="sl-card">
+        <picture>
+          <source type="image/avif" srcset={`/assets/img/shop/${p.img}-800.avif 800w, /assets/img/shop/${p.img}-${p.max}.avif ${p.max}w`} sizes="(max-width: 799px) 100vw, 720px" />
+          <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={`/assets/img/shop/${p.img}-800.webp 800w, /assets/img/shop/${p.img}-${p.max}.webp ${p.max}w`} sizes="(max-width: 799px) 100vw, 720px" width="800" height="600" alt={p.alt} decoding="async" />
+        </picture>
+        <div class="sl-card__text">
+          <h2><a href={p.href} data-content={p.name} set:html={html(p.name)} /></h2>
+          {p.facts.map((line) => <p>{line.map((key, i) => <>{i > 0 && ' '}<span data-content={key} set:html={html(key)} /></>)}</p>)}
+          <p class="sl-card__price" data-list-price></p>
+          <span class="bx-btn bx-btn--accent" aria-hidden="true">{en ? 'View' : 'İncele'}</span>
         </div>
-      </div>
-
-      <div class="sp-offer" data-offer>
-        <div class="sp-qty" role="group" aria-label={en ? 'Quantity' : 'Adet'}>
-          <button type="button" data-qty-step="-1" disabled aria-label={en ? 'Decrease quantity' : 'Adedi azalt'}>−</button>
-          <span data-qty-value aria-live="polite">1</span>
-          <button type="button" data-qty-step="1" disabled aria-label={en ? 'Increase quantity' : 'Adedi artır'}>+</button>
-        </div>
-        <button type="button" class="bx-btn bx-btn--accent" data-offer-add disabled>{en ? 'Add to cart' : 'Sepete ekle'}</button>
-      </div>
-    </section>
-  </div>
-
-  <section class="sp-size" aria-labelledby="sp-size-title">
-    <div class="sp-size__text">
-      <h2 id="sp-size-title" data-content={k('shop.sizes.title')} set:html={html(k('shop.sizes.title'))} />
-      <p data-content={k('shop.sizes.text')} set:html={html(k('shop.sizes.text'))} />
-    </div>
-    <div class="sp-draw">
-      {[{ side: 'front', w: 937, across: dims[1]!, tr: 'Önden görünüş', en: 'Front view' }, { side: 'side', w: 161, across: dims[2]!, tr: 'Yandan görünüş', en: 'Side view' }].map((v) => (
-        <figure class={`sp-view sp-view--${v.side}`}>
-          {v.side === 'front' && <p class="sp-line sp-line--up"><i>A</i><span data-content={dims[0]!.value} set:html={html(dims[0]!.value)} /></p>}
-          <picture><source type="image/avif" srcset={`/assets/img/shop/size-${v.side}.avif`} /><img src={`/assets/img/shop/size-${v.side}.webp`} width={v.w} height="1000" loading="lazy" decoding="async" alt={en ? v.en : v.tr} /></picture>
-          <p class="sp-line"><i>{v.across.letter}</i><span data-content={v.across.value} set:html={html(v.across.value)} /></p>
-        </figure>
-      ))}
-    </div>
-  </section>
-
-  <ul class="sp-promises">
-    {promises.map((p, i) => (
-      <li>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.icon} /></svg>
-        <h2 data-content={k(`shop.promise${i + 1}.title`)} set:html={html(k(`shop.promise${i + 1}.title`))} />
-        <p data-content={k(`shop.promise${i + 1}.text`)} set:html={html(k(`shop.promise${i + 1}.text`))} />
-        <a href={p.href}>{en ? p.en : p.tr} ›</a>
       </li>
     ))}
   </ul>
 </main>
 
 <script>
-  import { initGallery } from '../scripts/shop/gallery';
-  import { initProductOffer } from '../scripts/shop/offer';
-  import { initOptions } from '../scripts/shop/options';
-  initGallery(document.querySelector<HTMLElement>('[data-gallery]')!);
-  const buy = document.querySelector<HTMLElement>('#shop-buy')!;
-  initProductOffer(buy);
-  initOptions(buy); // after the offer, which listens to the colour
+  import { formatKurus } from '@bindex/shared';
+  import { getProducts } from '../scripts/shop/api';
+  // The catalogue holds one product for now, the binder. Without prices the cards still lead to their pages.
+  getProducts()
+    .then(({ product }) => {
+      document.querySelector<HTMLElement>('[data-list-price]')!.textContent = formatKurus(product.minPriceKurus);
+    })
+    .catch(() => {});
 </script>
 </Base>

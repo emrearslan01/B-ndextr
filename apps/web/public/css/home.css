@@ -127,7 +127,7 @@
 @media (min-width: 1100px){.hm-buy{align-self:stretch;justify-content:center;gap:clamp(12px, 2.6vh, 24px);padding-bottom:44px}}
 @media (max-width: 1099px){
   .hm-comb__track{--k:calc(84cqw / 1920)}
-  .hm-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"lead lead" "view view" "buy buy" "feat feat";gap:12px 20px;min-height:0;padding-left:24px;padding-bottom:120px}
+  .hm-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"lead lead" "view view" "buy buy" "feat feat";gap:12px 20px;min-height:0;padding-left:24px;padding-bottom:56px}
   .hm-pick__lead{justify-self:center;margin-bottom:0;font-size:clamp(15px, 4.9vw, 28px)}
   .bx3-stage{min-height:clamp(340px, calc(100vh - 480px), 620px)}
   .hm-buy{justify-self:center;width:100%;max-width:440px}
@@ -150,3 +150,40 @@
   .nm__input{scroll-margin-bottom:24px}
 }
 @media (max-width: 759px) and (max-height: 520px){.bx3-stage{min-height:280px}}
+
+/* ---- Coming soon: misty band with the "tell me" field, and the products to come on a line ---- */
+.sn{position:relative;padding:clamp(24px, 4vw, 64px) 0 clamp(84px, 7vw, 120px)}
+.sn-band{position:relative;display:grid;align-items:center;justify-items:center;min-height:clamp(320px, 27vw, 500px);overflow:hidden;background:#E6E6EB}
+.sn-band picture{position:absolute;inset:0;display:block}
+.sn-band img{width:100%;height:100%;object-fit:cover;object-position:62% 60%}
+.sn-text{position:relative;width:100%;max-width:640px;padding:44px 20px;text-align:center;color:#111}
+.sn-text h2{font:300 clamp(32px, 4.2vw, 68px)/1.1 Inter,var(--font);letter-spacing:.1em;margin-right:-.1em}
+.sn-text>p{margin-top:clamp(12px, 1.2vw, 20px);font-size:clamp(15px, 1.15vw, 18px);line-height:1.65;white-space:pre-line}
+.sn-btn{min-height:46px;padding:0 30px;border:0;border-radius:0;background:#111;color:#fff;font:600 12px/1 Inter,var(--font);letter-spacing:.24em;white-space:nowrap;cursor:pointer;transition:background .25s}
+.sn-btn:hover{background:#33373C}
+.sn-text>.sn-btn{margin-top:clamp(18px, 1.9vw, 30px)}
+.sn-form{max-width:480px;margin:clamp(18px, 1.9vw, 30px) auto 0}
+.sn-form[hidden],.sn-btn[hidden],.sn-ok[hidden]{display:none}
+.sn-row{display:flex;border:1px solid #111;background:rgba(255,255,255,.86)}
+.sn-row input{flex:1 1 auto;min-width:0;height:46px;padding:0 16px;border:0;border-radius:0;background:none;color:#111;font:400 16px/1 Inter,var(--font)}
+.sn-row input::placeholder{color:#5B6168;opacity:1}
+.sn-row:has(input[aria-invalid="true"]){border-color:#B3261E}
+.sn-msg:not(:empty){margin-top:10px;font-size:14px;font-weight:600;color:#A3211A}
+.sn-note{margin-top:10px;font-size:12.5px;line-height:1.5;color:#3A4046}
+.sn-note a{text-decoration:underline;text-underline-offset:3px}
+.sn-form [data-turnstile]{display:flex;justify-content:center;margin-top:12px}
+.sn-text>.sn-ok{margin-top:26px;font-weight:600;outline:0}
+
+/* Labels take turns above and below the line. */
+.sn-line{--dot:clamp(14px, 1.5vw, 22px);position:relative;display:grid;grid-template-columns:repeat(5,1fr);max-width:1080px;margin:clamp(64px, 7vw, 116px) auto 0;padding:0 clamp(8px, 2vw, 32px);list-style:none}
+.sn-line::before{content:"";position:absolute;left:clamp(12px, 2vw, 24px);right:clamp(12px, 2vw, 24px);top:50%;height:2px;margin-top:-1px;background:#000;transform-origin:0 50%}
+.sn-line li{position:relative;height:var(--dot)}
+.sn-line li::before{content:"";position:absolute;left:50%;top:0;width:var(--dot);height:var(--dot);margin-left:calc(var(--dot) / -2);border-radius:50%;background:#000}
+.sn-line span{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);font-size:clamp(11.5px, 1.45vw, 21px);font-weight:700;font-style:italic;line-height:1.2;white-space:nowrap}
+.sn-line li:nth-child(even) span{bottom:auto;top:calc(100% + 12px)}
+@keyframes sn-name{from{opacity:0}to{opacity:1}}
+.is-waiting.sn-line::before,.is-waiting.sn-line li{opacity:0}
+.is-drawing.sn-line::before{animation:hm-line 1.6s linear backwards}
+.is-drawing.sn-line li::before{animation:hm-pop .6s ease-out calc(.16s + var(--i) * .32s) backwards}
+.is-drawing.sn-line span{animation:sn-name .6s ease-out calc(.3s + var(--i) * .32s) backwards}
+@media (max-width: 420px){.sn-row{flex-direction:column}.sn-row .sn-btn{width:100%}}

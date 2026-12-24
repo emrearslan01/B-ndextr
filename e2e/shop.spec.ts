@@ -22,7 +22,7 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   await page.goto('/');
   await expect(page.locator('#experience')).toBeAttached();
   await expect(page.locator('[data-offer-add]')).toHaveCount(0);
-  await page.goto('/magaza');
+  await page.goto('/magaza/binder');
   await page.getByRole('radio', { name: 'Mor çekecek' }).check();
   await page.getByLabel('İsim / numara').fill('ışıl');
   const add = page.locator('[data-offer-add]');
@@ -126,8 +126,39 @@ test('failed payment keeps the cart and offers a retry', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toContain('BDX-BLK-GLD');
 });
 
+test('coming soon: the products to come, and an address is taken once it is valid', async ({ page }) => {
+  await stubTurnstile(page);
+  await page.goto('/');
+  await expect(page.locator('.sn-line li')).toHaveCount(5);
+  await page.getByRole('button', { name: 'HABER VER' }).click();
+  const field = page.getByLabel('E-posta', { exact: true });
+  await field.fill('ayse');
+  await field.press('Enter');
+  await expect(page.locator('#notify-msg')).toContainText('Geçerli bir e-posta');
+  await field.fill('ayse@example.com');
+  await page.waitForTimeout(300); // the stubbed robot check
+  await field.press('Enter');
+  await expect(page.locator('[data-notify-ok]')).toBeVisible();
+});
+
+test('the shop link leads to the products, the binder card to its page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Mağaza' }).first().click();
+  await expect(page).toHaveURL(/\/magaza$/);
+  await expect(page.locator('.sl-card')).toHaveCount(1);
+  await expect(page.locator('[data-list-price]')).toHaveText(/₺[\d.]+,\d\d/);
+  await page.locator('.sl-card').click({ position: { x: 40, y: 40 } }); // the photo, not only the button
+  await expect(page).toHaveURL(/\/magaza\/binder$/);
+  await page.locator('.sp-crumbs a').click();
+  await expect(page).toHaveURL(/\/magaza$/);
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/\/en\/shop$/);
+  await page.getByRole('link', { name: 'Binder', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/shop\/binder$/);
+});
+
 test('shop page: the product goes into the cart and stays there, in both languages', async ({ page }) => {
-  await page.goto('/magaza');
+  await page.goto('/magaza/binder');
   await expect(page.locator('.sp-price')).toHaveText(/₺[\d.]+,\d\d/);
   await expect(page.locator('.sp-specs li')).toHaveCount(8);
   await expect(page.locator('.zip')).toHaveCount(0); // the 3D try-out stays on the landing page
@@ -146,13 +177,13 @@ test('shop page: the product goes into the cart and stays there, in both languag
   await page.reload();
   await expect(page.locator('[data-cart-count]').first()).toHaveText('2');
   await page.getByRole('link', { name: 'English' }).click();
-  await expect(page).toHaveURL(/\/en\/shop$/);
+  await expect(page).toHaveURL(/\/en\/shop\/binder$/);
   await page.getByRole('button', { name: /^Cart/ }).click();
   await expect(drawer).toContainText('Midnight Black · Red zipper pull');
 });
 
 test('shop page: every small photo brings its large one', async ({ page }) => {
-  await page.goto('/magaza');
+  await page.goto('/magaza/binder');
   const thumbs = page.locator('[data-gallery-thumb]');
   const large = page.locator('[data-gallery-stage] img');
   await expect(large.first()).toBeInViewport({ ratio: 0.5 });
@@ -166,7 +197,7 @@ test('shop page: every small photo brings its large one', async ({ page }) => {
 test('shop page: without prices nothing can be bought, and trying again works', async ({ page }) => {
   let down = true;
   await page.route('**/api/products', (route) => (down ? route.abort() : route.continue()));
-  await page.goto('/magaza');
+  await page.goto('/magaza/binder');
   await expect(page.locator('[data-offer-status]')).toContainText('Fiyat yüklenemedi');
   down = false;
   await page.getByRole('button', { name: 'Tekrar dene' }).click();
