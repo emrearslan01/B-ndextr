@@ -22,7 +22,7 @@ export const showcaseProducts: ProductsResponse = {
       stockMode: 'preorder',
       purchasable: true,
       availableQty: null,
-      preorderEtaText: null,
+      preorderEtaText: 'Siparişten sonra 3–4 hafta içinde',
     })),
   },
   shipping: { shippingFeeKurus: 0, freeShippingThresholdKurus: null },

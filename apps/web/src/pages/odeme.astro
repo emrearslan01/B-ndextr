@@ -16,7 +16,15 @@ import { SHOWCASE } from '../lib/showcase';
       Sepetin boş. <a class="bx-link-md" href="/magaza">Çekeceğini seç, BINDEX’ini oluştur ›</a>
     </div>
 
-    {SHOWCASE && <div class="bx-alert bx-alert--info" style="margin-bottom:32px">Siparişler çok yakında açılıyor. Bu sayfa şu an sipariş ve ödeme almaz; yazdığın bilgiler gönderilmez.</div>}
+    {SHOWCASE && (
+      <section class="bx-page--center" aria-labelledby="pay-title" data-pay-step hidden>
+        <p class="bx-page__lead">Ödenecek tutar</p>
+        <p class="bx-page__title" data-pay-total></p>
+        <h2 class="bx-page__lead" id="pay-title" tabindex="-1" style="margin:24px auto 0"><b>Kartla ödeme çok yakında açılıyor.</b></h2>
+        <p class="bx-page__lead" style="margin:8px auto 28px">Kart bilgilerini lisanslı ödeme kuruluşunun güvenli sayfasında gireceksin. Şu an sipariş alınmadı, ücret çekilmedi ve yazdığın bilgiler gönderilmedi.</p>
+        <button type="button" class="bx-btn bx-btn--accent" data-pay-back>Bilgilerime dön</button>
+      </section>
+    )}
 
     <div class="bx-checkout" data-checkout>
       <form class="bx-form" id="checkout-form" novalidate>
@@ -88,8 +96,8 @@ import { SHOWCASE } from '../lib/showcase';
           <p class="bx-error" id="err-turnstileToken" aria-live="polite"></p>
         </div>
 
-        <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit disabled>{SHOWCASE ? 'Ödeme çok yakında' : 'Ödemeye geç'}</button>
-        <p class="bx-help">Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır. Kart bilgilerin bize ulaşmaz.</p>
+        <button type="submit" class="bx-btn bx-btn--accent bx-btn--block" data-submit disabled>Ödemeye geç</button>
+        <p class="bx-help">Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır. Kart bilgilerin bize ulaşmaz.{SHOWCASE && ' Kartla ödeme çok yakında açılıyor; şu an sipariş alınmaz ve yazdığın bilgiler gönderilmez.'}</p>
       </form>
 
       <aside class="bx-checkout__summary" aria-labelledby="summary-title">

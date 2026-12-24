@@ -260,7 +260,7 @@ export function initCheckout(): void {
   let turnstile: TurnstileWidget | null = null;
   let busy = false;
   const refreshSubmit = (): void => {
-    submit.disabled = SHOWCASE || busy || !quote;
+    submit.disabled = busy || !quote;
   };
 
   const loadQuote = async (): Promise<void> => {
@@ -311,7 +311,27 @@ export function initCheckout(): void {
     else void loadQuote();
   });
 
-  if (SHOWCASE) return; // no orders yet: what is typed stays on the page
+  if (SHOWCASE) {
+    // No orders yet: what is typed stays on the page, and the payment screen says so.
+    const step = $<HTMLElement>('[data-pay-step]')!;
+    const show = (paying: boolean): void => {
+      step.hidden = !paying;
+      $('[data-checkout]')!.hidden = paying;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!quote) return;
+      clearErrors(form);
+      const parsed = checkoutSchema.safeParse(collect(form, readCart(), 'none'));
+      if (!parsed.success) return showErrors(form, fieldErrors(parsed.error));
+      $('[data-pay-total]')!.textContent = formatKurus(quote.totalKurus);
+      show(true);
+      $('#pay-title')!.focus({ preventScroll: true });
+    });
+    $('[data-pay-back]')!.addEventListener('click', () => show(false));
+    return;
+  }
 
   const tsBox = $<HTMLElement>('[data-turnstile]', form)!;
   mountTurnstile(tsBox, 'checkout', (token) => {
