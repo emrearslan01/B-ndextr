@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { MARK } from '../lib/brand';
 import { html, langKey, type Lang } from '../lib/content';
 
 interface Props {
@@ -10,7 +11,6 @@ const en = lang === 'en';
 const k = (key: string): string => langKey(lang, key);
 
 // One entry per product; the rest of the four blocks say "coming soon".
-// facts: site texts shown under the name.
 const products = [
   {
     href: en ? '/en/shop/binder' : '/magaza/binder',
@@ -18,7 +18,6 @@ const products = [
     max: 1024,
     alt: en ? 'Black BINDEX binder from the front and from the side' : 'Siyah BINDEX binder, önden ve yandan',
     name: k('shop.binder.name'),
-    facts: [[k('shop.capacity.number'), k('shop.capacity.unit')], [k('shop.capacity.detail')]],
   },
 ];
 const soon = Array.from({ length: Math.max(0, 4 - products.length) });
@@ -42,14 +41,13 @@ const soon = Array.from({ length: Math.max(0, 4 - products.length) });
         </picture>
         <div class="sl-card__text">
           <h2><a href={p.href} data-content={p.name} set:html={html(p.name)} /></h2>
-          {p.facts.map((line) => <p>{line.map((key, i) => <>{i > 0 && ' '}<span data-content={key} set:html={html(key)} /></>)}</p>)}
           <span class="bx-btn bx-btn--accent" aria-hidden="true">{en ? 'View' : 'İncele'}</span>
         </div>
       </li>
     ))}
     {soon.map(() => (
       <li class="sl-card sl-card--soon">
-        <img src="/assets/img/soon-2000.webp" width="2000" height="760" alt="" decoding="async" />
+        <svg viewBox={MARK.viewBox} aria-hidden="true"><path fill-rule="evenodd" d={MARK.d} /></svg>
         <p data-content={k('soon.title')} set:html={html(k('soon.title'))} />
       </li>
     ))}
