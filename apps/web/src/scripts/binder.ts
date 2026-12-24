@@ -313,13 +313,14 @@ export async function createBinder(T: Three) {
   name.mesh.position.set(-(W - 0.32 - NAME.width / 2), -1.64 - NAME.baseline + NAME.height / 2, -BOARD - 0.003); name.mesh.rotation.y = Math.PI; front.add(name.mesh);
 
   // ---- the logos: BX on the front, BINDEX low on the back and inside the front cover
+  const CENTRE = 1.63; // between the middle of the stitched panel and that of the whole closed binder with its spine
   const print = (cover: Three, logo: Logo, width: number, x: number, y: number, z: number) => {
     const m = pressed(T, logo, width); m.position.set(x, y, z); if (z < 0) m.rotation.y = Math.PI; cover.add(m);
   };
   await breathe();
-  print(front, MARK, 0.62, -W / 2 - 0.05, 0, -BOARD - 0.003);
+  print(front, MARK, 0.62, -CENTRE, 0, -BOARD - 0.003);
   await breathe();
-  print(rear, WORDMARK, 1.18, W / 2 + 0.05, -1.55, -BOARD - 0.003);
+  print(rear, WORDMARK, 1.18, CENTRE, -1.55, -BOARD - 0.003);
   await breathe();
   print(front, WORDMARK, 0.92, -mid, -1.5, LINER + 0.003);
 

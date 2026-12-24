@@ -128,7 +128,7 @@ const promises = [
       {[{ side: 'front', w: 940, across: dims[1]!, tr: 'Önden görünüş', en: 'Front view' }, { side: 'side', w: 161, across: dims[2]!, tr: 'Yandan görünüş', en: 'Side view' }].map((v) => (
         <figure class={`sp-view sp-view--${v.side}`}>
           {v.side === 'front' && <p class="sp-line sp-line--up"><i>A</i><span data-content={dims[0]!.value} set:html={html(dims[0]!.value)} /></p>}
-          <picture><source type="image/avif" srcset={`/assets/img/shop/binder-${v.side}.avif`} /><img src={`/assets/img/shop/binder-${v.side}.webp`} width={v.w} height="1000" loading="lazy" decoding="async" alt={en ? v.en : v.tr} /></picture>
+          <picture><source type="image/avif" srcset={`/assets/img/shop/flat-${v.side}.avif`} /><img src={`/assets/img/shop/flat-${v.side}.webp`} width={v.w} height="1000" loading="lazy" decoding="async" alt={en ? v.en : v.tr} /></picture>
           <p class="sp-line"><i>{v.across.letter}</i><span data-content={v.across.value} set:html={html(v.across.value)} /></p>
         </figure>
       ))}

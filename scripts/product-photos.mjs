@@ -14,6 +14,21 @@ const PHOTOS = {
   pulls: [40, 250, 40, 253],
 };
 
+// The originals have the logo in the middle of the cover without the spine; on the site it sits in the middle of the binder.
+// box: the logo with some leather around it, by: how far it moves, from: where plain leather for the old place comes from (up or down).
+const CENTRED = {
+  front: { box: [494, 466, 192, 114], by: [-34, 0], from: 124 },
+  back: { box: [546, 866, 304, 86], by: [24, 1], from: -96 },
+};
+async function original(name) {
+  const file = `design/${name}.webp`, move = CENTRED[name];
+  if (!move) return file;
+  const { box: [left, top, width, height], by: [dx, dy], from } = move;
+  const soft = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><filter id="b"><feGaussianBlur stdDeviation="3"/></filter><rect x="8" y="8" width="${width - 16}" height="${height - 16}" fill="#fff" filter="url(#b)"/></svg>`);
+  const piece = async (y) => sharp(await sharp(file).extract({ left, top: y, width, height }).ensureAlpha().png().toBuffer()).composite([{ input: soft, blend: 'dest-in' }]).png().toBuffer();
+  return sharp(file).composite([{ input: await piece(top + from), left, top }, { input: await piece(top), left: left + dx, top: top + dy }]).png().toBuffer();
+}
+
 /** Continues the background of a photo beyond its edges, blurred so that no lines show. */
 async function widen(file, [left, top, right, bottom]) {
   const photo = await sharp(file).removeAlpha().png().toBuffer();
@@ -34,12 +49,12 @@ const save = (img, path, resize, quality) => Promise.all([
 
 await mkdir(`${OUT}/shop`, { recursive: true });
 for (const [name, sides] of Object.entries(PHOTOS)) {
-  const img = await widen(`design/${name}.webp`, sides);
+  const img = await widen(await original(name), sides);
   for (const width of [240, 800, 1440]) await save(img, `${OUT}/shop/${name}-${width}`, { width, height: (width * 3) / 4, fit: 'cover' }, 84);
 }
 // cart and checkout: a square with the front cover
-await sharp('design/front.webp').extract({ left: 90, top: 0, width: 890, height: 1060 }).resize(320, 320, { fit: 'cover' }).webp({ quality: 84 }).toFile(`${OUT}/binder-320.webp`);
+await sharp(await original('front')).extract({ left: 90, top: 0, width: 890, height: 1060 }).resize(320, 320, { fit: 'cover' }).webp({ quality: 84 }).toFile(`${OUT}/binder-320.webp`);
 // link previews: 1200 × 630
-const card = await widen('design/front.webp', [330, 0, 330, 21]);
+const card = await widen(await original('front'), [330, 0, 330, 21]);
 await card.resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 86, mozjpeg: true }).toFile(`${OUT}/og-binder.jpg`);
 console.log('Photos written to', OUT);

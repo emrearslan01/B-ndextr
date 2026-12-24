@@ -9,7 +9,7 @@ const PUBLIC = 'apps/web/public';
 const OUT = process.argv[2] ?? `${PUBLIC}/assets/img/shop`;
 
 // Straight on, transparent and cut to the outline.
-const FLAT = { 'binder-front': { yaw: 0 }, 'binder-side': { yaw: -Math.PI / 2 } };
+const FLAT = { 'flat-front': { yaw: 0 }, 'flat-side': { yaw: -Math.PI / 2 } };
 
 const scene = `
 import { SIZE, createBinder } from './apps/web/src/scripts/binder.ts';
