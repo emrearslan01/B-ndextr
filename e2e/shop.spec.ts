@@ -146,7 +146,7 @@ test('the shop link leads to the products, the binder card to its page', async (
   await page.getByRole('link', { name: 'Mağaza' }).first().click();
   await expect(page).toHaveURL(/\/magaza$/);
   await expect(page.locator('.sl-card')).toHaveCount(4);
-  await expect(page.locator('.sl-card--soon')).toHaveText(['ÇOK YAKINDA', 'ÇOK YAKINDA', 'ÇOK YAKINDA']);
+  await expect(page.locator('.sl-card--soon')).toHaveText(['Çok yakında', 'Çok yakında', 'Çok yakında']);
   await expect(page.locator('.sl')).not.toContainText('₺');
   await page.locator('.sl-card').first().click({ position: { x: 40, y: 40 } }); // the photo, not only the button
   await expect(page).toHaveURL(/\/magaza\/binder$/);
@@ -154,7 +154,7 @@ test('the shop link leads to the products, the binder card to its page', async (
   await expect(page).toHaveURL(/\/magaza$/);
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/shop$/);
-  await page.getByRole('link', { name: 'Binders', exact: true }).click();
+  await page.getByRole('link', { name: 'BINDEX Standard', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/shop\/binder$/);
 });
 
