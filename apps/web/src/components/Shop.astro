@@ -22,7 +22,7 @@ const photos = [
 const srcset = (img: string, max: number, type: string): string => [800, max].filter((w, i, all) => all.indexOf(w) === i).map((w) => `/assets/img/shop/${img}-${w}.${type} ${w}w`).join(', ');
 const stageSizes = '(max-width: 999px) 100vw, 760px';
 
-const dims = ['A', 'B', 'C'].map((letter) => ({ letter, label: k(`shop.dim${letter}.label`), value: k(`shop.dim${letter}.value`) }));
+const dims = ['A', 'B', 'C'].map((letter) => ({ letter, value: k(`shop.dim${letter}.value`) }));
 
 // One icon per line of the list (24 × 24, drawn as lines), in the order of shop.spec1 … 8.
 const specs = [
@@ -87,12 +87,6 @@ const promises = [
           ))}
         </svg>
       </div>
-
-      <dl class="sp-dims">
-        {dims.map((d) => (
-          <div><dt><i aria-hidden="true">{d.letter}</i><span data-content={d.label} set:html={html(d.label)} /></dt><dd data-content={d.value} set:html={html(d.value)} /></div>
-        ))}
-      </dl>
 
       <ul class="sp-specs">
         {specs.map((s) => (
