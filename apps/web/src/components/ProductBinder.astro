@@ -84,11 +84,6 @@ const promises = [
         <p class="sp-cap__label" data-content={k('shop.capacity.label')} set:html={html(k('shop.capacity.label'))} />
         <p class="sp-cap__number"><b data-content={k('shop.capacity.number')} set:html={html(k('shop.capacity.number'))} /> <span data-content={k('shop.capacity.unit')} set:html={html(k('shop.capacity.unit'))} /></p>
         <p class="sp-cap__detail" data-content={k('shop.capacity.detail')} set:html={html(k('shop.capacity.detail'))} />
-        <svg class="sp-cap__cards" viewBox="0 0 150 120" aria-hidden="true">
-          {[-26, -9, 8, 25].map((turn, i) => (
-            <g style={`--turn:${turn}deg;--i:${i}`}><rect x="50" y="22" width="50" height="70" rx="5" /><rect x="54.500" y="26.500" width="41" height="61" rx="2.500" /><path d="M75 47 84 57 75 67 66 57Z" /></g>
-          ))}
-        </svg>
       </div>
 
       <ul class="sp-specs">
