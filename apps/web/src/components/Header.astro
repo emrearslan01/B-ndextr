@@ -34,7 +34,7 @@ const root = en ? '/en' : '/';
       </button>
     )}
   </div>
-  <button type="button" class="nv-pull" aria-label={en ? 'Back to top' : 'Sayfanın başına dön'}>
+  <a href={root} class="nv-pull" draggable="false" aria-label={en ? 'To the top of the home page' : 'Ana sayfanın başına git'}>
     <svg viewBox="0 0 34 88" aria-hidden="true">
       <defs>
         <linearGradient id="nv-rubber" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FFE63C" /><stop offset="1" stop-color="#F2C80F" /></linearGradient>
@@ -48,5 +48,5 @@ const root = en ? '/en' : '/';
       </g>
       <rect x="13" y="6" width="8" height="14" rx="2.500" fill="#1B1C1E" stroke="#6A6D72" stroke-width=".7" />
     </svg>
-  </button>
+  </a>
 </header>

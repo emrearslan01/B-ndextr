@@ -1,6 +1,6 @@
-/** The pull on the zipper of the header: drag it anywhere along the zipper, the tag swings behind the hand and it slides home when let go; a click leads back to the top. */
+/** The pull on the zipper of the header: drag it anywhere along the zipper, the tag swings behind the hand and it slides home when let go; a click leads to the top of the home page. */
 export function initZipPull(): void {
-  const pull = document.querySelector<HTMLElement>('.nv-pull');
+  const pull = document.querySelector<HTMLAnchorElement>('.nv-pull');
   const tag = pull?.querySelector<SVGGElement>('.nv-pull__tag');
   const nav = pull?.closest<HTMLElement>('.bx-nav');
   if (!pull || !tag || !nav) return;
@@ -84,7 +84,9 @@ export function initZipPull(): void {
     if (e.pointerType === 'mouse' && grab === null) push(180);
   });
   pull.addEventListener('click', (e) => {
-    if (dragged && e.detail > 0) return; // detail 0: keyboard
+    if (dragged && e.detail > 0) return e.preventDefault(); // detail 0: keyboard
+    if (e.ctrlKey || e.metaKey || e.shiftKey || pull.pathname !== location.pathname) return; // the link does it
+    e.preventDefault(); // already on the home page
     push(260);
     scrollTo({ top: 0 }); // smooth unless the visitor wants less motion (style.css)
   });

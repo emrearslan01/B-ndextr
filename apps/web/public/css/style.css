@@ -80,8 +80,8 @@ input,button,select,textarea,code{font-family:inherit}
 .bx-nav__icon svg{width:20px;height:20px}
 .bx-nav__lang span{font-size:12px;font-weight:700}
 /* The bar ends in a zipper: black teeth between two bands of woven fabric. The yellow pull hangs
-   below the shop link, swings when the page opens, can be dragged along (it slides home when let go) and leads back to the
-   top of the page (scripts/zip-pull.ts). */
+   below the shop link, swings when the page opens, can be dragged along (it slides home when let go) and leads to the
+   top of the home page (scripts/zip-pull.ts). */
 .nv-zip{position:absolute;left:0;right:0;bottom:-11px;height:22px;background:url(/assets/img/zip-teeth.svg) 50% 0/12px 22px repeat-x;opacity:.78;pointer-events:none}
 .nv-pull{position:absolute;left:calc(max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px)) - 5px);top:44px;width:34px;height:88px;padding:0;border:0;background:none;transform:translateX(var(--x, 0));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .bx-nav .nv-pull:focus-visible{outline:2px solid #F2C80F;outline-offset:3px;border-radius:8px}

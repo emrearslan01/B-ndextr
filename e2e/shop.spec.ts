@@ -263,21 +263,28 @@ test('the zipper pull of the header can be dragged along the bar, stops at its e
   await expect(page).toHaveURL(/\/magaza$/);
 });
 
-test('a click on the zipper pull leads back to the top, letting go after a drag does not', async ({ page }) => {
+test('a click on the zipper pull leads to the top of the home page, letting go after a drag does not', async ({ page }) => {
   await page.goto('/magaza');
-  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
-  const from = await page.evaluate(() => scrollY); // less than 400 where the page is short
-  expect(from).toBeGreaterThan(50);
-  const pull = page.getByRole('button', { name: 'Sayfanın başına dön' });
+  const pull = page.getByRole('link', { name: 'Ana sayfanın başına git' });
   const at = (await pull.boundingBox())!;
   await page.mouse.move(at.x + 17, at.y + 60);
   await page.mouse.down();
   await page.mouse.move(at.x + 97, at.y + 60, { steps: 4 });
   await page.mouse.up();
   await page.waitForTimeout(300);
-  expect(await page.evaluate(() => scrollY)).toBe(from);
+  await expect(page).toHaveURL(/\/magaza$/);
+  await pull.click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+
+  // On the home page itself it scrolls up.
+  await page.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
   await pull.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+  await page.goto('/en/shop');
+  await page.getByRole('link', { name: 'To the top of the home page' }).click();
+  await expect(page).toHaveURL(/\/en$/);
 });
 
 test('the headline above the features changes every three seconds', async ({ page }) => {
