@@ -78,6 +78,14 @@ picture{display:contents}
 .bx-nav__shop svg{width:23px;height:23px}
 .bx-nav__icon svg{width:20px;height:20px}
 .bx-nav__lang span{font-size:12px;font-weight:700}
+/* The bar ends in a yellow zipper; its slider hangs below the shop link and swings when the page opens and under the mouse. */
+.nv-zip{position:absolute;left:0;right:0;bottom:-3px;height:6px;background:url(/assets/img/zip-teeth.svg) 50% 0/6px 6px repeat-x;pointer-events:none}
+.bx-nav__shop{position:relative}
+.bx-nav .nv-pull{position:absolute;left:3px;bottom:-44px;width:16px;height:42px;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(20,25,40,.22))}
+.nv-pull__tag{transform-origin:8px 7px;animation:nv-swing 2.4s ease-in-out .5s backwards}
+.bx-nav__shop:hover .nv-pull__tag{animation:nv-swing-again 1.8s ease-in-out}
+@keyframes nv-swing{0%{transform:rotate(38deg)}22%{transform:rotate(-24deg)}42%{transform:rotate(15deg)}60%{transform:rotate(-8deg)}78%{transform:rotate(4deg)}100%{transform:none}}
+@keyframes nv-swing-again{0%{transform:none}18%{transform:rotate(-22deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}100%{transform:none}}
 .bx-nav__logo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:44px}
 .bx-nav__logo svg{height:16px;width:auto;aspect-ratio:2400/344}
 @media (max-width: 759px){
