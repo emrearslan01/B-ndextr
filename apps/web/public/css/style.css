@@ -62,7 +62,12 @@ picture{display:contents}
 .bx-link-md{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:500;letter-spacing:0.01em}
 
 /* ---- Header ---- */
-.bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));background:var(--bar);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
+.bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
+/* the leather lets a little of the page through, darkened so the bar stays close to black */
+.bx-nav::before,.bx-footer::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);opacity:.75;pointer-events:none}
+.bx-footer::before{opacity:.91} /* only white behind it: the same tone as the header */
+/* Larger than the bar and cut to size: blur leaves a light rim at its own edges. */
+.bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(.38);backdrop-filter:blur(6px) saturate(1.9) brightness(.38);pointer-events:none}
 .bx-nav a,.bx-nav a:hover{color:var(--ice)}
 .bx-nav :focus-visible{outline-color:var(--ice)}
 .bx-nav__link{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:16px}
@@ -80,7 +85,7 @@ picture{display:contents}
 }
 
 /* ---- Footer ---- */
-.bx-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 40px;padding:16px clamp(14px, 2.6vw, 48px) calc(16px + env(safe-area-inset-bottom, 0px));background:var(--bar);color:var(--ice);font-size:13px;line-height:1.5}
+.bx-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 40px;padding:16px clamp(14px, 2.6vw, 48px) calc(16px + env(safe-area-inset-bottom, 0px));position:relative;isolation:isolate;color:var(--ice);font-size:13px;line-height:1.5}
 .bx-footer ul{display:flex;flex-wrap:wrap;gap:2px 20px}
 .bx-footer a{display:inline-flex;align-items:center;min-height:32px;color:#FFF}
 .bx-footer a:hover{color:#FFF;text-decoration:underline;text-underline-offset:4px}
