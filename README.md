@@ -31,6 +31,7 @@ cp .dev.vars.example .dev.vars        # lokal ayarlar (mock ödeme, console e-po
 pnpm db:migrate:local
 pnpm db:seed:local
 pnpm dev                              # build + wrangler dev → http://localhost:8787
+pnpm dev:node                         # wrangler engelliyse (Windows Akıllı Uygulama Denetimi): aynı site + API → http://localhost:4321
 ```
 
 - **Ödeme**: `PAYMENT_PROVIDER=mock` test ödeme sayfası açar, "Başarılı öde" / "Başarısız" seçilir. Sonuç, imzalı bir callback ile gelir.

@@ -11,6 +11,7 @@
   "scripts": {
     "build": "pnpm --filter @bindex/web build",
     "dev": "pnpm build && pnpm db:migrate:local && wrangler dev",
+    "dev:node": "pnpm build && node scripts/dev-node.mjs",
     "dev:web": "pnpm --filter @bindex/web dev",
     "deploy": "pnpm build && wrangler deploy",
     "typecheck": "pnpm -r typecheck",
@@ -24,6 +25,7 @@
     "db:seed:remote": "wrangler d1 execute DB --remote --file apps/api/seed/seed.sql",
     "images": "node scripts/optimize-images.mjs",
     "icons": "node scripts/make-icons.mjs",
+    "shop-photos": "node scripts/shop-photos.mjs",
     "shots": "node scripts/screenshots.mjs",
     "qr": "node scripts/make-qr.mjs"
   },
