@@ -151,28 +151,15 @@
 }
 @media (max-width: 759px) and (max-height: 520px){.bx3-stage{min-height:280px}}
 
-/* ---- Coming soon: misty band with the "tell me" field, and the products to come on a line ---- */
+/* ---- Coming soon: a lit doorway in the dark, and the products to come on a line ---- */
 .sn{position:relative;padding:clamp(24px, 4vw, 64px) 0 clamp(84px, 7vw, 120px)}
-.sn-band{position:relative;display:grid;align-items:center;justify-items:center;min-height:clamp(320px, 27vw, 500px);overflow:hidden;background:#E6E6EB}
+.sn-band{position:relative;display:grid;align-items:center;justify-items:center;min-height:clamp(320px, 27vw, 500px);overflow:hidden;background:#050505}
 .sn-band picture{position:absolute;inset:0;display:block}
-.sn-band img{width:100%;height:100%;object-fit:cover;object-position:62% 60%}
-.sn-text{position:relative;width:100%;max-width:640px;padding:44px 20px;text-align:center;color:#111}
+.sn-band img{width:100%;height:100%;object-fit:cover;object-position:36% 50%}
+.sn-text{position:relative;width:100%;max-width:640px;padding:44px 20px;text-align:center;color:#FFF}
 .sn-text h2{font:300 clamp(32px, 4.2vw, 68px)/1.1 Inter,var(--font);letter-spacing:.1em;margin-right:-.1em}
 .sn-text>p{margin-top:clamp(12px, 1.2vw, 20px);font-size:clamp(15px, 1.15vw, 18px);line-height:1.65;white-space:pre-line}
-.sn-btn{min-height:46px;padding:0 30px;border:0;border-radius:0;background:#111;color:#fff;font:600 12px/1 Inter,var(--font);letter-spacing:.24em;white-space:nowrap;cursor:pointer;transition:background .25s}
-.sn-btn:hover{background:#33373C}
-.sn-text>.sn-btn{margin-top:clamp(18px, 1.9vw, 30px)}
-.sn-form{max-width:480px;margin:clamp(18px, 1.9vw, 30px) auto 0}
-.sn-form[hidden],.sn-btn[hidden],.sn-ok[hidden]{display:none}
-.sn-row{display:flex;border:1px solid #111;background:rgba(255,255,255,.86)}
-.sn-row input{flex:1 1 auto;min-width:0;height:46px;padding:0 16px;border:0;border-radius:0;background:none;color:#111;font:400 16px/1 Inter,var(--font)}
-.sn-row input::placeholder{color:#5B6168;opacity:1}
-.sn-row:has(input[aria-invalid="true"]){border-color:#B3261E}
-.sn-msg:not(:empty){margin-top:10px;font-size:14px;font-weight:600;color:#A3211A}
-.sn-note{margin-top:10px;font-size:12.5px;line-height:1.5;color:#3A4046}
-.sn-note a{text-decoration:underline;text-underline-offset:3px}
-.sn-form [data-turnstile]{display:flex;justify-content:center;margin-top:12px}
-.sn-text>.sn-ok{margin-top:26px;font-weight:600;outline:0}
+.sn-text>.sn-phases{margin-top:clamp(16px, 1.7vw, 28px);font:300 clamp(14px, 1.05vw, 17px)/1.5 Inter,var(--font);letter-spacing:.08em;color:#D5D9DD}
 
 /* Three phases, parted by upright lines. Names take turns above and below the line. */
 .sn-line{--dot:clamp(14px, 1.5vw, 22px);position:relative;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;max-width:1120px;margin:clamp(116px, 11vw, 168px) auto clamp(28px, 3vw, 48px);padding:0 clamp(8px, 2vw, 32px);list-style:none}
@@ -190,7 +177,6 @@
 .is-drawing.sn-line li::before{animation:hm-pop .6s ease-out calc(.16s + var(--i) * .32s) backwards}
 .is-drawing.sn-line strong,.is-drawing.sn-line li::after{animation:sn-name .8s ease-out calc(var(--i) * .32s) backwards}
 .is-drawing.sn-line span{animation:sn-name .6s ease-out calc(.3s + var(--i) * .32s) backwards}
-@media (max-width: 420px){.sn-row{flex-direction:column}.sn-row .sn-btn{width:100%}}
 /* Phone: the line runs downwards, the phases stand below each other. */
 @media (max-width: 619px){
   .sn-line{grid-template-columns:auto;justify-content:center;margin:48px auto 0;--dot:16px}
@@ -204,4 +190,11 @@
   .sn-line li:not(:first-child):has(strong)::after{left:0;right:0;top:4px;bottom:auto;width:auto;height:1px}
   @keyframes sn-down{from{transform:scaleY(0)}to{transform:none}}
   .is-drawing.sn-line::before{animation-name:sn-down}
+}
+/* Phone: the doorway above, the text on the floor in front of it */
+@media (max-width: 759px){
+  .sn-band{align-items:start}
+  .sn-band picture{bottom:auto;height:556px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+  .sn-band img{object-position:28% 0}
+  .sn-text{padding:332px 20px 44px}
 }

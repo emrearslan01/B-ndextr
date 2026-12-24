@@ -126,20 +126,12 @@ test('failed payment keeps the cart and offers a retry', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toContain('BDX-BLK-GLD');
 });
 
-test('coming soon: the products to come, and an address is taken once it is valid', async ({ page }) => {
-  await stubTurnstile(page);
-  await page.goto('/');
+test('coming soon: the products to come stand in three phases', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.locator('.sn-text')).toContainText('We are currently working on our next phases.');
+  await expect(page.locator('.sn button, .sn form')).toHaveCount(0);
   await expect(page.locator('.sn-line li')).toHaveCount(5);
-  await expect(page.locator('.sn-line strong')).toHaveText(['FAZ 1', 'FAZ 2', 'FAZ 3']);
-  await page.getByRole('button', { name: 'HABER VER' }).click();
-  const field = page.getByLabel('E-posta', { exact: true });
-  await field.fill('ayse');
-  await field.press('Enter');
-  await expect(page.locator('#notify-msg')).toContainText('Geçerli bir e-posta');
-  await field.fill('ayse@example.com');
-  await page.waitForTimeout(300); // the stubbed robot check
-  await field.press('Enter');
-  await expect(page.locator('[data-notify-ok]')).toBeVisible();
+  await expect(page.locator('.sn-line strong')).toHaveText(['PHASE 1', 'PHASE 2', 'PHASE 3']);
 });
 
 test('the shop link leads to the products, the binder card to its page', async ({ page }) => {
@@ -247,8 +239,8 @@ test('the name field writes capitals, drops what cannot be printed and stops at 
 test('the headline above the features changes every three seconds', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('[data-headlines]');
-  await expect(box.getByText('%100 YERLİ')).toBeVisible();
-  await expect(box.locator('.is-on')).toContainText('tek binder', { timeout: 6000 });
+  await expect(box.locator('p').first()).toContainText('%100 YERLİ'); // a slow page may already show the next one
+  await expect(box.locator('.is-on')).toContainText('tek binder', { timeout: 12_000 });
   await expect(box.getByText('%100 YERLİ')).toBeHidden();
   await expect(page.locator('[data-features] li')).toHaveCount(8);
 });

@@ -21,7 +21,7 @@ import {
 } from '../services/admin';
 import { getSettings, saveSettings } from '../services/settings';
 import { adminContent, saveContent } from '../services/content';
-import { dashboardStats, ordersCsv, subscribersCsv } from '../services/dashboard';
+import { dashboardStats, ordersCsv } from '../services/dashboard';
 
 const idParam = z.uuid('Geçersiz sipariş kimliği.');
 const noteSchema = z.object({ note: z.string().trim().min(1, 'Not boş olamaz.').max(500, 'Not en fazla 500 karakter.') });
@@ -114,10 +114,6 @@ export const adminRoutes = new Hono<AppEnv>()
     const { status, page } = parseOrThrow(emailListSchema, c.req.query());
     return c.json(await listEmails(getDb(c.env.DB), status, page));
   })
-
-  .get('/subscribers.csv', async (c) =>
-    c.body(await subscribersCsv(c.env.DB), 200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="bindex-haber-listesi.csv"' }),
-  )
 
   .get('/messages', async (c) => {
     const { page, open } = parseOrThrow(messageListSchema, c.req.query());

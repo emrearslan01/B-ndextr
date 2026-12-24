@@ -11,7 +11,6 @@ import { checkoutRoutes, orderRoutes } from './routes/orders';
 import { paymentRoutes } from './routes/payments';
 import { adminRoutes } from './routes/admin';
 import { contactRoutes } from './routes/contact';
-import { notifyRoutes } from './routes/notify';
 import { serveSite } from './site';
 
 let configProblems: string[] | null = null;
@@ -54,7 +53,6 @@ export function createApp() {
   api.route('/payments', paymentRoutes);
   api.route('/admin', adminRoutes);
   api.route('/contact', contactRoutes);
-  api.route('/notify', notifyRoutes);
 
   app.route('/api', api);
 

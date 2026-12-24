@@ -271,13 +271,6 @@ export const contactMessages = sqliteTable('contact_messages', {
   createdAt: createdAt(),
 });
 
-/** People who asked to hear about new products ("coming soon" on the home page). createdAt is the time of consent. */
-export const subscribers = sqliteTable('subscribers', {
-  email: text('email').primaryKey(),
-  lang: text('lang').notNull().default('tr'),
-  createdAt: createdAt(),
-});
-
 /** Editable site texts (see packages/shared/src/content.ts). Missing keys fall back to the defaults. */
 export const siteContent = sqliteTable('site_content', {
   key: text('key').primaryKey(),

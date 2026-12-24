@@ -22,13 +22,6 @@
       "when": 1798068588325,
       "tag": "0002_custom_name",
       "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1798075785664,
-      "tag": "0003_subscribers",
-      "breakpoints": true
     }
   ]
 }

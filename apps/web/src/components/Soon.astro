@@ -1,5 +1,5 @@
 ---
-/** End of the home page: products to come. The button opens an e-mail field; addresses go to /api/notify. */
+/** End of the home page: products to come, in three phases. */
 import { html, langKey, type Lang } from '../lib/content';
 
 interface Props {
@@ -15,26 +15,15 @@ const items = [1, 2, 3, 4, 5].map((n) => ({ key: k(`soon.item${n}`), phase: n % 
 <section class="sn" aria-labelledby="h-soon">
   <div class="sn-band">
     <picture>
-      <source type="image/avif" srcset="/assets/img/soon-1000.avif 1000w, /assets/img/soon-2000.avif 2000w" sizes="100vw" />
-      <img src="/assets/img/soon-1000.webp" srcset="/assets/img/soon-1000.webp 1000w, /assets/img/soon-2000.webp 2000w" sizes="100vw" width="2000" height="760" alt="" loading="lazy" decoding="async" />
+      <source media="(max-width: 759px)" type="image/avif" srcset="/assets/img/soon-phone.avif" />
+      <source media="(max-width: 759px)" srcset="/assets/img/soon-phone.webp" />
+      <source type="image/avif" srcset="/assets/img/soon-1400.avif 1400w, /assets/img/soon-2420.avif 2420w" sizes="100vw" />
+      <img src="/assets/img/soon-1400.webp" srcset="/assets/img/soon-1400.webp 1400w, /assets/img/soon-2420.webp 2420w" sizes="100vw" width="2420" height="630" alt="" loading="lazy" decoding="async" />
     </picture>
     <div class="sn-text">
       <h2 id="h-soon" data-content={k('soon.title')} set:html={html(k('soon.title'))} />
       <p data-content={k('soon.text')} set:html={html(k('soon.text'))} />
-      <button type="button" class="sn-btn" data-notify-open aria-expanded="false" aria-controls="notify-form">{en ? 'NOTIFY ME' : 'HABER VER'}</button>
-      <form class="sn-form" id="notify-form" novalidate hidden>
-        <div class="sn-row">
-          <label class="sr-only" for="notify-email">{en ? 'E-mail' : 'E-posta'}</label>
-          <input id="notify-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder={en ? 'Your e-mail address' : 'E-posta adresin'} aria-describedby="notify-msg notify-note" />
-          <button type="submit" class="sn-btn">{en ? 'NOTIFY ME' : 'HABER VER'}</button>
-        </div>
-        <p class="sn-msg" id="notify-msg" role="alert"></p>
-        <p class="sn-note" id="notify-note">
-          {en ? <>By sending it you agree to get e-mails about new products. <a href="/yasal/ticari-ileti-izni">Details</a></> : <>Göndererek yeni ürün e-postalarını almayı kabul edersin. <a href="/yasal/ticari-ileti-izni">Ayrıntılar</a></>}
-        </p>
-        <div data-turnstile></div>
-      </form>
-      <p class="sn-ok" role="status" tabindex="-1" data-notify-ok hidden>{en ? 'Done. You will be the first to know.' : 'Tamamdır. İlk sen haberdar olacaksın.'}</p>
+      <p class="sn-phases" data-content={k('soon.phases')} set:html={html(k('soon.phases'))} />
     </div>
   </div>
 
@@ -47,7 +36,6 @@ const items = [1, 2, 3, 4, 5].map((n) => ({ key: k(`soon.item${n}`), phase: n % 
 </section>
 
 <script>
-  import { drawSoonLine, initNotify } from '../scripts/shop/notify';
-  initNotify();
+  import { drawSoonLine } from '../scripts/soon-line';
   drawSoonLine(document.querySelector<HTMLElement>('[data-soon-line]'));
 </script>
