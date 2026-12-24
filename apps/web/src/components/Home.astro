@@ -14,15 +14,14 @@ const k = (key: string): string => langKey(lang, key);
 const url = en ? 'https://bindextr.com/en' : 'https://bindextr.com/';
 const ogAlt = en ? 'Black BINDEX binder with a yellow zipper pull' : 'Sarı çekecekli siyah BINDEX binder';
 
-// Honeycomb gallery: x/y are the positions in the 1920 px wide design.
+// Gallery of capsules on a line: position and size in design units (the line is 1051 wide, the tallest capsule 412 high).
 const cells = [
-  { img: 'leather', x: 59.5, y: 0, dot: 206, tr: 'Farklı renklerde deri şeritler', en: 'Strips of leather in different colours' },
-  { img: 'texture', x: 308, y: 137, dot: 454, tr: 'Siyah kaplamanın çapraz dokusu', en: 'Cross-grain texture of the black cover' },
-  { img: 'cover', x: 556, y: 0, dot: 697, tr: 'Açık duran siyah bir kapak', en: 'A black cover lying open' },
-  { img: 'craft', x: 805.4, y: 137, dot: 952, tr: 'Deriyi elde diken bir usta', en: 'Hands stitching leather' },
-  { img: 'pages', x: 1054.4, y: 0, dot: 1212, tr: 'Kart sayfaları ve cepleriyle açık BINDEX', en: 'An open BINDEX with card pages and pockets' },
-  { img: 'emboss', x: 1303, y: 137, dot: 1461, tr: 'Kapağa kabartılmış BX logosu', en: 'BX logo embossed on the cover' },
-  { img: 'zipper', x: 1551, y: 0, dot: 1708, tr: 'BX logolu sarı çekecek ve fermuar', en: 'Yellow BX zipper pull and zipper' },
+  { img: 'leather', x: 18, y: 22, w: 172, h: 366, tr: 'Farklı renklerde deri şeritler', en: 'Strips of leather in different colours' },
+  { img: 'zipper', x: 198, y: 69, w: 173, h: 273, tr: 'Siyah fermuar, yakından', en: 'A black zipper up close' },
+  { img: 'notebook', x: 377, y: 35, w: 173, h: 339, tr: 'Siyah sayfalara yazan bir el', en: 'A hand writing on black pages' },
+  { img: 'matches', x: 556, y: 0, w: 173, h: 412, tr: 'Siyah kibritlerin arasında tek kırmızı kibrit', en: 'One red match among black ones' },
+  { img: 'plan', x: 734, y: 59, w: 173, h: 293, tr: 'Karalanmış bir sayfa ve yanında düzenli bir liste', en: 'A scribbled page next to a tidy list' },
+  { img: 'texture', x: 912, y: 59, w: 130, h: 293, tr: 'Siyah kaplamanın dokusu', en: 'Texture of the black cover' },
 ];
 // One icon per feature (24 × 24, drawn as lines), in the order of chooser.feature1 … 8.
 const features = [
@@ -57,28 +56,25 @@ const features = [
 </Fragment>
 
 <main id="main">
-  <!-- Açılış: logo, petek galeri, zaman çizgisi, slogan -->
+  <!-- Açılış: logo, çizgi üstünde kapsül galeri, slogan -->
   <section id="top" class="hm-hero">
     <h1 class="hm-hero__logo">
       <svg viewBox={WORDMARK.viewBox} role="img" aria-label="BINDEX"><path fill-rule="evenodd" d={WORDMARK.d} /></svg>
     </h1>
     <div class="hm-comb" role="region" aria-label={en ? 'Product gallery' : 'Ürün galerisi'}>
-      <svg width="0" height="0" class="hm-comb__defs" aria-hidden="true"><defs>
-        <clipPath id="hm-hex" clipPathUnits="objectBoundingBox"><path transform="scale(.0035361 .0036510) translate(-59.55 -349.4)" d="M179.4 349.4C149.5 349.4 113.2 370.2 98.1 396L69.6 444.9C56.2 467.8 56.2 504.9 69.6 527.8L95.6 572.4C112 600.5 151.8 623.3 184.4 623.3L246.4 623.3C267.9 623.3 294.2 608.3 305 589.7L326 553.7C347.8 516.5 347.8 456.2 326 419L311.6 394.3C297.1 369.5 262.1 349.4 233.4 349.4Z" /></clipPath>
-      </defs></svg>
       <div class="hm-comb__track">
         <ul>
           {cells.map((c) => (
-            <li class="hm-cell" style={`--x:${c.x};--y:${c.y};--at:${c.dot}`}>
+            <li class="hm-cell" style={`--x:${c.x};--y:${c.y};--w:${c.w};--h:${c.h}`}>
               <picture>
-                <source type="image/avif" srcset={`/assets/img/home/${c.img}-340.avif 340w, /assets/img/home/${c.img}-680.avif 680w`} sizes="(max-width: 759px) 40vw, 190px" />
-                <img src={`/assets/img/home/${c.img}-680.webp`} srcset={`/assets/img/home/${c.img}-340.webp 340w, /assets/img/home/${c.img}-680.webp 680w`} sizes="(max-width: 759px) 40vw, 190px" width="680" height="658" decoding="async" alt={en ? c.en : c.tr} />
+                <source type="image/avif" srcset={`/assets/img/home/capsule-${c.img}.avif`} />
+                <img src={`/assets/img/home/capsule-${c.img}.webp`} width={2 * (c.w - 5)} height={2 * (c.h - 5)} decoding="async" alt={en ? c.en : c.tr} />
               </picture>
             </li>
           ))}
         </ul>
         <span class="hm-comb__line" aria-hidden="true"></span>
-        {cells.map((c) => <span class="hm-comb__dot" style={`--x:${c.dot};--at:${c.dot}`} aria-hidden="true"></span>)}
+        {cells.map((c) => <span class="hm-comb__dot" style={`--x:${c.x};--w:${c.w}`} aria-hidden="true"></span>)}
       </div>
     </div>
     <p class="hm-hero__lead" data-content={k('hero.lead')} set:html={html(k('hero.lead'))} />

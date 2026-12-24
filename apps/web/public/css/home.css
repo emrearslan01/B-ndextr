@@ -2,9 +2,12 @@
    BINDEX — home page. Sizes follow the 1920 × 1080 design file:
    --k is one design pixel at the current width.
    ========================================================================== */
-/* Opening: the line draws from left to right; each dot and photo pops up like a
-   bubble when the line reaches it. --at is that point on the line (design px). */
-@keyframes hm-bubble{0%{opacity:0;transform:translateY(calc(var(--k) * 120)) scale(0)}35%{opacity:1}55%{transform:translateY(calc(var(--k) * -14)) scale(1.15,1.09)}72%{transform:translateY(0) scale(.93,.97)}87%{transform:scale(1.02,1.01)}100%{opacity:1;transform:none}}
+/* Opening, over and over: the line draws from left to right and each capsule pops up like a
+   bubble when the line reaches it; then they fade out one by one in the same order.
+   Everything runs --loop long; --reach is when the line gets to a capsule. */
+@keyframes hm-bubble{0%{opacity:0;transform:translateY(34px) scale(.3)}5%{opacity:1}8%{transform:translateY(-4px) scale(1.05,1.03)}10.5%{transform:translateY(0) scale(.98,.99)}13%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
+@keyframes hm-dot{0%{opacity:1;transform:scale(0)}6%{transform:scale(1.35)}8%{transform:scale(.88)}10%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
+@keyframes hm-draw{0%{clip-path:inset(0 100% 0 0)}25%,66%{clip-path:inset(0)}91%,100%{clip-path:inset(0 0 0 100%)}}
 @keyframes hm-line{from{transform:scaleX(0)}to{transform:none}}
 @keyframes hm-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}80%{transform:scale(.88)}100%{transform:none}}
 
@@ -20,14 +23,14 @@
 .hm-hero__logo svg{width:100%;height:auto}
 .hm-hero__lead{padding:0 20px;text-align:center;font-size:clamp(16px, 1.25vw, 22px);font-style:italic;line-height:1.4;letter-spacing:.02em;text-wrap:balance}
 
-.hm-comb{--draw:2.7s;container-type:inline-size;overflow:hidden;margin:clamp(12px, 3.4vw - 10px, 54px) 0 -28px;padding:28px 0}
-.hm-comb__defs{position:absolute}
-.hm-comb__track{--k:calc(min(66cqw, 1240px) / 1920);position:relative;margin:0 auto;width:calc(var(--k) * 1920);height:calc(var(--k) * 460)}
-.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--y));width:calc(var(--k) * 282.8);height:calc(var(--k) * 273.9);--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-bubble 1.25s ease-out var(--reach) backwards}
-.hm-cell img{width:100%;height:100%;object-fit:cover;clip-path:url(#hm-hex);transition:transform .5s var(--ease)}
-.hm-cell:hover img{transform:scale(1.06)}
-.hm-comb__line{position:absolute;left:calc(var(--k) * 32);right:calc(var(--k) * 32);top:calc(var(--k) * 443);height:2px;margin-top:-1px;background:#000;transform-origin:0 50%;animation:hm-line var(--draw) linear .25s backwards}
-.hm-comb__dot{position:absolute;left:calc(var(--k) * (var(--x) - 16));top:calc(var(--k) * 427);width:calc(var(--k) * 32);height:calc(var(--k) * 32);border-radius:50%;background:#000;--reach:calc(.25s + (var(--at) - 32) / 1856 * var(--draw));animation:hm-pop .7s ease-out var(--reach) backwards}
+.hm-comb{--loop:10s;--draw:2.5s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
+.hm-comb__track{--k:min(74cqw / 1051, 1160px / 1051, max(200px, 100vh - 350px) / 412);position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}
+.hm-cell,.hm-comb__dot{--reach:calc((var(--x) + var(--w) / 2) / 1051 * var(--draw))}
+.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) ease-out var(--reach) infinite backwards}
+.hm-cell img{display:block;width:100%;height:100%;object-fit:cover}
+.hm-comb__line{position:absolute;left:0;right:0;top:calc(var(--k) * var(--v) * 205.5);height:2px;margin-top:-1px;background:var(--sand);animation:hm-draw var(--loop) linear infinite backwards}
+.hm-comb__dot{--d:max(11px, calc(var(--k) * 19));position:absolute;left:calc(var(--k) * (var(--x) + var(--w) / 2) - var(--d) / 2);top:calc(var(--k) * var(--v) * 205.5 - var(--d) / 2);width:var(--d);height:var(--d);border-radius:50%;background:var(--sand);animation:hm-dot var(--loop) ease-out var(--reach) infinite backwards}
+.hm-comb:hover :is(.hm-cell,.hm-comb__line,.hm-comb__dot){animation-play-state:paused}
 
 /* ---- Product chooser ---- */
 /* Desktop: texts on the left, the big binder in the middle, zipper and price on the right. */
@@ -126,7 +129,7 @@
 /* The frames stand centred beside the binder (44px: the button below it). */
 @media (min-width: 1100px){.hm-buy{align-self:stretch;justify-content:center;gap:clamp(12px, 2.6vh, 24px);padding-bottom:44px}}
 @media (max-width: 1099px){
-  .hm-comb__track{--k:calc(84cqw / 1920)}
+  .hm-comb__track{--k:min(92cqw / 1051, max(200px, 100vh - 350px) / 412)}
   .hm-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"lead lead" "view view" "buy buy" "feat feat";gap:12px 20px;min-height:0;padding-left:24px;padding-bottom:56px}
   .hm-pick__lead{justify-self:center;margin-bottom:0;font-size:clamp(15px, 4.9vw, 28px)}
   .bx3-stage{min-height:clamp(340px, calc(100vh - 480px), 620px)}
@@ -134,14 +137,12 @@
   .hm-features{justify-self:center;width:100%;max-width:440px;margin-top:20px}
 }
 
-/* ---- Phone: gallery becomes a swipeable strip ---- */
+/* ---- Phone ---- */
 @media (max-width: 759px){
   .hm-hero{min-height:0;padding-top:44px;padding-bottom:96px;gap:36px}
   .hm-hero__logo{width:64vw}
-  .hm-comb{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
-  .hm-comb::-webkit-scrollbar{display:none}
-  .hm-comb__track{--k:calc(100cqw / 720)}
-  .hm-cell{scroll-snap-align:center}
+  .hm-comb{--v:1.55} /* narrow, so taller */
+  .hm-comb__track{--k:calc(93cqw / 1051)}
   .hm-pick{grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "view" "buy" "feat"}
   .bx3-stage{min-height:clamp(280px, calc(100svh - 408px), 460px)}
   .hm-buy,.hm-features{max-width:none}

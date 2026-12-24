@@ -236,6 +236,15 @@ test('the name field writes capitals, drops what cannot be printed and stops at 
   await expect(page.locator('[data-name-count]')).toHaveText('12 / 12');
 });
 
+test('the capsules of the opening come and go in a loop, and stand still with reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const cells = page.locator('.hm-cell');
+  await expect(cells).toHaveCount(6);
+  expect(await cells.first().evaluate((el) => el.getAnimations()[0]?.effect?.getTiming().iterations)).toBe(Infinity);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await cells.last().evaluate((el) => [el.getAnimations().length, getComputedStyle(el).opacity])).toEqual([0, '1']);
+});
+
 test('the headline above the features changes every three seconds', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('[data-headlines]');
