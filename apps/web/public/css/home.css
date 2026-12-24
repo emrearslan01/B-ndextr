@@ -6,8 +6,11 @@
    bubble when the line reaches it; then they fade out one by one in the same order.
    Everything runs --loop long; --reach is when the line gets to a capsule. */
 @keyframes hm-bubble{0%{opacity:0;transform:translateY(34px) scale(.3)}5%{opacity:1}8%{transform:translateY(-4px) scale(1.05,1.03)}10.5%{transform:translateY(0) scale(.98,.99)}13%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
-@keyframes hm-dot{0%{opacity:1;transform:scale(0)}6%{transform:scale(1.35)}8%{transform:scale(.88)}10%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
-@keyframes hm-draw{0%{clip-path:inset(0 100% 0 0)}27%,66%{clip-path:inset(0)}93%,100%{clip-path:inset(0 0 0 100%)}}
+@keyframes hm-dot{0%{opacity:1;transform:scale(.001)}6%{transform:scale(1.35)}8%{transform:scale(.88)}10%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
+/* The line and its dots move against each other: the dots stand still, the window over them slides.
+   Lengths, not %: browsers move % on the processor, frame by frame. */
+@keyframes hm-draw{0%{transform:translateX(calc(var(--k) * -1051))}27%,66%{transform:translateX(0)}93%,100%{transform:translateX(calc(var(--k) * 1051))}}
+@keyframes hm-hold{0%{transform:translateX(calc(var(--k) * 1051))}27%,66%{transform:translateX(0)}93%,100%{transform:translateX(calc(var(--k) * -1051))}}
 @keyframes hm-line{from{transform:scaleX(0)}to{transform:none}}
 @keyframes hm-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}80%{transform:scale(.88)}100%{transform:none}}
 
@@ -28,18 +31,20 @@
 .hm-cell,.hm-comb__dot{--reach:calc((var(--x) + var(--w) / 2) / 1051 * var(--draw))}
 .hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) ease-out var(--reach) infinite backwards}
 .hm-cell img{display:block;width:100%;height:100%;object-fit:cover}
-.hm-comb__line{position:absolute;left:0;right:0;top:calc(var(--k) * var(--v) * 205.5);height:var(--dots);margin-top:calc(var(--dots) / -2);background:radial-gradient(circle closest-side,var(--sand) 88%,transparent) 0 0/calc(var(--dots) * 2) 100%;animation:hm-draw var(--loop) linear infinite backwards}
+.hm-comb__line{position:absolute;left:0;right:0;top:calc(var(--k) * var(--v) * 205.5);height:var(--dots);margin-top:calc(var(--dots) / -2);overflow:hidden;animation:hm-draw var(--loop) linear infinite backwards}
+.hm-comb__line i{display:block;height:100%;background:radial-gradient(circle closest-side,var(--sand) 88%,transparent) 0 0/calc(var(--dots) * 2) 100%;animation:hm-hold var(--loop) linear infinite backwards}
 .hm-comb__dot{--d:max(11px, calc(var(--k) * 19));position:absolute;left:calc(var(--k) * (var(--x) + var(--w) / 2) - var(--d) / 2);top:calc(var(--k) * var(--v) * 205.5 - var(--d) / 2);width:var(--d);height:var(--d);border-radius:50%;background:var(--sand);animation:hm-dot var(--loop) ease-out var(--reach) infinite backwards}
-.hm-comb:hover :is(.hm-cell,.hm-comb__line,.hm-comb__dot){animation-play-state:paused}
+.hm-comb:hover :is(.hm-cell,.hm-comb__line,.hm-comb__line i,.hm-comb__dot){animation-play-state:paused}
 
 /* ---- Product chooser ---- */
 /* Desktop: texts on the left, the big binder in the middle, zipper and price on the right. */
 .hm-pick{--stage:clamp(340px, min(calc(100vh - 150px), 46vw), 760px);position:relative;scroll-margin-top:56px;display:grid;grid-template-columns:clamp(320px, 31vw, 440px) minmax(0,1fr) 322px;grid-template-rows:1fr auto auto 1fr;grid-template-areas:". view buy" "lead view buy" "feat view buy" ". view buy";gap:0 clamp(20px, 2.6vw, 44px);padding:12px max(24px, (100% - 1320px) / 2) 28px max(16px, (100% - 1392px) / 2)}
 /* Headlines on top of each other; each time the thin line has filled up, scripts/headline.ts shows the next one */
-@keyframes hm-fill{0%{transform:scaleX(0)}92%,100%{transform:none}}
+/* .001, not 0: what starts with no size at all is moved by the processor instead of the graphics card */
+@keyframes hm-fill{0%{transform:scaleX(.001)}92%,100%{transform:scaleX(1)}}
 .hm-pick__lead{grid-area:lead;margin-bottom:24px;display:grid;align-items:end;font-size:clamp(19px, 1.75vw, 25px);text-align:center;white-space:nowrap;font-weight:700;font-style:italic;line-height:1.2;letter-spacing:-.01em}
-.hm-pick__lead p{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(12px);filter:blur(5px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease),visibility 0s .7s}
-.hm-pick__lead .is-on{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.2s,.2s,.2s,0s}
+.hm-pick__lead p{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease),visibility 0s .7s}
+.hm-pick__lead .is-on{opacity:1;visibility:visible;transform:none;transition-delay:.2s,.2s,0s}
 .hm-pick__lead .is-gone{transform:translateY(-12px)}
 .hm-pick__lead i{position:relative;height:1px;margin-top:14px;background:linear-gradient(90deg,transparent,#C3CDD4,transparent)}
 .hm-pick__lead i::after{content:"";position:absolute;inset:0 0 -.5px;background:linear-gradient(90deg,transparent,var(--ink),transparent);animation:hm-fill 3s linear infinite}

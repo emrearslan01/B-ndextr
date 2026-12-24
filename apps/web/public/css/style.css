@@ -103,6 +103,9 @@ input,button,select,textarea,code{font-family:inherit}
   @media (max-width: 349px){.bx-nav__logo svg{height:13px}}
 }
 
+/* A section out of sight stands still (scripts/motion-gate.ts) */
+.is-away,.is-away *,.is-away ::before,.is-away ::after{animation-play-state:paused!important}
+
 /* ---- Footer ---- */
 .bx-footer{position:relative;isolation:isolate;padding:clamp(40px, 4.4vw, 68px) clamp(20px, 5vw, 96px) calc(22px + env(safe-area-inset-bottom, 0px));color:var(--ice);font-size:14px;line-height:1.55}
 .bx-footer a{color:#FFF}

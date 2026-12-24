@@ -10,6 +10,7 @@ import { SIZE, createBinder } from './binder';
 import { SHOWROOM, type PullColor } from './config';
 import { createConfigurator } from './configurator';
 import { t as tr } from './i18n';
+import { warmUpShaders } from './shader-warmup';
 
 // Three.js r149 is loaded at runtime as a UMD global (vendor/three.min.js). That build
 // ships no type declarations, so the scene code below treats the library as untyped.
@@ -66,18 +67,18 @@ async function createScene(canvas: HTMLCanvasElement) {
   const T: Three = window.THREE;
   const lin = (hex: number) => new T.Color(hex).convertSRGBToLinear();
 
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.outputEncoding = T.sRGBEncoding;
-  renderer.toneMapping = T.NoToneMapping; // keeps the swatch colours saturated
-  renderer.setClearColor(0xffffff, 0);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const setUp = (r: Three) => {
+    r.outputEncoding = T.sRGBEncoding;
+    r.toneMapping = T.NoToneMapping; // keeps the swatch colours saturated
+    r.setClearColor(0xffffff, 0);
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = T.PCFSoftShadowMap;
+  };
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(26, 1, 0.1, 60);
 
   // --- studio environment (soft boxes) for realistic reflections
-  const pm = new T.PMREMGenerator(renderer);
   const env = new T.Scene();
   env.add(new T.Mesh(new T.BoxGeometry(30, 30, 30), new T.MeshBasicMaterial({ color: new T.Color(0.55, 0.55, 0.56), side: T.BackSide })));
   const soft = (w: number, h: number, level: number, x: number, y: number, z: number, rx: number, ry: number) => {
@@ -87,9 +88,11 @@ async function createScene(canvas: HTMLCanvasElement) {
   soft(12, 6, 6, 0, 9, 3, Math.PI / 2, 0);
   soft(5, 9, 4, -10, 2, 4, 0, Math.PI / 2);
   soft(5, 9, 3.4, 10, 1, 2, 0, -Math.PI / 2);
-  scene.environment = pm.fromScene(env, 0.04).texture;
-  pm.dispose();
-  env.traverse((o: Three) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  const lightUp = (r: Three) => {
+    const pm = new T.PMREMGenerator(r);
+    scene.environment = pm.fromScene(env, 0.04).texture;
+    pm.dispose();
+  };
 
   const key = new T.DirectionalLight(0xffffff, 0.75); key.position.set(-4, 6, 8); scene.add(key);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = 0.02;
@@ -105,6 +108,29 @@ async function createScene(canvas: HTMLCanvasElement) {
 
   const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: contactShadowTexture(T), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -2.16; scene.add(shadow);
+
+  // also what the camera does not see yet, such as the inside: opening the binder must not wait
+  const parts: Three[] = [];
+  scene.traverse((o: Three) => { if (o.material) { parts.push(o); o.frustumCulled = false; } });
+  // the graphics card prepares the materials while the page stays free; then the real thing
+  await warmUpShaders(T, (r) => { setUp(r); lightUp(r); r.render(scene, camera); });
+  await nextFrame();
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.debug.checkShaderErrors = false; // the check waits for the graphics card
+  setUp(renderer);
+  lightUp(renderer);
+  env.traverse((o: Three) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  // the first picture is the slow one: draw it unseen, one more material per frame
+  canvas.style.visibility = 'hidden';
+  parts.forEach((o) => o.layers.disable(0));
+  for (const material of new Set(parts.map((o) => o.material))) {
+    await nextFrame();
+    parts.forEach((o) => { if (o.material === material) o.layers.enable(0); });
+    renderer.render(scene, camera);
+  }
+  await nextFrame();
+  parts.forEach((o) => { o.frustumCulled = true; });
+  canvas.style.visibility = '';
 
   // ---- state: the case makes one full turn when it first appears
   const REST_YAW = -0.5, OPEN_YAW = 0;
@@ -294,12 +320,11 @@ export function initShowroom(section: HTMLElement | null): void {
   });
   flipBtn.addEventListener('click', () => scene?.flipPages());
 
-  if (!hasWebGL()) { showFallback(); return; }
-
   // Load Three.js (~600 KB) only when the visitor approaches the section.
   const io = new IntersectionObserver(async (es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     io.disconnect();
+    if (!hasWebGL()) { showFallback(); return; }
     try {
       await loadScript(SHOWROOM.threeSrc);
       scene = await createScene(canvas);

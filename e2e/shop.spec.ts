@@ -333,3 +333,14 @@ test('big monitor: the same composition as on a laptop, only larger', async ({ p
   }
   seen[0]!.forEach((n, i) => expect(Math.abs(n - seen[1]![i]!)).toBeLessThan(3));
 });
+
+test('animations stand still while their section is out of sight', async ({ page }) => {
+  await page.goto('/');
+  const gallery = (): Promise<string[]> =>
+    page.locator('.hm-comb').evaluate((comb) => [...new Set(comb.getAnimations({ subtree: true }).map((a) => a.playState))]);
+  await expect.poll(gallery).toEqual(['running']);
+  await page.locator('.bx-footer').evaluate((f) => f.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(gallery).toEqual(['paused']);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(gallery).toEqual(['running']);
+});

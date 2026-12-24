@@ -69,7 +69,9 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 <script>
   import '../scripts/shop/global';
   import { initZipPull } from '../scripts/zip-pull';
+  import { initMotionGate } from '../scripts/motion-gate';
   initZipPull();
+  initMotionGate();
 </script>
 </body>
 </html>
