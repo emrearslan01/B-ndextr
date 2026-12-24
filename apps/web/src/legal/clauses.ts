@@ -8,6 +8,7 @@ import { COMPANY } from '@bindex/shared';
 const p = (...texts: string[]): string => texts.map((t) => `<p>${t}</p>`).join('\n');
 const ul = (...items: string[]): string => `<ul>\n${items.map((i) => `<li>${i}</li>`).join('\n')}\n</ul>`;
 
+/** INTRO and COMMITMENT are for the coming "Hakkımızda" page. */
 export const INTRO = p(
   'BINDEX olarak koleksiyon ürünlerinin yalnızca maddi değil, aynı zamanda manevi değer taşıdığının bilincindeyiz. Ürünlerimizi yüksek kalite, dayanıklılık, estetik, kullanım konforu ve koleksiyon güvenliği ilkeleri doğrultusunda geliştirmeyi amaçlıyoruz.',
   'Müşteri memnuniyeti, güvenli alışveriş, şeffaflık ve tüketici haklarının korunması temel önceliklerimiz arasındadır.',
@@ -112,20 +113,6 @@ export const USER_DAMAGE =
     'Üretim kusurundan kaynaklanmayan doğal aşınma ve yıpranmalar.',
   ) +
   p('Bu hükümler, tüketicinin ayıplı mallardan ve üretim kusurlarından kaynaklanan yasal haklarını sınırlandırmaz.');
-
-export const CARE = p(
-  'BINDEX ürünlerinin kullanım ömrünün ve koruyucu özelliklerinin muhafaza edilmesi amacıyla ürünlerin kullanım talimatlarına uygun şekilde kullanılması önerilir.',
-  'Ürünlerin uzun süre doğrudan güneş ışığına, aşırı sıcaklığa, yoğun neme, kimyasal maddelere ve yüksek basınca maruz bırakılmaması tavsiye edilir.',
-  'Binder ürünlerinin belirtilen kart kapasitesinin üzerinde doldurulmaması ve fermuar mekanizmalarının aşırı kuvvet uygulanmadan kullanılması önerilir.',
-  'Suya dayanıklı olarak belirtilen ürünler, ayrıca tamamen su geçirmez oldukları açıkça belirtilmedikçe suya batırılmamalıdır.',
-);
-
-export const CARD_PROTECTION = p(
-  'BINDEX ürünleri; koleksiyon kartlarının, oyun kartlarının, spor kartlarının ve benzeri koleksiyon ürünlerinin düzenlenmesi, saklanması, taşınması ve fiziksel dış etkenlere karşı korunmasına yardımcı olmak amacıyla geliştirilmektedir.',
-  'Ürünler, her türlü fiziksel, çevresel veya kimyasal etkiye karşı mutlak koruma garantisi sunmaz.',
-  'Koleksiyon kartlarının uygun çevresel koşullarda muhafaza edilmesi ve ürünlerin kullanım talimatlarına uygun şekilde kullanılması önerilir.',
-  'BINDEX’in ürün kusurlarından kaynaklanan zararlara ilişkin yasal sorumlulukları saklıdır.',
-);
 
 /** What the shop really collects (order, invoice, contact form); the site keeps no usage statistics. */
 export const PERSONAL_DATA =
@@ -244,27 +231,6 @@ export const MARKETING = p(
   'Pazarlama iletişimlerine onay verilmemesi, müşterinin alışveriş yapmasına veya satış sonrası destek hizmetlerinden yararlanmasına engel oluşturmaz.',
 );
 
-export const INTELLECTUAL_PROPERTY =
-  p(
-    'BINDEX markasına ait özgün marka unsurları, logolar, ürün tasarımları, grafik çalışmalar, teknik çizimler, ambalaj tasarımları, ürün fotoğrafları, reklam içerikleri, internet sitesi tasarımları ve diğer özgün içerikler, ilgili fikrî ve sınai mülkiyet mevzuatı kapsamında korunur.',
-    'BINDEX’in veya ilgili hak sahibinin izni olmaksızın bu içeriklerin hukuka aykırı şekilde aşağıdaki biçimlerde kullanılması yasaktır:',
-  ) +
-  ul('Kopyalanması,', 'Çoğaltılması,', 'Dağıtılması,', 'Ticari amaçlarla kullanılması,', 'Değiştirilmesi,', 'Taklit edilmesi,', 'Yetkisiz ürün ve ambalajlarda kullanılması.') +
-  p('Üçüncü taraflara ait marka, karakter, logo, görsel ve diğer fikrî mülkiyet unsurlarının hakları ilgili hak sahiplerine aittir.', 'Kanundan kaynaklanan kullanım istisnaları ve diğer yasal haklar saklıdır.');
-
-export const PRODUCT_IMAGES = p(
-  'İnternet sitesinde yer alan ürün görselleri, ürünlerin özelliklerini ve tasarımlarını mümkün olduğunca doğru şekilde yansıtmak amacıyla hazırlanır.',
-  'Kullanılan ekranın renk ayarları, görüntüleme koşulları ve üretim toleransları nedeniyle küçük görsel farklılıklar oluşabilir.',
-  'Bu durum BINDEX’in ürünleri sözleşmede belirtilen niteliklere uygun şekilde teslim etme yükümlülüğünü ortadan kaldırmaz.',
-  'BINDEX, gelecekte satışa sunulacak ürünlerin tasarımını, malzemelerini, ambalajlarını ve teknik özelliklerini geliştirme ve güncelleme hakkını saklı tutar.',
-);
-
-export const SITE_USE = p(
-  'Kullanıcılar BINDEX internet sitesini yürürlükteki mevzuata uygun şekilde kullanmakla yükümlüdür.',
-  'Sipariş işlemlerinde doğru ve güncel bilgilerin kullanılması gerekmektedir.',
-  'İnternet sitesinin güvenliğini tehlikeye atan, diğer kullanıcıların haklarını ihlal eden, dolandırıcılık amacı taşıyan veya hukuka aykırı nitelikteki faaliyetlere izin verilmez.',
-);
-
 export const FORCE_MAJEURE = p(
   'Doğal afetler, savaş, yangın, salgın hastalık, ulaşım kesintileri, kamu otoritelerinin kararları ve tarafların makul kontrolü dışında meydana gelen benzeri olaylar, hizmet ve teslimat süreçlerini etkileyebilir.',
   'Bu gibi durumlarda müşteriler mümkün olan en kısa sürede bilgilendirilir.',
@@ -276,17 +242,6 @@ export const DISPUTES = p(
   'Müşteriler ürün ve hizmetlere ilişkin taleplerini BINDEX müşteri hizmetleri üzerinden iletebilir.',
   'Uyuşmazlıkların çözümlenememesi halinde tüketiciler, ilgili yıl için belirlenen parasal sınırlar ve başvuru koşulları çerçevesinde yetkili Tüketici Hakem Heyetlerine veya Tüketici Mahkemelerine başvurabilir.',
   'Dava şartı arabuluculuğa ilişkin mevzuat hükümleri saklıdır.',
-);
-
-export const UPDATES = p(
-  'BINDEX, yürürlükteki mevzuat değişiklikleri, teknolojik gelişmeler ve hizmet süreçlerindeki güncellemeler doğrultusunda işbu politika metnini güncelleyebilir.',
-  'Güncellenen metinler internet sitesi üzerinden yayımlanır.',
-  'Yapılan değişiklikler, tüketicilerin daha önce kurulmuş sözleşmelerden kaynaklanan haklarını geriye dönük olarak sınırlandırmaz.',
-);
-
-export const RIGHTS_RESERVED = p(
-  'İşbu metinde yer alan hiçbir hüküm, tüketicilerin Türkiye Cumhuriyeti mevzuatından kaynaklanan emredici haklarını ortadan kaldıracak veya sınırlandıracak şekilde yorumlanamaz.',
-  'İşbu metin ile yürürlükteki emredici mevzuat arasında farklılık bulunması halinde ilgili mevzuat hükümleri uygulanır.',
 );
 
 export const COMMITMENT = `${p(

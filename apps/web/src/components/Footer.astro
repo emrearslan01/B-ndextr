@@ -17,8 +17,7 @@ const shop = en ? '/en/shop' : '/magaza';
 type Link = [href: string, tr: string, en: string];
 const help: Link[] = [
   ['/sss', 'Sık sorulan sorular', 'FAQ'],
-  ['/yasal/iade-ve-degisim', 'İade ve değişim', 'Returns'],
-  ['/yasal/garanti-ve-urun-bakimi', 'Garanti ve bakım', 'Warranty and care'],
+  ['/yasal/iade-ve-degisim', 'Teslimat ve iade', 'Delivery and returns'],
   [en ? '/en/contact' : '/iletisim', 'İletişim', 'Contact'],
 ].filter(([href]) => !SHOWCASE || !/^\/(sss|yasal)/.test(href!)) as Link[];
 const legal: Link[] = [
@@ -26,7 +25,6 @@ const legal: Link[] = [
   ['/yasal/on-bilgilendirme-formu', 'Ön bilgilendirme', 'Pre-information form'],
   ['/yasal/kvkk-aydinlatma-metni', 'KVKK', 'Data protection (KVKK)'],
   ['/yasal/gizlilik-ve-cerez-politikasi', 'Gizlilik', 'Privacy'],
-  ['/yasal/kullanim-kosullari', 'Kullanım koşulları', 'Terms of use'],
 ];
 ---
 <footer class:list={['bx-footer', SHOWCASE && 'bx-footer--short']}>

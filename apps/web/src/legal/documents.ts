@@ -187,41 +187,16 @@ ${sections(
 
 export function returnsPolicy(): string {
   return sections(
+    ['Teslimat ve kargo koşulları', C.DELIVERY],
     [`${COMPANY.withdrawalDays} günlük cayma ve iade hakkı`, C.WITHDRAWAL],
     ['İade ve değişim süreci', C.RETURN_STEPS],
     ['İade kargo ücretleri', C.RETURN_SHIPPING],
     ['Ücret iadesi', C.REFUND],
     ['Cayma hakkının istisnaları', C.WITHDRAWAL_EXCEPTIONS],
     ['Ön siparişler', C.PREORDER],
-    ['Ayıplı ürün', `${C.DEFECT_RIGHTS}\n<p>Nelerin üretim kusuru sayıldığı <a href="/yasal/garanti-ve-urun-bakimi">Garanti ve Ürün Bakımı</a> sayfasında yazar.</p>`],
-  );
-}
-
-export function warrantyAndCare(): string {
-  return sections(
-    ['Garanti ve ürün kalite güvencesi', C.WARRANTY],
+    ['Ayıplı ürün', C.DEFECT_RIGHTS],
     ['Üretim kusurları ve malzeme hataları', C.DEFECTS],
-    ['Tüketicinin seçimlik hakları', C.DEFECT_RIGHTS],
     ['Kullanıcı kaynaklı hasarlar', C.USER_DAMAGE],
-    ['Ürün kullanımı ve bakım koşulları', C.CARE],
-    ['Koleksiyon kartlarının korunması', C.CARD_PROTECTION],
-  );
-}
-
-export function termsOfUse(): string {
-  return sections(
-    ['Genel bilgilendirme', C.INTRO],
-    ['Satıcı bilgileri', sellerTable()],
-    ['Sipariş ve satış koşulları', `${C.SALES}\n<p>Siparişe özel <a href="/yasal/mesafeli-satis-sozlesmesi">mesafeli satış sözleşmesi</a> ve <a href="/yasal/on-bilgilendirme-formu">ön bilgilendirme formu</a> ayrıca tüketiciye sunulur.</p>`],
-    ['Teslimat ve kargo koşulları', C.DELIVERY],
-    ['Fikrî ve sınai mülkiyet hakları', C.INTELLECTUAL_PROPERTY],
-    ['Ürün görselleri ve teknik özellikler', C.PRODUCT_IMAGES],
-    ['İnternet sitesi kullanım koşulları', C.SITE_USE],
-    ['Mücbir sebepler', C.FORCE_MAJEURE],
-    ['Şikâyet ve uyuşmazlıkların çözümü', C.DISPUTES],
-    ['Politika güncellemeleri', C.UPDATES],
-    ['Yasal hakların saklı tutulması', C.RIGHTS_RESERVED],
-    ['Kalite ve müşteri memnuniyeti taahhüdü', C.COMMITMENT],
   );
 }
 
@@ -238,7 +213,5 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
   { slug: 'mesafeli-satis-sozlesmesi', title: 'Mesafeli Satış Sözleşmesi', description: 'BINDEX mesafeli satış sözleşmesi.', html: () => distanceSalesContract(null) },
   { slug: 'kvkk-aydinlatma-metni', title: 'KVKK Aydınlatma Metni', description: 'Kişisel verilerin işlenmesine ilişkin aydınlatma metni.', html: kvkkNotice },
   { slug: 'gizlilik-ve-cerez-politikasi', title: 'Gizlilik ve Çerez Politikası', description: 'Gizlilik ve çerez politikası.', html: privacyAndCookies },
-  { slug: 'kullanim-kosullari', title: 'Kullanım Koşulları', description: 'BINDEX sitesinin kullanım koşulları.', html: termsOfUse },
-  { slug: 'iade-ve-degisim', title: 'İade ve Değişim', description: 'Cayma hakkı, iade ve değişim koşulları.', html: returnsPolicy },
-  { slug: 'garanti-ve-urun-bakimi', title: 'Garanti ve Ürün Bakımı', description: 'Üretim kusurları, tüketici hakları, ürün kullanımı ve bakımı.', html: warrantyAndCare },
+  { slug: 'iade-ve-degisim', title: 'Teslimat, İade ve Değişim', description: 'Teslimat, cayma hakkı, iade ve değişim koşulları.', html: returnsPolicy },
 ];
