@@ -75,7 +75,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
     f('Ürün seçici', `chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
 
-  f('Oylama', 'vote.title', 'Başlık', 'Sence?', 'text', 40),
+  f('Oylama', 'vote.title', 'Başlık', 'Düşünceleriniz bizim için önemli...', 'text', 60),
   ...VOTE_TEXTS.tr.map((q, i) => f('Oylama', `vote.q${i + 1}`, `${i + 1}. soru`, q, 'text', 90, 'Tik ya da çarpıyla cevaplanır. Soruyu değiştirirsen oylar sıfırdan başlar.')),
 
   f('Çok yakında', 'soon.title', 'Başlık', 'ÇOK YAKINDA', 'text', 40),
@@ -116,7 +116,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.seo.home.shareTitle', 'Paylaşım başlığı', 'BINDEX | Premium binder', 'text', 90),
   f('İngilizce sayfa', 'en.seo.home.shareDescription', 'Paylaşım açıklaması', 'The only premium binder that offers more. Choose your zipper pull.', 'multiline', 200),
   f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need... Trust the journey !', 'text', 80),
-  f('İngilizce sayfa', 'en.vote.title', 'Oylama, başlık', 'What do you think?', 'text', 40),
+  f('İngilizce sayfa', 'en.vote.title', 'Oylama, başlık', 'Your thoughts matter to us...', 'text', 60),
   ...VOTE_TEXTS.en.map((q, i) => f('İngilizce sayfa', `en.vote.q${i + 1}`, `Oylama, ${i + 1}. soru`, q, 'text', 90, 'Türkçe sorunun çevirisi; oylar ortaktır.')),
   f('İngilizce sayfa', 'en.soon.title', 'Çok yakında, başlık', 'COMING SOON', 'text', 40),
   f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are currently working on our next phases. Follow us and stay tuned for more...', 'multiline', 160),

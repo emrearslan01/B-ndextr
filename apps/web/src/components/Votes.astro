@@ -1,5 +1,5 @@
 ---
-/** Three questions to the visitors: tick or cross, with the live result. Needs the API. */
+/** Three questions to the visitors: tick or cross, with the live result, on cards like those in the shop. Needs the API. */
 import { html, langKey, type Lang } from '../lib/content';
 
 interface Props {
@@ -18,19 +18,22 @@ const answers = [
   <h2 id="h-votes" data-content={k('vote.title')} set:html={html(k('vote.title'))} />
   <ul>
     {[1, 2, 3].map((n) => (
-      <li class="vt-box" data-vote={n}>
-        <h3 id={`vote-${n}`} data-content={k(`vote.q${n}`)} set:html={html(k(`vote.q${n}`))} />
-        <div class="vt-answers" role="group" aria-labelledby={`vote-${n}`}>
-          {answers.map(({ yes, label, d }) => (
-            <button type="button" class={yes ? 'vt-yes' : 'vt-no'} data-answer={yes ? 'yes' : 'no'} aria-pressed="false">
-              <i><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg></i>
-              <span>{label}</span>
-              <b data-share>–</b>
-            </button>
-          ))}
+      <li class="vt-card" data-vote={n}>
+        <p class="vt-soon" data-content={k('shop.soon')} set:html={html(k('shop.soon'))} />
+        <div class="vt-text">
+          <h3 id={`vote-${n}`} data-content={k(`vote.q${n}`)} set:html={html(k(`vote.q${n}`))} />
+          <div class="vt-answers" role="group" aria-labelledby={`vote-${n}`}>
+            {answers.map(({ yes, label, d }) => (
+              <button type="button" class={yes ? 'vt-yes' : 'vt-no'} data-answer={yes ? 'yes' : 'no'} aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <span class="sr-only">{label}</span>
+                <b data-share>–</b>
+              </button>
+            ))}
+          </div>
+          <div class="vt-bar" aria-hidden="true"><i></i></div>
+          <p class="vt-count" data-count>&nbsp;</p>
         </div>
-        <div class="vt-bar" aria-hidden="true"><i></i></div>
-        <p class="vt-count" data-count>&nbsp;</p>
       </li>
     ))}
   </ul>
