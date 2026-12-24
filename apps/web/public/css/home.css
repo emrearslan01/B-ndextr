@@ -6,8 +6,10 @@
    when the line reaches it; then they fade out one by one in the same order.
    Everything runs --loop long; --reach is when the line gets to a capsule.
    scripts/opening.ts starts it (.is-on) and stops it for a moment (.is-held). */
-@keyframes hm-bubble{0%{opacity:0;transform:translateY(26px) scale(.86)}18%,64%{opacity:1;transform:none;animation-timing-function:ease-in-out}78%,100%{opacity:0;transform:none}}
-@keyframes hm-dot{0%{opacity:0;transform:scale(.3)}12%,64%{opacity:1;transform:none;animation-timing-function:ease-in-out}78%,100%{opacity:0;transform:none}}
+/* .001, not 0: the graphics card then has the pictures ready before they are due. They are solid
+   almost at once and glide the rest of the way. */
+@keyframes hm-bubble{0%{opacity:.001;transform:translateY(44px) scale(.92)}4%,66%{opacity:1}16%,100%{transform:none}73%,100%{opacity:0}}
+@keyframes hm-dot{0%{opacity:.001;transform:scale(.4)}4%,66%{opacity:1}12%,100%{transform:none}73%,100%{opacity:0}}
 /* The line and its dots move against each other: the dots stand still, the window over them slides.
    Lengths, not %: browsers move % on the processor, frame by frame. */
 @keyframes hm-draw{0%{transform:translateX(calc(var(--k) * -1051))}27%,66%{transform:translateX(0)}93%,100%{transform:translateX(calc(var(--k) * 1051))}}
@@ -33,7 +35,7 @@
 .hm-comb{--loop:6.5s;--draw:1.755s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
 .hm-comb__track{--k:min(65cqw / 1051, 1020px / 1051, max(180px, 88vh - 308px) / 412);--dots:max(2px, calc(var(--k) * 2.6));position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}
 .hm-cell,.hm-comb__dot{--reach:calc((var(--x) + var(--w) / 2) / 1051 * var(--draw))}
-.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) cubic-bezier(.22,.8,.3,1) var(--reach) infinite backwards}
+.hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;will-change:transform,opacity;animation:hm-bubble var(--loop) cubic-bezier(.2,.75,.25,1) var(--reach) infinite backwards}
 .hm-cell img{display:block;width:100%;height:100%;object-fit:cover}
 .hm-comb__line{position:absolute;left:0;right:0;top:calc(var(--k) * var(--v) * 205.5);height:var(--dots);margin-top:calc(var(--dots) / -2);overflow:hidden;animation:hm-draw var(--loop) linear infinite backwards}
 .hm-comb__line i{display:block;height:100%;background:radial-gradient(circle closest-side,var(--sand) 88%,transparent) 0 0/calc(var(--dots) * 2) 100%;animation:hm-hold var(--loop) linear infinite backwards}
