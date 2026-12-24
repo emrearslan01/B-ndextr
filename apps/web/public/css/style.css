@@ -14,6 +14,9 @@
 @font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/inter-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* The two links of the header */
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/bodoni-moda-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:600;font-display:swap;src:url(../assets/fonts/bodoni-moda-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* ---- Tokens (from the design file) ---- */
 :root{
@@ -71,7 +74,7 @@ picture{display:contents}
 .bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px 24px 13px);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(.38);backdrop-filter:blur(6px) saturate(1.9) brightness(.38);pointer-events:none}
 .bx-nav a,.bx-nav a:hover{color:var(--ice)}
 .bx-nav :focus-visible{outline-color:var(--ice)}
-.bx-nav__link{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:16px}
+.bx-nav__link{display:inline-flex;align-items:center;gap:7px;min-height:44px;font:600 18px/1.2 'Bodoni Moda','Bodoni MT',Didot,serif;letter-spacing:.015em}
 .bx-nav__link:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
 .bx-nav__right{display:flex;align-items:center;gap:clamp(4px, 1vw, 18px)}
 .bx-nav__icon{position:relative;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;padding:0;border-radius:50%;background:transparent;color:var(--ice);cursor:pointer;transition:background-color .2s}
