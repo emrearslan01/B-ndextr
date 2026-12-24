@@ -5,7 +5,7 @@
 /* ---- Shop: list of products (.sl) ---- */
 .sl{max-width:1240px;margin:0 auto;padding:clamp(24px, 3vw, 44px) 20px clamp(56px, 6vw, 96px)}
 .sl h1{margin-bottom:clamp(20px, 2.4vw, 36px);text-align:center;font-size:clamp(26px, 2.2vw, 34px);font-weight:400;line-height:1.2}
-.sl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+.sl-list{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px, 1.7vw, 24px)}
 .sl-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:32px;background:#FFF;box-shadow:0 0 0 1px rgba(20,35,50,.12),0 30px 50px -36px rgba(20,25,40,.5);transition:box-shadow .5s,transform .6s var(--ease)}
 .sl-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(20,35,50,.2),0 40px 56px -34px rgba(20,25,40,.6)}
 .sl-card picture{display:block;overflow:hidden;background:#E2E0E9}
@@ -17,16 +17,16 @@
 .sl-card h2 a::after{content:'';position:absolute;inset:0;border-radius:32px} /* the whole card is the link */
 .sl-card h2 a:focus-visible{outline:0}
 .sl-card:focus-within{outline:2px solid var(--ink);outline-offset:4px}
-.sl-card__price{min-height:1.6em;margin:14px 0 18px;font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.sl-card__text p:last-of-type{margin-bottom:20px}
 .sl-card .bx-btn{margin-top:auto}
-@media (min-width: 800px){
-  .sl-card:only-child{grid-column:1 / -1;display:grid;grid-template-columns:auto minmax(280px,1fr)}
-  .sl-card:only-child img{width:auto;height:clamp(300px, min(60vh, 42vw), 520px)}
-  .sl-card:only-child .sl-card__text{justify-content:center;padding:32px clamp(32px, 4.5vw, 64px);font-size:16px}
-  .sl-card:only-child h2{margin-bottom:12px;font-size:clamp(34px, 3.6vw, 48px)}
-  .sl-card:only-child .sl-card__price{margin:20px 0 24px;font-size:26px}
-  .sl-card:only-child .bx-btn{margin-top:0;padding:0 40px}
-}
+/* Coming soon: the mist of the home page fills the block, each one shows another part of it */
+.sl-card--soon{align-items:center;justify-content:center;min-height:170px;padding:20px;background:#E6E6EB}
+.sl-card--soon img{position:absolute;inset:0;aspect-ratio:auto;object-position:58% 50%}
+.sl-card--soon:nth-child(3) img{object-position:76% 50%}
+.sl-card--soon:nth-child(4) img{object-position:26% 50%}
+.sl-card--soon p{position:relative;font:300 clamp(20px, 1.75vw, 25px)/1.3 Inter,var(--font);letter-spacing:.14em;margin-right:-.14em;text-align:center;color:#111}
+@media (min-width: 620px){.sl-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width: 1024px){.sl-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ---- Shop: product page (.sp) ---- */
 .sp{max-width:1400px;margin:0 auto;padding:16px clamp(20px, 3.4vw, 60px) clamp(56px, 6vw, 96px)}

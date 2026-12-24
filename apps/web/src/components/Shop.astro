@@ -9,7 +9,7 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const k = (key: string): string => langKey(lang, key);
 
-// One entry per product. The first one alone gets a wide card, from two on they stand side by side.
+// One entry per product; the rest of the four blocks say "coming soon".
 // facts: site texts shown under the name.
 const products = [
   {
@@ -21,6 +21,7 @@ const products = [
     facts: [[k('shop.capacity.number'), k('shop.capacity.unit')], [k('shop.capacity.detail')]],
   },
 ];
+const soon = Array.from({ length: Math.max(0, 4 - products.length) });
 ---
 <Base
   lang={lang}
@@ -36,28 +37,22 @@ const products = [
     {products.map((p) => (
       <li class="sl-card">
         <picture>
-          <source type="image/avif" srcset={`/assets/img/shop/${p.img}-800.avif 800w, /assets/img/shop/${p.img}-${p.max}.avif ${p.max}w`} sizes="(max-width: 799px) 100vw, 720px" />
-          <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={`/assets/img/shop/${p.img}-800.webp 800w, /assets/img/shop/${p.img}-${p.max}.webp ${p.max}w`} sizes="(max-width: 799px) 100vw, 720px" width="800" height="600" alt={p.alt} decoding="async" />
+          <source type="image/avif" srcset={`/assets/img/shop/${p.img}-800.avif 800w, /assets/img/shop/${p.img}-${p.max}.avif ${p.max}w`} sizes="(max-width: 619px) 100vw, (max-width: 1023px) 50vw, 300px" />
+          <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={`/assets/img/shop/${p.img}-800.webp 800w, /assets/img/shop/${p.img}-${p.max}.webp ${p.max}w`} sizes="(max-width: 619px) 100vw, (max-width: 1023px) 50vw, 300px" width="800" height="600" alt={p.alt} decoding="async" />
         </picture>
         <div class="sl-card__text">
           <h2><a href={p.href} data-content={p.name} set:html={html(p.name)} /></h2>
           {p.facts.map((line) => <p>{line.map((key, i) => <>{i > 0 && ' '}<span data-content={key} set:html={html(key)} /></>)}</p>)}
-          <p class="sl-card__price" data-list-price></p>
           <span class="bx-btn bx-btn--accent" aria-hidden="true">{en ? 'View' : 'İncele'}</span>
         </div>
       </li>
     ))}
+    {soon.map(() => (
+      <li class="sl-card sl-card--soon">
+        <img src="/assets/img/soon-2000.webp" width="2000" height="760" alt="" decoding="async" />
+        <p data-content={k('soon.title')} set:html={html(k('soon.title'))} />
+      </li>
+    ))}
   </ul>
 </main>
-
-<script>
-  import { formatKurus } from '@bindex/shared';
-  import { getProducts } from '../scripts/shop/api';
-  // The catalogue holds one product for now, the binder. Without prices the cards still lead to their pages.
-  getProducts()
-    .then(({ product }) => {
-      document.querySelector<HTMLElement>('[data-list-price]')!.textContent = formatKurus(product.minPriceKurus);
-    })
-    .catch(() => {});
-</script>
 </Base>
