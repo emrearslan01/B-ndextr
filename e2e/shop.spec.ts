@@ -374,3 +374,15 @@ test('votes: one per browser, remembered, and live on another open page', async 
   await expect(box(page).getByRole('button', { name: 'Evet' })).toHaveAttribute('aria-pressed', 'true');
   await other.close();
 });
+
+test('legal pages: the footer leads to warranty and care, and no section waits for its text', async ({ page }) => {
+  await page.goto('/magaza');
+  await page.locator('.bx-footer').getByRole('link', { name: 'Garanti ve bakım' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Garanti ve Ürün Bakımı');
+  await expect(page.getByText('Fermuar mekanizmasındaki üretim kaynaklı arızalar.')).toBeVisible();
+  for (const slug of ['iade-ve-degisim', 'kullanim-kosullari', 'kvkk-aydinlatma-metni', 'mesafeli-satis-sozlesmesi', 'on-bilgilendirme-formu', 'gizlilik-ve-cerez-politikasi']) {
+    await page.goto(`/yasal/${slug}`);
+    await expect(page.locator('.bx-prose h2').first()).toBeVisible();
+    await expect(page.locator('.bx-prose')).not.toContainText(/\[[^\]]{70,}\]/); // short [ ] = company and order details
+  }
+});

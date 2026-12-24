@@ -36,7 +36,10 @@ const DEFAULT_FAQ: FaqItem[] = [
   { q: 'Hangi ödeme yöntemlerini kabul ediyorsunuz?', a: 'Kredi kartı ve banka kartıyla ödeme alıyoruz. Ödeme, lisanslı ödeme kuruluşunun güvenli sayfasında yapılır; kart bilgilerin bize ulaşmaz ve saklanmaz.' },
   { q: 'Fiyatlara KDV dahil mi? Fatura alabilir miyim?', a: 'Tüm fiyatlara KDV dahildir. Ödeme sırasında bireysel ya da kurumsal fatura bilgilerini girebilirsin; faturan sipariş kargoya verildiğinde e-posta adresine gönderilir.' },
   { q: 'Kargo ücreti ne kadar?', a: 'Güncel kargo ücreti sepet ve ödeme sayfasında, ödemeden önce gösterilir.' },
-  { q: 'İade edebilir miyim?', a: 'Ürünü teslim aldıktan sonra 14 gün içinde gerekçe göstermeden cayma hakkını kullanabilirsin. Ayrıntılar İade ve Değişim sayfasında.' },
+  { q: 'İade edebilir miyim?', a: 'Ürünü teslim aldıktan sonra 14 gün içinde gerekçe göstermeden cayma hakkını kullanabilirsin. Üstüne isim yazılan ürünler kişiye özel hazırlandığı için bu hakkın dışında kalabilir. Ayrıntılar İade ve Değişim sayfasında.' },
+  { q: 'İade kargo ücretini kim öder?', a: 'Anlaşmalı kargo firmamızla gönderdiğin iadelerde kargo ücreti ödemezsin. Kusurlu, hasarlı veya yanlış gelen ürünlerde iade ve değişim masrafı her zaman bize aittir.' },
+  { q: 'Ürünüm kusurlu çıkarsa ne olur?', a: 'Sipariş numaranla bize yaz. Fermuar, dikiş, sayfa veya kaplamadaki üretim kusurlarında ücret iadesi, değişim, ücretsiz onarım ya da indirim isteyebilirsin. Ayrıntılar Garanti ve Ürün Bakımı sayfasında.' },
+  { q: 'Binder’ıma nasıl bakmalıyım?', a: 'Uzun süre güneşte, aşırı sıcakta ve nemde bırakma, kapasitesinden fazla doldurma ve fermuarı zorlama. Suya dayanıklıdır ama suya batırılmamalıdır.' },
   { q: 'Siparişimi iptal edebilir miyim?', a: 'Siparişin kargoya verilmediyse sipariş numaranla bize yaz; iptal edip ödemenin tamamını iade ederiz.' },
   { q: 'Kurumsal / toplu alım yapıyor musunuz?', a: 'Evet. Adet ve teslim tarihi bilgisiyle İletişim formundan yazarsan teklif hazırlarız.' },
 ];

@@ -18,6 +18,7 @@ type Link = [href: string, tr: string, en: string];
 const help: Link[] = [
   ['/sss', 'Sık sorulan sorular', 'FAQ'],
   ['/yasal/iade-ve-degisim', 'İade ve değişim', 'Returns'],
+  ['/yasal/garanti-ve-urun-bakimi', 'Garanti ve bakım', 'Warranty and care'],
   [en ? '/en/contact' : '/iletisim', 'İletişim', 'Contact'],
 ].filter(([href]) => !SHOWCASE || !/^\/(sss|yasal)/.test(href!)) as Link[];
 const legal: Link[] = [

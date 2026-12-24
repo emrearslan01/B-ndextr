@@ -1,10 +1,12 @@
 import { COMPANY, formatKurus, withCustomName } from '@bindex/shared';
+import * as C from './clauses';
 
 /**
  * [HUKUKİ METİN – avukat onayı gerekli]
  *
- * Structure and placeholder wording for the pre-contractual information form and
- * the distance sales contract (6502 sayılı Kanun, Mesafeli Sözleşmeler Yönetmeliği).
+ * The legal pages, and the pre-contractual information form and distance sales
+ * contract (6502 sayılı Kanun, Mesafeli Sözleşmeler Yönetmeliği). The wording that
+ * holds for every order is in clauses.ts.
  * The same functions render the static /yasal pages (with blanks) and the filled
  * versions shown in the checkout modal. All dynamic values are HTML-escaped.
  */
@@ -29,9 +31,11 @@ export const esc = (v: string | number): string =>
 const blank = (label: string) => `<em>[${esc(label)}]</em>`;
 
 export const LEGAL_WARNING = '[HUKUKİ METİN – avukat onayı gerekli]';
+const SITE = COMPANY.siteUrl.replace(/^https?:\/\//, '');
 
 function sellerTable(): string {
   return `<table>
+<tr><th>Marka</th><td>${esc(COMPANY.brand)}</td></tr>
 <tr><th>Unvan</th><td>${esc(COMPANY.legalName)}</td></tr>
 <tr><th>Adres</th><td>${esc(COMPANY.address)}</td></tr>
 <tr><th>MERSİS No</th><td>${esc(COMPANY.mersisNo)}</td></tr>
@@ -39,6 +43,7 @@ function sellerTable(): string {
 <tr><th>KEP adresi</th><td>${esc(COMPANY.kepAddress)}</td></tr>
 <tr><th>Telefon</th><td>${esc(COMPANY.phone)}</td></tr>
 <tr><th>E-posta</th><td>${esc(COMPANY.email)}</td></tr>
+<tr><th>İnternet sitesi</th><td>${esc(SITE)}</td></tr>
 </table>`;
 }
 
@@ -76,6 +81,20 @@ function productTable(d: LegalOrderData | null): string {
 </table>`;
 }
 
+/** Titled sections, numbered from 1. */
+const sections = (...parts: Array<[title: string, html: string]>): string => parts.map(([title, html], i) => `<h2>${i + 1}. ${title}</h2>\n${html}`).join('\n');
+
+/** Named in the contract when the order has an item made to measure: the customer must know before paying. */
+function customItems(d: LegalOrderData | null): string {
+  const named = d?.lines.filter((l) => l.customName) ?? [];
+  if (!named.length) return '';
+  return `<p><strong>Bu siparişte kişiye özel hazırlanan ürün vardır (${named.map((l) => `“${esc(l.customName!)}” yazılı ${esc(l.name)}`).join(', ')}). Bu ürünlerde cayma hakkı kullanılamayabilir; ayıplı mala ilişkin haklarınız saklıdır.</strong></p>`;
+}
+
+/** Withdrawal, returns and refund, as they stand in both contracts. */
+const returnTerms = (d: LegalOrderData | null): string =>
+  `${C.WITHDRAWAL}\n<h3>İade kargo ücreti</h3>\n${C.RETURN_SHIPPING}\n<h3>Ücret iadesi</h3>\n${C.REFUND}\n<h3>Cayma hakkının istisnaları</h3>\n${C.WITHDRAWAL_EXCEPTIONS}${customItems(d)}`;
+
 export function preInformationForm(d: LegalOrderData | null): string {
   return `
 <h2>1. Satıcı bilgileri</h2>
@@ -86,11 +105,14 @@ ${buyerTable(d)}
 ${productTable(d)}
 <p>Fiyatlara KDV dahildir. Ödeme kredi kartı / banka kartı ile ödeme kuruluşu aracılığıyla alınır.</p>
 <h2>4. Teslimat</h2>
-<p>[Teslimat süresi, kargo firması ve ön siparişli ürünlerin tahmini kargo tarihine ilişkin açıklama — yasal azami süre 30 gündür.]</p>
+${C.DELIVERY}
+${C.PREORDER}
 <h2>5. Cayma hakkı</h2>
-<p>Alıcı, ürünü teslim aldığı tarihten itibaren ${COMPANY.withdrawalDays} gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkına sahiptir. [Cayma hakkının kullanılma yöntemi, iade adresi, iade kargo masrafı ve bedel iadesinin süresine (en geç 14 gün) ilişkin açıklama.]</p>
-<h2>6. Şikâyet ve itiraz</h2>
-<p>[Tüketici hakem heyetleri ve tüketici mahkemelerine başvuru bilgileri.]</p>
+${returnTerms(d)}
+<h2>6. Ayıplı ürün</h2>
+${C.DEFECT_RIGHTS}
+<h2>7. Şikâyet ve itiraz</h2>
+${C.DISPUTES}
 <p><small>Tarih: ${d ? esc(d.date) : blank('Sipariş tarihi')}</small></p>`;
 }
 
@@ -102,97 +124,105 @@ ${sellerTable()}
 <h3>1.2 Alıcı</h3>
 ${buyerTable(d)}
 <h2>Madde 2 — Konu</h2>
-<p>İşbu sözleşmenin konusu, Alıcı’nın Satıcı’ya ait ${esc(COMPANY.siteUrl.replace(/^https?:\/\//, ''))} internet sitesinden elektronik ortamda siparişini verdiği aşağıda nitelikleri ve satış fiyatı belirtilen ürünün satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerinin belirlenmesidir.</p>
+<p>İşbu sözleşmenin konusu, Alıcı’nın Satıcı’ya ait ${esc(SITE)} internet sitesinden elektronik ortamda siparişini verdiği aşağıda nitelikleri ve satış fiyatı belirtilen ürünün satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerinin belirlenmesidir.</p>
 <h2>Madde 3 — Ürün, fiyat ve ödeme</h2>
 ${productTable(d)}
+${C.SALES}
 <h2>Madde 4 — Teslimat</h2>
-<p>[Teslimat şekli, süresi, teslimat masrafları ve ön siparişli ürünlerde tahmini kargo tarihi.]</p>
+${C.DELIVERY}
+${C.PREORDER}
 <h2>Madde 5 — Cayma hakkı</h2>
-<p>[Cayma hakkı süresi (${COMPANY.withdrawalDays} gün), kullanımı, istisnaları ve bedel iadesi.]</p>
-<h2>Madde 6 — Genel hükümler</h2>
-<p>[Tarafların yükümlülükleri, temerrüt halleri, yetkili mahkeme ve tüketici hakem heyetleri.]</p>
-<h2>Madde 7 — Yürürlük</h2>
+${returnTerms(d)}
+<h2>Madde 6 — Ayıplı ürün</h2>
+${C.WARRANTY}
+${C.DEFECT_RIGHTS}
+<h2>Madde 7 — Mücbir sebepler</h2>
+${C.FORCE_MAJEURE}
+<h2>Madde 8 — Uyuşmazlıkların çözümü</h2>
+${C.DISPUTES}
+<h2>Madde 9 — Yürürlük</h2>
 <p>Alıcı, işbu sözleşmeyi elektronik ortamda onaylamakla Ön Bilgilendirme Formu’nu okuduğunu ve sözleşmenin tüm koşullarını kabul ettiğini beyan eder.</p>
 <p><small>Tarih: ${d ? esc(d.date) : blank('Sipariş tarihi')}</small></p>`;
 }
 
 export function kvkkNotice(): string {
   return `
-<p>${esc(COMPANY.legalName)} (“Şirket”) olarak, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında veri sorumlusu sıfatıyla kişisel verilerinizi aşağıda açıklanan amaçlarla işlemekteyiz.</p>
-<h2>1. İşlenen kişisel veriler</h2>
-<ul>
-<li>Kimlik: ad, soyad; bireysel faturada isteğe bağlı T.C. kimlik numarası</li>
-<li>İletişim: e-posta, cep telefonu, teslimat ve fatura adresi</li>
-<li>Müşteri işlem: sipariş, ödeme durumu, kargo bilgileri</li>
-<li>Kurumsal fatura: firma unvanı, vergi dairesi, vergi numarası</li>
-<li>İşlem güvenliği: IP adresinin tek yönlü özeti (hash), işlem zamanı</li>
-</ul>
-<p>Kart bilgileriniz Şirket tarafından alınmaz ve saklanmaz; ödeme, lisanslı ödeme kuruluşunun sayfasında yapılır.</p>
-<h2>2. İşleme amaçları ve hukuki sebepler</h2>
-<p>[Siparişin kurulması ve ifası (KVKK m.5/2-c), faturalandırma ve yasal saklama yükümlülükleri (m.5/2-ç), dolandırıcılığın önlenmesi (m.5/2-f), açık rıza verilmesi halinde ticari elektronik ileti gönderimi (m.5/1).]</p>
-<h2>3. Aktarım</h2>
-<p>[Ödeme kuruluşu, kargo firması, e-posta hizmet sağlayıcısı, barındırma hizmeti (yurt dışı aktarım bilgisi dahil), mali müşavir ve yetkili kamu kurumları.]</p>
-<h2>4. Saklama süresi</h2>
-<p>[Ticari defter ve belgeler için 10 yıl; diğer veriler için işleme amacının gerektirdiği süre.]</p>
-<h2>5. Haklarınız</h2>
-<p>KVKK m.11 kapsamındaki haklarınız için ${esc(COMPANY.email)} adresine veya ${esc(COMPANY.kepAddress)} KEP adresine başvurabilirsiniz.</p>`;
+<p>${esc(COMPANY.brand)} markası altında faaliyet gösteren ${esc(COMPANY.legalName)}, müşterilerinin ve internet sitesi ziyaretçilerinin kişisel verilerinin korunmasına önem vermektedir. Kişisel veriler, veri sorumlusu sıfatıyla, 6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) ve ilgili mevzuat hükümleri doğrultusunda işlenmektedir.</p>
+${sections(
+    ['Veri sorumlusu', sellerTable()],
+    ['İşlenen kişisel veriler', C.PERSONAL_DATA],
+    ['İşlenme amaçları', C.DATA_PURPOSES],
+    ['Toplanma yöntemi ve hukuki sebep', C.DATA_LEGAL_BASIS],
+    ['Üçüncü taraflara aktarım', C.DATA_TRANSFER],
+    ['Saklama ve güvenlik', C.DATA_RETENTION],
+    ['Haklarınız', C.DATA_RIGHTS],
+  )}`;
 }
 
 export function marketingConsentText(): string {
-  return `<p>${esc(COMPANY.brand)} tarafından kampanya, yeni ürün ve duyurulara ilişkin ticari elektronik iletilerin tarafıma e-posta ve SMS yoluyla gönderilmesine izin veriyorum. Bu izni dilediğim zaman ücretsiz olarak geri alabilirim. [HUKUKİ METİN – avukat onayı gerekli]</p>`;
+  return `<p>${esc(COMPANY.brand)} tarafından kampanya, yeni ürün ve duyurulara ilişkin ticari elektronik iletilerin tarafıma e-posta ve SMS yoluyla gönderilmesine izin veriyorum. Bu izni dilediğim zaman ücretsiz olarak geri alabilirim. ${LEGAL_WARNING}</p>
+${C.MARKETING}`;
 }
 
 export function privacyAndCookies(): string {
   return `
-<h2>1. Genel</h2>
-<p>Bu politika, ${esc(COMPANY.siteUrl.replace(/^https?:\/\//, ''))} sitesini ziyaret ettiğinizde ve sipariş verdiğinizde kişisel verilerinizin nasıl işlendiğini açıklar. Ayrıntılar için KVKK Aydınlatma Metni’ne bakınız.</p>
-<h2>2. Çerezler ve yerel depolama</h2>
-<p>Sitede reklam, analitik veya üçüncü taraf takip çerezi kullanılmaz. Yalnızca hizmetin çalışması için zorunlu olan teknik depolama kullanılır:</p>
-<table>
+<p>Bu politika, ${esc(SITE)} sitesini ziyaret ettiğinizde ve sipariş verdiğinizde bilgilerinizin nasıl korunduğunu açıklar. Hangi kişisel verilerin neden işlendiği <a href="/yasal/kvkk-aydinlatma-metni">KVKK Aydınlatma Metni</a>’nde yazar.</p>
+${sections(
+    ['Gizlilik ve ödeme güvenliği', C.PAYMENT_SECURITY],
+    ['Çerez politikası', C.COOKIES],
+    ['Kullanılan teknik depolama', `<table>
 <tr><th>Sepet (localStorage, <code>bindex.cart.v1</code>)</th><td>Sepetinizdeki ürün kodları ve adetleri. Fiyat veya kişisel veri içermez; siz silene kadar tarayıcınızda kalır.</td></tr>
 <tr><th>Oylama (localStorage, <code>bindex.votes.v1</code>)</th><td>Ana sayfadaki sorulara oy verirseniz oluşturulan rastgele bir numara ve cevaplarınız. Kimliğinizle ilişkilendirilmez; numara, aynı soruya bir kez oy verilmesi için oyunuzla birlikte sunucuda saklanır.</td></tr>
 <tr><th>Ödeme oturumu (sessionStorage)</th><td>Sipariş numarası ve sipariş sonucunu görmenizi sağlayan tek kullanımlık anahtar. Sekme kapanınca silinir.</td></tr>
-<tr><th>Cloudflare Turnstile</th><td>Ödeme ve iletişim formunda robot doğrulaması için Cloudflare tarafından işlenen teknik veriler. [Cloudflare gizlilik politikasına bağlantı]</td></tr>
+<tr><th>Cloudflare Turnstile</th><td>Ödeme ve iletişim formunda robot doğrulaması için Cloudflare tarafından işlenen teknik veriler. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare gizlilik politikası</a></td></tr>
 <tr><th>Çevrimdışı önbellek (Service Worker)</th><td>Sitenin hızlı açılması için görseller ve stil dosyaları. Kişisel veri içermez.</td></tr>
 </table>
-<p>Zorunlu teknik depolama için onay alınmaz; tarayıcı ayarlarınızdan dilediğiniz zaman silebilirsiniz.</p>
-<h2>3. Hizmet sağlayıcılar</h2>
-<p>[Barındırma: Cloudflare, Inc. (yurt dışı). E-posta: Resend (yurt dışı). Ödeme: lisanslı ödeme kuruluşu. Kargo: anlaşmalı kargo firmaları. Yurt dışına aktarımın hukuki dayanağı.]</p>
-<h2>4. İletişim</h2>
-<p>Sorularınız için ${esc(COMPANY.email)}.</p>`;
+<p>Zorunlu teknik depolama için onay alınmaz; tarayıcı ayarlarınızdan dilediğiniz zaman silebilirsiniz.</p>`],
+    ['Verilerin saklanması ve güvenliği', C.DATA_RETENTION],
+    ['Hizmet sağlayıcılar', '<p>Site Cloudflare, Inc. altyapısında barındırılır, e-postalar Resend aracılığıyla gönderilir; bu şirketlerin merkezi yurt dışındadır. Yurt dışına kişisel veri aktarımında KVKK’nın 9. maddesinde düzenlenen şartlara uygun hareket edilir.</p>'],
+    ['Ticari elektronik iletişim', C.MARKETING],
+    ['İletişim', `<p>Sorularınız için ${esc(COMPANY.email)}.</p>`],
+  )}`;
 }
 
 export function returnsPolicy(): string {
-  return `
-<h2>Cayma hakkı</h2>
-<p>Ürünü teslim aldığınız tarihten itibaren ${COMPANY.withdrawalDays} gün içinde herhangi bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz. Bunun için sipariş numaranızla birlikte ${esc(COMPANY.email)} adresine yazmanız yeterlidir.</p>
-<h2>İade süreci</h2>
-<ol>
-<li>Cayma bildiriminizi iletin; size iade adresini ve kargo bilgisini gönderelim.</li>
-<li>Ürünü, cayma bildiriminden itibaren 10 gün içinde faturasıyla birlikte kargoya verin.</li>
-<li>Ürün bize ulaştıktan sonra, cayma bildiriminizden itibaren en geç 14 gün içinde ödemeniz aynı karta iade edilir.</li>
-</ol>
-<p>[İade kargo ücretinin kimde olduğu, ürünün olağan kullanım dışında zarar görmesi halinde sorumluluk ve değişim koşulları.]</p>
-<h2>Ön siparişler</h2>
-<p>Ön siparişli ürünlerde tahmini kargo tarihi ürün sayfasında ve sipariş onayında yazar. Ürün kargoya verilmeden önce siparişinizi iptal etmek isterseniz bize yazın; ödemenizin tamamı iade edilir.</p>
-<h2>Ayıplı ürün</h2>
-<p>[6502 sayılı Kanun kapsamında ayıplı mal halinde seçimlik haklar ve başvuru yolu.]</p>`;
+  return sections(
+    [`${COMPANY.withdrawalDays} günlük cayma ve iade hakkı`, C.WITHDRAWAL],
+    ['İade ve değişim süreci', C.RETURN_STEPS],
+    ['İade kargo ücretleri', C.RETURN_SHIPPING],
+    ['Ücret iadesi', C.REFUND],
+    ['Cayma hakkının istisnaları', C.WITHDRAWAL_EXCEPTIONS],
+    ['Ön siparişler', C.PREORDER],
+    ['Ayıplı ürün', `${C.DEFECT_RIGHTS}\n<p>Nelerin üretim kusuru sayıldığı <a href="/yasal/garanti-ve-urun-bakimi">Garanti ve Ürün Bakımı</a> sayfasında yazar.</p>`],
+  );
+}
+
+export function warrantyAndCare(): string {
+  return sections(
+    ['Garanti ve ürün kalite güvencesi', C.WARRANTY],
+    ['Üretim kusurları ve malzeme hataları', C.DEFECTS],
+    ['Tüketicinin seçimlik hakları', C.DEFECT_RIGHTS],
+    ['Kullanıcı kaynaklı hasarlar', C.USER_DAMAGE],
+    ['Ürün kullanımı ve bakım koşulları', C.CARE],
+    ['Koleksiyon kartlarının korunması', C.CARD_PROTECTION],
+  );
 }
 
 export function termsOfUse(): string {
-  return `
-<h2>1. Kapsam</h2>
-<p>Bu koşullar, ${esc(COMPANY.siteUrl.replace(/^https?:\/\//, ''))} sitesinin kullanımını düzenler. Sitenin işletmecisi ${esc(COMPANY.legalName)} şirketidir. Satın alma işlemlerinde ayrıca Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi geçerlidir.</p>
-<h2>2. Ürün bilgileri ve fiyatlar</h2>
-<p>Fiyatlara KDV dahildir. Ürün renkleri ekrandan ekrana küçük farklılıklar gösterebilir. [Fiyat veya stok hatası halinde uygulanacak yol.]</p>
-<h2>3. Fikri mülkiyet</h2>
-<p>Sitedeki logo, metin, görsel ve tasarımlar izinsiz kopyalanamaz ve ticari amaçla kullanılamaz.</p>
-<h2>4. Sorumluluk</h2>
-<p>[Hizmet kesintileri, bağlantı verilen siteler ve sorumluluğun sınırları.]</p>
-<h2>5. Uygulanacak hukuk</h2>
-<p>Bu koşullara Türk hukuku uygulanır. [Yetkili merciler ve tüketicinin başvuru yolları.]</p>
-<h2>6. İletişim</h2>
-<p>Sorularınız için ${esc(COMPANY.email)}.</p>`;
+  return sections(
+    ['Genel bilgilendirme', C.INTRO],
+    ['Satıcı bilgileri', sellerTable()],
+    ['Sipariş ve satış koşulları', `${C.SALES}\n<p>Siparişe özel <a href="/yasal/mesafeli-satis-sozlesmesi">mesafeli satış sözleşmesi</a> ve <a href="/yasal/on-bilgilendirme-formu">ön bilgilendirme formu</a> ayrıca tüketiciye sunulur.</p>`],
+    ['Teslimat ve kargo koşulları', C.DELIVERY],
+    ['Fikrî ve sınai mülkiyet hakları', C.INTELLECTUAL_PROPERTY],
+    ['Ürün görselleri ve teknik özellikler', C.PRODUCT_IMAGES],
+    ['İnternet sitesi kullanım koşulları', C.SITE_USE],
+    ['Mücbir sebepler', C.FORCE_MAJEURE],
+    ['Şikâyet ve uyuşmazlıkların çözümü', C.DISPUTES],
+    ['Politika güncellemeleri', C.UPDATES],
+    ['Yasal hakların saklı tutulması', C.RIGHTS_RESERVED],
+    ['Kalite ve müşteri memnuniyeti taahhüdü', C.COMMITMENT],
+  );
 }
 
 export interface LegalDoc {
@@ -210,5 +240,6 @@ export const LEGAL_DOCS: readonly LegalDoc[] = [
   { slug: 'gizlilik-ve-cerez-politikasi', title: 'Gizlilik ve Çerez Politikası', description: 'Gizlilik ve çerez politikası.', html: privacyAndCookies },
   { slug: 'kullanim-kosullari', title: 'Kullanım Koşulları', description: 'BINDEX sitesinin kullanım koşulları.', html: termsOfUse },
   { slug: 'iade-ve-degisim', title: 'İade ve Değişim', description: 'Cayma hakkı, iade ve değişim koşulları.', html: returnsPolicy },
+  { slug: 'garanti-ve-urun-bakimi', title: 'Garanti ve Ürün Bakımı', description: 'Üretim kusurları, tüketici hakları, ürün kullanımı ve bakımı.', html: warrantyAndCare },
   { slug: 'ticari-ileti-izni', title: 'Ticari Elektronik İleti Açık Rıza Metni', description: 'Kampanya ve duyuru iletileri için açık rıza metni.', html: marketingConsentText },
 ];
