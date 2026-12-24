@@ -31,7 +31,7 @@
 .hm-hero__lead img{display:block;width:calc(var(--w) * .01em);height:auto}
 
 .hm-comb{--loop:6.5s;--draw:1.755s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
-.hm-comb__track{--k:min(74cqw / 1051, 1160px / 1051, max(200px, 100vh - 350px) / 412);--dots:max(2px, calc(var(--k) * 2.6));position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}
+.hm-comb__track{--k:min(65cqw / 1051, 1020px / 1051, max(180px, 88vh - 308px) / 412);--dots:max(2px, calc(var(--k) * 2.6));position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}
 .hm-cell,.hm-comb__dot{--reach:calc((var(--x) + var(--w) / 2) / 1051 * var(--draw))}
 .hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) cubic-bezier(.22,.8,.3,1) var(--reach) infinite backwards}
 .hm-cell img{display:block;width:100%;height:100%;object-fit:cover}
@@ -139,7 +139,7 @@ html:not(.no-js) .hm-comb:not(.is-on) :is(.hm-cell,.hm-comb__line,.hm-comb__line
 /* The frames stand centred beside the binder (44px: the button below it). */
 @media (min-width: 1100px){.hm-buy{align-self:stretch;justify-content:center;gap:clamp(12px, 2.6vh, 24px);padding-bottom:44px}}
 @media (max-width: 1099px){
-  .hm-comb__track{--k:min(92cqw / 1051, max(200px, 100vh - 350px) / 412)}
+  .hm-comb__track{--k:min(81cqw / 1051, max(180px, 88vh - 308px) / 412)}
   .hm-pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"lead lead" "view view" "buy buy" "feat feat";gap:12px 20px;min-height:0;padding-left:24px;padding-bottom:56px}
   .hm-pick__lead{justify-self:center;margin-bottom:0;font-size:clamp(15px, 4.9vw, 28px)}
   .bx3-stage{min-height:clamp(340px, calc(100vh - 480px), 620px)}
@@ -152,7 +152,7 @@ html:not(.no-js) .hm-comb:not(.is-on) :is(.hm-cell,.hm-comb__line,.hm-comb__line
   .hm-hero{min-height:0;padding-top:44px;padding-bottom:96px;gap:36px}
   .hm-hero__logo{width:64vw}
   .hm-comb{--v:1.55} /* narrow, so taller */
-  .hm-comb__track{--k:calc(93cqw / 1051)}
+  .hm-comb__track{--k:calc(82cqw / 1051)}
   .hm-pick{grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "view" "buy" "feat"}
   .bx3-stage{min-height:clamp(280px, calc(100svh - 408px), 460px)}
   .hm-buy,.hm-features{max-width:none}
