@@ -47,17 +47,23 @@
 }
 
 /* ---- Contact ---- */
-.ct{position:relative;display:grid;grid-template-columns:minmax(0,1.080fr) minmax(0,.92fr);align-items:center;gap:clamp(28px, 5vw, 80px);max-width:1240px;margin:0 auto;min-height:min(calc(100vh - 124px), 760px);padding:clamp(32px, 3vw, 56px) 20px 130px}
+.ct{position:relative;display:grid;grid-template-columns:minmax(0,1.080fr) minmax(0,.92fr);align-items:center;gap:clamp(28px, 5vw, 80px);max-width:1240px;margin:0 auto;min-height:min(calc(100vh - 124px), 760px);padding:clamp(32px, 3vw, 56px) 20px}
 .ct-title{padding-left:17%;font-size:clamp(26px, 2.2vw, 34px);font-weight:400;line-height:1.2}
 .ct-map{display:block;width:100%;height:auto}
 .ct-list{display:flex;flex-direction:column;gap:26px;margin:0;font-style:italic}
 .ct-list div{position:relative;padding-left:38px}
 .ct-list svg{position:absolute;left:0;top:0;width:24px;height:auto}
-.ct-list dt{font-size:17px;line-height:1.4}
-.ct-list dd{margin:3px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.ct-list a{color:inherit;text-decoration:underline;text-decoration-color:#A9B6C0;text-underline-offset:4px}
+.ct-list dt{font-size:19px;font-weight:700;line-height:1.4}
+.ct-list dd{margin:3px 0 0;font-size:17px;color:#000;-webkit-text-stroke:.4px;line-height:1.5;overflow-wrap:anywhere} /* the font has no medium weight */
+.ct-list a{color:inherit;text-decoration:underline;text-decoration-color:#6F7C86;text-underline-offset:4px}
 .ct-list a:hover{text-decoration-color:currentColor}
-.ct-qr{position:absolute;right:20px;bottom:20px;display:flex;align-items:center;gap:18px;width:min(230px, calc(100% - 40px));font-size:12px;line-height:1.45;color:var(--muted)}
+/* the very last thing on the page, at the right edge; on wide screens in the corner beside the content */
+.ct-main{position:relative}
+.ct-qr{display:flex;align-items:center;gap:18px;width:min(230px, calc(100% - 40px));margin:0 clamp(20px, 2.6vw, 48px) 24px auto;font-size:12px;line-height:1.45;color:var(--muted)}
+@media (min-width: 1260px){
+  .ct-qr{position:absolute;right:clamp(20px, 2.6vw, 48px);bottom:24px;margin:0}
+  .ct:not(:has(+ .ct-form)){padding-bottom:130px}
+}
 .ct-qr svg{flex:0 0 84px;width:84px;height:84px}
 .ct-qr__title{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
 .ct-qr a{display:inline-block;padding:6px 0}
@@ -66,5 +72,4 @@
 @media (max-width: 899px){
   .ct{grid-template-columns:minmax(0,1fr);min-height:0;padding-bottom:36px}
   .ct-title{padding-left:0;margin-bottom:16px}
-  .ct-qr{position:static}
 }
