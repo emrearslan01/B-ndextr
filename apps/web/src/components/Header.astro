@@ -1,5 +1,5 @@
 ---
-import { WORDMARK } from '../lib/brand';
+import { MARK, WORDMARK, markOnPull } from '../lib/brand';
 import type { Lang } from '../lib/content';
 
 interface Props {
@@ -43,8 +43,9 @@ const root = en ? '/en' : '/';
       <path d="M9 1h16c1 0 1.700.3 2.400 1l4.600 5c.6.7 1 1.500 1 2.400v5.200c0 .9-.4 1.700-1 2.400l-4.600 5c-.7.7-1.400 1-2.400 1H9c-1 0-1.700-.3-2.400-1L2 17c-.6-.7-1-1.500-1-2.400V9.400C1 8.500 1.400 7.700 2 7l4.600-5C7.300 1.300 8 1 9 1Z" fill="url(#nv-metal)" stroke="#5E6166" stroke-width=".8" />
       <g class="nv-pull__tag">
         <path d="M11 32V19a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v13" fill="none" stroke="#111113" stroke-width="2.600" />
-        <rect x="4" y="28" width="26" height="56" rx="6" fill="url(#nv-rubber)" />
-        <rect x="5.300" y="29.300" width="23.400" height="53.400" rx="4.800" fill="none" stroke="#FFF6B0" stroke-opacity=".7" stroke-width=".9" />
+        <rect x="4" y="28" width="26" height="56" rx="13" fill="url(#nv-rubber)" />
+        <rect x="5.300" y="29.300" width="23.4" height="53.4" rx="11.7" fill="none" stroke="#FFF6B0" stroke-opacity=".7" stroke-width=".9" />
+        <path transform={markOnPull(17, 56, 31)} fill="#141415" fill-rule="evenodd" d={MARK.d} />
       </g>
       <rect x="13" y="6" width="8" height="14" rx="2.500" fill="#1B1C1E" stroke="#6A6D72" stroke-width=".7" />
     </svg>

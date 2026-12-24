@@ -6,6 +6,7 @@
 // (`open`) folds the whole thing shut and a second one (`flip`) turns the pages.
 // ==========================================================================
 
+import { MARK, WORDMARK, type Logo } from '../lib/brand';
 
 // Three.js r149 ships no type declarations (see showroom.ts).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -109,21 +110,59 @@ async function nameStrip(T: Three) {
   };
 }
 
+/** A logo pressed into the leather, `width` book units wide. */
+function pressed(T: Three, logo: Logo, width: number) {
+  const k = 800, pad = 0.02, w = width + pad * 2, h = (width * logo.height) / logo.width + pad * 2, s = width / logo.width;
+  const { c, g } = canvas(Math.round(w * k), Math.round(h * k));
+  const path = new Path2D(logo.d);
+  // light on the lower edge, shadow on the upper one, then the smooth floor of the print
+  for (const [style, dx, dy] of [['rgba(255,255,255,.4)', 3, 4], ['#000', -2, -3], ['#08080a', 0, 0]] as Array<[string, number, number]>) {
+    g.setTransform(s * k, 0, 0, s * k, (pad - logo.x * s) * k + dx, (pad - logo.y * s) * k + dy);
+    g.fillStyle = style; g.fill(path, 'evenodd');
+  }
+  return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: colourTexture(T, c), transparent: true, opacity: 0.8, depthWrite: false }));
+}
+
+/** The outline of a logo as a shape, centred: the first part is the body, the others are holes in it. */
+function logoShape(T: Three, logo: Logo, width: number) {
+  const s = width / logo.width, X = (x: number) => (x - logo.x - logo.width / 2) * s, Y = (y: number) => (logo.y + logo.height / 2 - y) * s;
+  const parts = logo.d.split('Z').filter(Boolean).map((sub, i) => {
+    const p = i ? new T.Path() : new T.Shape(); let x = 0, y = 0;
+    for (const [, cmd, args] of sub.matchAll(/([MHVLC])([^MHVLC]*)/g)) {
+      const n = args!.trim().split(/[\s,]+/).map(Number);
+      if (cmd === 'H') p.lineTo(X((x = n[0]!)), Y(y));
+      else if (cmd === 'V') p.lineTo(X(x), Y((y = n[0]!)));
+      else for (let j = 0; j < n.length; j += cmd === 'C' ? 6 : 2) {
+        const q = n.slice(j, j + (cmd === 'C' ? 6 : 2)); [x, y] = q.slice(-2) as Pt;
+        if (cmd === 'C') p.bezierCurveTo(X(q[0]!), Y(q[1]!), X(q[2]!), Y(q[3]!), X(x), Y(y));
+        else if (cmd === 'M') p.moveTo(X(x), Y(y));
+        else p.lineTo(X(x), Y(y));
+      }
+    }
+    return p;
+  });
+  parts[0].holes = parts.slice(1);
+  return parts[0];
+}
+
 const PAGE = { length: 3.14, height: 3.62, bind: 0.345, card: [0.8, 1.115] as Pt, gap: 0.07 };
 
-/** One card page: 3 × 3 pockets holding plain cards. Binding edge on the left. */
-function pageTexture(T: Three) {
+/** One card page: 3 × 3 pockets holding cards with the BX mark. Binding edge on the left. `back`: for the side that is seen in mirror image. */
+function pageTexture(T: Three, back = false) {
   const k = 330;
   const { c, g } = canvas(Math.round(PAGE.length * k), Math.round(PAGE.height * k));
   g.fillStyle = '#0d0d0f'; g.fillRect(0, 0, c.width, c.height);
   const box = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.roundRect(x * k, y * k, w * k, h * k, r * k); };
-  const [cw, ch] = PAGE.card;
+  const [cw, ch] = PAGE.card, mark = new Path2D(MARK.d);
   const top = (PAGE.height - ch * 3 - PAGE.gap * 2) / 2;
   for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
     const x = PAGE.bind + 0.07 + col * (cw + PAGE.gap), y = top + row * (ch + PAGE.gap);
     const fill = g.createLinearGradient(x * k, y * k, (x + cw) * k, (y + ch) * k);
     fill.addColorStop(0, '#9b9b9d'); fill.addColorStop(0.5, '#858587'); fill.addColorStop(1, '#78787a');
     box(x, y, cw, ch, 0.05); g.fillStyle = fill; g.fill();
+    const s = (0.34 * k) / MARK.width;
+    g.save(); g.translate((x + cw / 2) * k, (y + ch / 2) * k); g.scale(back ? -s : s, s); g.translate(-(MARK.x + MARK.width / 2), -(MARK.y + MARK.height / 2));
+    g.fillStyle = '#0b0b0c'; g.fill(mark, 'evenodd'); g.restore();
     // clear pocket: bright rim, shaded lower edge
     box(x - 0.018, y - 0.018, cw + 0.036, ch + 0.036, 0.06); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke();
     box(x + 0.012, y + 0.012, cw - 0.024, ch - 0.024, 0.045); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.22)'; g.stroke();
@@ -267,6 +306,14 @@ export async function createBinder(T: Three) {
   const name = await nameStrip(T);
   name.mesh.position.set(-(W - 0.32 - NAME.width / 2), -1.64 - NAME.baseline + NAME.height / 2, -BOARD - 0.003); name.mesh.rotation.y = Math.PI; front.add(name.mesh);
 
+  // ---- the logos: BX on the front, BINDEX low on the back and inside the front cover
+  const print = (cover: Three, logo: Logo, width: number, x: number, y: number, z: number) => {
+    const m = pressed(T, logo, width); m.position.set(x, y, z); if (z < 0) m.rotation.y = Math.PI; cover.add(m);
+  };
+  print(front, MARK, 0.62, -W / 2 - 0.05, 0, -BOARD - 0.003);
+  print(rear, WORDMARK, 1.18, W / 2 + 0.05, -1.55, -BOARD - 0.003);
+  print(front, WORDMARK, 0.92, -mid, -1.5, LINER + 0.003);
+
   // ---- inside the front cover: name label behind a stitched frame
   const lx = -mid, ly = 1.16, fw = 2.36, fh = 0.8, notch = 0.17;
   const frame = new T.Shape();
@@ -295,11 +342,10 @@ export async function createBinder(T: Three) {
     const l = new T.LineLoop(sleeveEdge, edgeMat); l.position.copy(s.position); l.position.z += 0.002; rear.add(l);
   }
 
-  // ---- card pages: the same drawing on both sides
-  const tex = pageTexture(T);
+  // ---- card pages
   const pageMat = (map: Three, side: Three) => new T.MeshPhysicalMaterial({ map, side, envMapIntensity: 0.55, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 });
   const SEG = 14;
-  const frontMat = pageMat(tex, T.FrontSide), backMat = pageMat(tex, T.BackSide);
+  const frontMat = pageMat(pageTexture(T), T.FrontSide), backMat = pageMat(pageTexture(T, true), T.BackSide);
   const pages = Array.from({ length: PAGES }, () => {
     const geo = new T.PlaneGeometry(PAGE.length, PAGE.height, SEG, 1);
     const g = new T.Group(); mesh(g, geo, frontMat); mesh(g, geo, backMat); book.add(g);
@@ -323,7 +369,10 @@ export async function createBinder(T: Three) {
   mesh(slider, new T.BoxGeometry(0.06, 0.16, 0.05), matt, 0, 0, 0.09);
   const pull = new T.Group(); book.add(pull);
   const ring = mesh(pull, new T.TorusGeometry(0.075, 0.017, 10, 28), matt, 0, -0.07, 0.02); ring.scale.y = 1.35;
-  const tag = plate(roundRect(T, 0.28, 0.56, 0.075), 0.085, 0.03); mesh(pull, tag, mats.pull, 0, -0.42, -0.02);
+  const tag = plate(roundRect(T, 0.28, 0.64, 0.139), 0.085, 0.03); mesh(pull, tag, mats.pull, 0, -0.46, -0.02);
+  const rubber = new T.MeshStandardMaterial({ envMapIntensity: 0.4, color: lin(0x121213), roughness: 0.6 });
+  const bx = new T.ExtrudeGeometry(logoShape(T, MARK, 0.36), { depth: 0.008, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.002, bevelOffset: -0.002, bevelSegments: 2, curveSegments: 8 });
+  bx.rotateZ(-Math.PI / 2); mesh(pull, bx, rubber, 0, -0.46, 0.066);
 
   /** open: 0 closed … 1 open. flip: 0 pages on the right … 1 pages on the left. */
   const pose = (open: number, flip: number) => {

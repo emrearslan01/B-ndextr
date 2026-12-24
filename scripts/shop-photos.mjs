@@ -1,4 +1,4 @@
-// Pictures of the shop page, taken from the 3D binder (apps/web/src/scripts/binder.ts).
+// Pictures for the size drawing of the shop page, taken from the 3D binder (apps/web/src/scripts/binder.ts).
 // The output is committed; run again when the binder changes:  pnpm shop-photos [folder]
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
@@ -7,16 +7,9 @@ import { build } from './esbuild.mjs';
 
 const PUBLIC = 'apps/web/public';
 const OUT = process.argv[2] ?? `${PUBLIC}/assets/img/shop`;
-const WIDTHS = [240, 800, 1600];
-const PHOTO = { w: 1600, h: 1200 };
 
-// yaw/pitch turn the binder, at is the point the camera looks at, far its distance.
-const SHOTS = {
-  open: { open: 1, yaw: 0, pitch: 0.1, at: [0, -0.06, 0], far: 13 },
-  leather: { yaw: -0.62, pitch: 0.3, at: [0.95, 1.12, 0], far: 4.4 },
-};
-// Straight on, for the size drawing: transparent and cut to the outline.
-const FLAT = { 'size-front': { yaw: 0 }, 'size-side': { yaw: -Math.PI / 2 } };
+// Straight on, transparent and cut to the outline.
+const FLAT = { 'binder-front': { yaw: 0 }, 'binder-side': { yaw: -Math.PI / 2 } };
 
 const scene = `
 import { SIZE, createBinder } from './apps/web/src/scripts/binder.ts';
@@ -73,18 +66,6 @@ await page.evaluate(() => window.setup());
 const shoot = async (...args) => Buffer.from((await page.evaluate((a) => window.shoot(...a), args)).split(',')[1], 'base64');
 await mkdir(OUT, { recursive: true });
 
-const backdrop = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${PHOTO.w}" height="${PHOTO.h}"><defs>
-<radialGradient id="g" cx=".5" cy=".4" r=".8"><stop stop-color="#EFEDF4"/><stop offset=".55" stop-color="#E2E0E9"/><stop offset="1" stop-color="#C6C4CF"/></radialGradient></defs>
-<rect width="100%" height="100%" fill="url(#g)"/></svg>`);
-const save = (img, name, widths, quality) => Promise.all(widths.flatMap((w) => [
-  img.clone().resize({ width: w }).avif({ quality: quality - 18, effort: 5 }).toFile(`${OUT}/${name}-${w}.avif`),
-  img.clone().resize({ width: w }).webp({ quality, effort: 5 }).toFile(`${OUT}/${name}-${w}.webp`),
-]));
-
-for (const [name, shot] of Object.entries(SHOTS)) {
-  const raw = await sharp(await shoot(shot, PHOTO.w * 2, PHOTO.h * 2, false)).resize(PHOTO.w, PHOTO.h).png().toBuffer();
-  await save(sharp(await sharp(backdrop).composite([{ input: raw }]).png().toBuffer()), name, WIDTHS, 82);
-}
 // Both views at the same scale, so their heights match in the drawing.
 for (const [name, shot] of Object.entries(FLAT)) {
   const cut = await sharp(await shoot(shot, 2400, 2400, true)).trim({ threshold: 1 }).png().toBuffer();

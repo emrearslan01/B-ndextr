@@ -344,3 +344,13 @@ test('animations stand still while their section is out of sight', async ({ page
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect.poll(gallery).toEqual(['running']);
 });
+
+test('all product photos load, also the small one in the cart', async ({ page }) => {
+  const missing: string[] = [];
+  page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/assets/')) missing.push(r.url()); });
+  await page.goto('/magaza/binder');
+  for (const thumb of await page.locator('[data-gallery-thumb]').all()) await thumb.click();
+  await page.locator('[data-offer-add]').click();
+  await expect.poll(() => page.locator('.bx-line__img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  expect(missing).toEqual([]);
+});

@@ -15,7 +15,8 @@
 @keyframes hm-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}80%{transform:scale(.88)}100%{transform:none}}
 
 /* Back to the top, in the corner of the last section: a plain black dot for now */
-.hm-up{position:absolute;z-index:2;right:clamp(16px, 2.6vw, 48px);bottom:18px;width:44px;height:44px;border-radius:50%;background:#000;transition:transform .3s var(--ease)}
+.hm-up{display:grid;place-items:center;position:absolute;z-index:2;right:clamp(16px, 2.6vw, 48px);bottom:18px;width:44px;height:44px;border-radius:50%;background:#000;transition:transform .3s var(--ease)}
+.hm-up svg{width:27px;height:auto;fill:#FFF}
 .hm-up:hover{transform:translateY(-4px)}
 .hm-hero{scroll-margin-top:56px} /* the header */
 

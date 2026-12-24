@@ -1,4 +1,5 @@
 ---
+import { MARK } from '../lib/brand';
 /** End of the home page: products to come, in three phases. */
 import { html, langKey, type Lang } from '../lib/content';
 
@@ -32,7 +33,7 @@ const items = [1, 2, 3, 4, 5].map((n) => ({ key: k(`soon.item${n}`), phase: n % 
       <li style={`--i:${i}`}>{phase && <strong data-content={phase} set:html={html(phase)} />}<span data-content={key} set:html={html(key)} /></li>
     ))}
   </ol>
-  <a class="hm-up" href="#top" aria-label={en ? 'Back to top' : 'Başa dön'}></a>
+  <a class="hm-up" href="#top" aria-label={en ? 'Back to top' : 'Başa dön'}><svg viewBox={MARK.viewBox} aria-hidden="true"><path fill-rule="evenodd" d={MARK.d} /></svg></a>
 </section>
 
 <script>

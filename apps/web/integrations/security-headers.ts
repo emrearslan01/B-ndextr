@@ -86,7 +86,7 @@ export default function securityHeaders(): AstroIntegration {
   Cache-Control: no-cache
 
 # Static assets, fonts, vendor libs: long-lived & immutable.
-# If you replace a file here, give it a new name (e.g. bindex-colors-v2.avif).
+# If you replace a file here, give it a new name (e.g. front-v2-1440.avif).
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /vendor/*

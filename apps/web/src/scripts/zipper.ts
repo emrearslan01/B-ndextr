@@ -6,6 +6,8 @@
 // Sizes are in units; CSS sets how large a unit is (--z on .zip).
 // ==========================================================================
 
+import { MARK, markOnPull } from '../lib/brand';
+
 const ZIP = { width: 140, length: 350, first: 58, step: 58 };
 const C = ZIP.width / 2;
 const TAPE = 38; // width of one side of the tape
@@ -85,9 +87,10 @@ const SLIDER = `<svg viewBox="0 0 64 130" aria-hidden="true">
   <g data-swing filter="url(#zd)">
     <path d="M25.4 26 V47 M38.6 26 V47 M25.4 26 C25.4 16 38.6 16 38.6 26" fill="none" stroke="#0d0e0f" stroke-width="4.2" stroke-linecap="round"/>
     <path d="M25 26 V47 M38.2 26 V47 M25 26 C25 16 38.2 16 38.2 26" fill="none" stroke="#4a4d52" stroke-width="1.3" stroke-linecap="round"/>
-    <rect data-tag x="17.5" y="44" width="29" height="63" rx="9.5" fill="#FFE100"/>
-    <rect x="17.5" y="44" width="29" height="63" rx="9.5" fill="url(#zs)"/>
-    <rect x="20.6" y="47.2" width="22.8" height="56.6" rx="7" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="1"/>
+    <rect data-tag x="17.5" y="44" width="29" height="63" rx="14.5" fill="#FFDB00"/>
+    <rect x="17.5" y="44" width="29" height="63" rx="14.5" fill="url(#zs)"/>
+    <rect x="20.6" y="47.2" width="22.8" height="56.6" rx="11.4" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="1"/>
+    <path transform="${markOnPull(32, 75.5, 35)}" fill="#141415" fill-rule="evenodd" d="${MARK.d}"/>
   </g>
   <path transform="rotate(-90 32 21)" d="M27.4 13 C27.4 9.6 36.6 9.6 36.6 13 V32.5 C36.6 36 27.4 36 27.4 32.5Z" fill="url(#zh)" stroke="#0b0c0d" stroke-width=".7"/>
 </svg>`;

@@ -23,11 +23,11 @@ export interface PullColor {
 export const COVER: CoverColor = { id: 'black', name: 'Siyah', nameEn: 'Black' };
 
 export const PULLS: readonly PullColor[] = [
-  { id: 'gold', name: 'Sarı', nameEn: 'Yellow', hex: 0xf7d11e, swatch: '#FFE100' },
-  { id: 'purple', name: 'Mor', nameEn: 'Purple', hex: 0xb012d6, swatch: '#D50DFF' },
-  { id: 'green', name: 'Yeşil', nameEn: 'Green', hex: 0x08b81a, swatch: '#00E000' },
-  { id: 'blue', name: 'Mavi', nameEn: 'Blue', hex: 0x004bc4, swatch: '#004BC4' },
-  { id: 'red', name: 'Kırmızı', nameEn: 'Red', hex: 0xe01620, swatch: '#ED1C24' },
+  { id: 'gold', name: 'Sarı', nameEn: 'Yellow', hex: 0xf7d11e, swatch: '#FFDB00' },
+  { id: 'purple', name: 'Mor', nameEn: 'Purple', hex: 0x7a1fd0, swatch: '#9626EC' },
+  { id: 'green', name: 'Yeşil', nameEn: 'Green', hex: 0x3fae08, swatch: '#50CE06' },
+  { id: 'blue', name: 'Mavi', nameEn: 'Blue', hex: 0x004fdc, swatch: '#0056F3' },
+  { id: 'red', name: 'Kırmızı', nameEn: 'Red', hex: 0xe01620, swatch: '#EC1712' },
 ];
 
 /** Initial configurator selection. */

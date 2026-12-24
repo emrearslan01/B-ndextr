@@ -25,7 +25,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "db:seed:local": "wrangler d1 execute DB --local --file apps/api/seed/seed.sql",
     "db:seed:remote": "wrangler d1 execute DB --remote --file apps/api/seed/seed.sql",
-    "images": "node scripts/optimize-images.mjs",
+    "product-photos": "node scripts/product-photos.mjs",
     "icons": "node scripts/make-icons.mjs",
     "shop-photos": "node scripts/shop-photos.mjs",
     "shots": "node scripts/screenshots.mjs",

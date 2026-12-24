@@ -12,15 +12,15 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const k = (key: string): string => langKey(lang, key);
 
-// The first picture fills the stage on arrival. max = widest file (scripts/shop-photos.mjs).
+// The first picture fills the stage on arrival (scripts/product-photos.mjs).
 const photos = [
-  { img: 'cover', max: 1024, tr: 'Siyah BINDEX, önden ve fermuar tarafından', en: 'Black BINDEX from the front and from the zipper side' },
-  { img: 'open', max: 1600, tr: 'Açık BINDEX: solda kart sayfaları, sağda cepler', en: 'BINDEX open: card pages on the left, pockets on the right' },
-  { img: 'zipper', max: 1000, tr: 'BX logolu sarı çekecek ve metal fermuar', en: 'Yellow BX zipper pull and metal zipper' },
-  { img: 'pockets', max: 800, tr: 'Arka kapağın içindeki cepler ve kalem yuvası', en: 'Pockets and pencil holder inside the back cover' },
-  { img: 'leather', max: 1600, tr: 'Çapraz dokulu siyah kaplama ve dikiş, yakından', en: 'Cross-grain black cover and stitching, close up' },
+  { img: 'front', tr: 'Siyah BINDEX: ön kapakta BX logosu, yanda sarı çekecekli fermuar', en: 'Black BINDEX: BX logo on the front cover, zipper with the yellow pull on the side' },
+  { img: 'inside', tr: 'Açık BINDEX: solda kart sayfaları, sağda cepler', en: 'BINDEX open: card pages on the left, pockets on the right' },
+  { img: 'label', tr: 'Ön kapağın içi: isim etiketi ve BINDEX yazısı', en: 'Inside the front cover: name label and BINDEX lettering' },
+  { img: 'back', tr: 'Arka kapak: altta BINDEX yazısı', en: 'Back cover with the BINDEX lettering at the bottom' },
+  { img: 'pulls', tr: 'BX logolu çekecekler: kırmızı, mavi, yeşil, mor ve sarı', en: 'Zipper pulls with the BX logo: red, blue, green, purple and yellow' },
 ];
-const srcset = (img: string, max: number, type: string): string => [800, max].filter((w, i, all) => all.indexOf(w) === i).map((w) => `/assets/img/shop/${img}-${w}.${type} ${w}w`).join(', ');
+const srcset = (img: string, type: string): string => [800, 1440].map((w) => `/assets/img/shop/${img}-${w}.${type} ${w}w`).join(', ');
 const stageSizes = '(max-width: 999px) 100vw, 53vw';
 
 const dims = ['A', 'B', 'C'].map((letter) => ({ letter, value: k(`shop.dim${letter}.value`) }));
@@ -58,8 +58,8 @@ const promises = [
       <div class="sp-stage" tabindex="0" role="group" aria-label={en ? 'Photos, scroll sideways' : 'Fotoğraflar, yana kaydır'} data-gallery-stage>
         {photos.map((p, i) => (
           <picture>
-            <source type="image/avif" srcset={srcset(p.img, p.max, 'avif')} sizes={stageSizes} />
-            <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={srcset(p.img, p.max, 'webp')} sizes={stageSizes} width="800" height="600" alt={en ? p.en : p.tr} decoding="async" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? undefined : 'high'} />
+            <source type="image/avif" srcset={srcset(p.img, 'avif')} sizes={stageSizes} />
+            <img src={`/assets/img/shop/${p.img}-800.webp`} srcset={srcset(p.img, 'webp')} sizes={stageSizes} width="800" height="600" alt={en ? p.en : p.tr} decoding="async" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? undefined : 'high'} />
           </picture>
         ))}
       </div>
@@ -125,10 +125,10 @@ const promises = [
       <p data-content={k('shop.sizes.text')} set:html={html(k('shop.sizes.text'))} />
     </div>
     <div class="sp-draw">
-      {[{ side: 'front', w: 937, across: dims[1]!, tr: 'Önden görünüş', en: 'Front view' }, { side: 'side', w: 161, across: dims[2]!, tr: 'Yandan görünüş', en: 'Side view' }].map((v) => (
+      {[{ side: 'front', w: 940, across: dims[1]!, tr: 'Önden görünüş', en: 'Front view' }, { side: 'side', w: 161, across: dims[2]!, tr: 'Yandan görünüş', en: 'Side view' }].map((v) => (
         <figure class={`sp-view sp-view--${v.side}`}>
           {v.side === 'front' && <p class="sp-line sp-line--up"><i>A</i><span data-content={dims[0]!.value} set:html={html(dims[0]!.value)} /></p>}
-          <picture><source type="image/avif" srcset={`/assets/img/shop/size-${v.side}.avif`} /><img src={`/assets/img/shop/size-${v.side}.webp`} width={v.w} height="1000" loading="lazy" decoding="async" alt={en ? v.en : v.tr} /></picture>
+          <picture><source type="image/avif" srcset={`/assets/img/shop/binder-${v.side}.avif`} /><img src={`/assets/img/shop/binder-${v.side}.webp`} width={v.w} height="1000" loading="lazy" decoding="async" alt={en ? v.en : v.tr} /></picture>
           <p class="sp-line"><i>{v.across.letter}</i><span data-content={v.across.value} set:html={html(v.across.value)} /></p>
         </figure>
       ))}
