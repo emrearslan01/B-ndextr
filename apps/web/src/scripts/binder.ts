@@ -6,7 +6,6 @@
 // (`open`) folds the whole thing shut and a second one (`flip`) turns the pages.
 // ==========================================================================
 
-import { MARK, WORDMARK } from '../lib/brand';
 
 // Three.js r149 ships no type declarations (see showroom.ts).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,20 +48,6 @@ function leatherTexture(T: Three, src: string, size: Pt, wrapping: Three): Promi
     tex.wrapS = tex.wrapT = wrapping; tex.repeat.set(1 / size[0], 1 / size[1]); tex.anisotropy = 16;
     return tex;
   });
-}
-
-/** The BINDEX wordmark pressed into the leather, `width` units wide; the lit lower edge gives it depth. */
-function wordmarkPlane(T: Three, width: number) {
-  const w = 2400, h = 344, scale = 0.42, pad = 24;
-  const { c, g } = canvas(Math.ceil(w * scale + pad * 2), Math.ceil(h * scale + pad * 2));
-  const path = new Path2D(WORDMARK.d);
-  for (const [style, dx, dy] of [['rgba(255,255,255,0.42)', 3, 4], ['#000', -2, -3], ['#0c0c0d', 0, 0]] as Array<[string, number, number]>) {
-    g.setTransform(scale, 0, 0, scale, pad + dx, pad + dy);
-    g.fillStyle = style; g.fill(path, 'evenodd');
-  }
-  const k = width / (w * scale);
-  const mat = new T.MeshBasicMaterial({ map: colourTexture(T, c), transparent: true, opacity: 0.55, depthWrite: false });
-  return new T.Mesh(new T.PlaneGeometry(c.width * k, c.height * k), mat);
 }
 
 // The customer's name, pressed into the leather of the front cover. Sizes in book units.
@@ -126,7 +111,7 @@ async function nameStrip(T: Three) {
 
 const PAGE = { length: 3.14, height: 3.62, bind: 0.345, card: [0.8, 1.115] as Pt, gap: 0.07 };
 
-/** One card page: 3 × 3 pockets holding plain BX cards. Binding edge on the left. */
+/** One card page: 3 × 3 pockets holding plain cards. Binding edge on the left. */
 function pageTexture(T: Three) {
   const k = 330;
   const { c, g } = canvas(Math.round(PAGE.length * k), Math.round(PAGE.height * k));
@@ -134,7 +119,6 @@ function pageTexture(T: Three) {
   const box = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.roundRect(x * k, y * k, w * k, h * k, r * k); };
   const [cw, ch] = PAGE.card;
   const top = (PAGE.height - ch * 3 - PAGE.gap * 2) / 2;
-  const mark = new Path2D(MARK.d);
   for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) {
     const x = PAGE.bind + 0.07 + col * (cw + PAGE.gap), y = top + row * (ch + PAGE.gap);
     const fill = g.createLinearGradient(x * k, y * k, (x + cw) * k, (y + ch) * k);
@@ -143,9 +127,6 @@ function pageTexture(T: Three) {
     // clear pocket: bright rim, shaded lower edge
     box(x - 0.018, y - 0.018, cw + 0.036, ch + 0.036, 0.06); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.22)'; g.stroke();
     box(x + 0.012, y + 0.012, cw - 0.024, ch - 0.024, 0.045); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.22)'; g.stroke();
-    const s = (cw * 0.46 * k) / MARK.width;
-    g.save(); g.translate((x + cw * 0.27) * k, (y + ch / 2) * k - (MARK.height * s) / 2); g.scale(s, s);
-    g.fillStyle = '#0c0c0d'; g.fill(mark, 'evenodd'); g.restore();
   }
   // clear plastic along the free edges, so a pile of pages reads as separate sheets
   const rim = g.createLinearGradient((PAGE.length - 0.06) * k, 0, c.width, 0);
@@ -286,7 +267,7 @@ export async function createBinder(T: Three) {
   const name = await nameStrip(T);
   name.mesh.position.set(-(W - 0.32 - NAME.width / 2), -1.64 - NAME.baseline + NAME.height / 2, -BOARD - 0.003); name.mesh.rotation.y = Math.PI; front.add(name.mesh);
 
-  // ---- inside the front cover: name label behind a stitched frame, BINDEX below
+  // ---- inside the front cover: name label behind a stitched frame
   const lx = -mid, ly = 1.16, fw = 2.36, fh = 0.8, notch = 0.17;
   const frame = new T.Shape();
   frame.moveTo(-fw / 2, -fh / 2); frame.lineTo(fw / 2, -fh / 2); frame.lineTo(fw / 2, fh / 2); frame.lineTo(-fw / 2, fh / 2);
@@ -297,7 +278,6 @@ export async function createBinder(T: Three) {
   mesh(front, plate(frame, 0.05, 0.012), inside, lx, ly, LINER);
   mesh(front, new T.PlaneGeometry(2.055, 0.6), paper, lx + 0.0225, ly, LINER + 0.012);
   stitch(front, [[-fw / 2 + 0.05, -notch - 0.05], [-fw / 2 + 0.05, -fh / 2 + 0.05], [fw / 2 - 0.05, -fh / 2 + 0.05], [fw / 2 - 0.05, fh / 2 - 0.05], [-fw / 2 + 0.05, fh / 2 - 0.05], [-fw / 2 + 0.05, notch + 0.05]].map(([x, y]) => [x! + lx, y! + ly] as Pt), LINER + 0.05);
-  const inner = wordmarkPlane(T, 1); inner.position.set(lx, -1.46, LINER + 0.003); front.add(inner);
 
   // ---- inside the back cover: four pockets with clear sleeves
   const pw = 1.34, ph = 0.96;
@@ -315,11 +295,11 @@ export async function createBinder(T: Three) {
     const l = new T.LineLoop(sleeveEdge, edgeMat); l.position.copy(s.position); l.position.z += 0.002; rear.add(l);
   }
 
-  // ---- card pages: the same drawing on both sides, mirrored on the back
+  // ---- card pages: the same drawing on both sides
   const tex = pageTexture(T);
   const pageMat = (map: Three, side: Three) => new T.MeshPhysicalMaterial({ map, side, envMapIntensity: 0.55, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 });
   const SEG = 14;
-  const frontMat = pageMat(tex, T.FrontSide), backMat = pageMat(mirroredPage(T, tex), T.BackSide);
+  const frontMat = pageMat(tex, T.FrontSide), backMat = pageMat(tex, T.BackSide);
   const pages = Array.from({ length: PAGES }, () => {
     const geo = new T.PlaneGeometry(PAGE.length, PAGE.height, SEG, 1);
     const g = new T.Group(); mesh(g, geo, frontMat); mesh(g, geo, backMat); book.add(g);
@@ -373,18 +353,4 @@ export async function createBinder(T: Three) {
   };
 
   return { book, mats, pose, name };
-}
-
-/** The page seen from behind: same layout with the binding edge swapped, so logos stay readable. */
-function mirroredPage(T: Three, tex: Three) {
-  const src = tex.image as HTMLCanvasElement, k = src.width / PAGE.length;
-  const { c, g } = canvas(src.width, src.height);
-  g.drawImage(src, 0, 0);
-  // Logos are mirrored by the geometry; flip each column of cards in place to undo it.
-  const [cw] = PAGE.card;
-  for (let col = 0; col < 3; col++) {
-    const x = (PAGE.bind + 0.07 + col * (cw + PAGE.gap)) * k, w = cw * k;
-    g.save(); g.translate(x * 2 + w, 0); g.scale(-1, 1); g.drawImage(src, x, 0, w, src.height, x, 0, w, src.height); g.restore();
-  }
-  return colourTexture(T, c);
 }
