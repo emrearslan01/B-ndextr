@@ -14,7 +14,6 @@ interface Props {
   /** Path of the same page in the other language (header switch, hreflang). */
   alternate?: string;
   /** Home page: the header has no logo (the page shows it) and links stay in-page. */
-  home?: boolean;
   /** Hide the cart button (payment result…). */
   showCart?: boolean;
   /** Content keys that make the title / description editable in the admin panel. */
@@ -29,7 +28,6 @@ const {
   noindex = false,
   lang = 'tr',
   alternate,
-  home = false,
   showCart = true,
   titleKey,
   descriptionKey,
@@ -62,7 +60,7 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 <a class="skip-link" href="#main">{lang === 'en' ? 'Skip to content' : 'İçeriğe geç'}</a>
 
 <div class="bx-root">
-  <Header lang={lang} alternate={alternate} home={home} showCart={showCart} />
+  <Header lang={lang} alternate={alternate} showCart={showCart} />
   <slot />
   <Footer lang={lang} />
 </div>

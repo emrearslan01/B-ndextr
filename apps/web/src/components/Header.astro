@@ -7,10 +7,8 @@ interface Props {
   showCart: boolean;
   /** Same page in the other language; pages without one switch to the other home page. */
   alternate?: string | undefined;
-  /** The home page shows the big logo itself, so the bar stays as in the design. */
-  home: boolean;
 }
-const { lang, showCart, home, alternate } = Astro.props;
+const { lang, showCart, alternate } = Astro.props;
 const en = lang === 'en';
 const root = en ? '/en' : '/';
 ---
@@ -19,11 +17,9 @@ const root = en ? '/en' : '/';
     <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10.5 9.5 20 4.6 31 17 17 31 4.2 18.6l3.2-6.4 3.1-2.7Z"/><path d="M7.4 14.2C3.6 8.6 6 3.9 9.8 4.4c3.6.5 5.2 4.7 4.4 8.4"/></svg>
     <span>{en ? 'Shop' : 'Mağaza'}</span>
   </a>
-  {!home && (
-    <a href={root} class="bx-nav__logo" aria-label={en ? 'BINDEX home' : 'BINDEX ana sayfa'}>
-      <svg viewBox={WORDMARK.viewBox} fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={WORDMARK.d} /></svg>
-    </a>
-  )}
+  <a href={root} class="bx-nav__logo" aria-label={en ? 'BINDEX home' : 'BINDEX ana sayfa'}>
+    <svg viewBox={WORDMARK.viewBox} fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={WORDMARK.d} /></svg>
+  </a>
   <div class="bx-nav__right">
     <a href={en ? '/en/contact' : '/iletisim'} class="bx-nav__link">{en ? 'Contact' : 'İletişim'}</a>
     <a href={alternate ?? (en ? '/' : '/en')} class="bx-nav__icon bx-nav__lang" hreflang={en ? 'tr' : 'en'} lang={en ? 'tr' : 'en'} aria-label={en ? 'Türkçe' : 'English'}>

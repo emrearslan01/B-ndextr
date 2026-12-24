@@ -88,6 +88,8 @@ picture{display:contents}
 .bx-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 40px;padding:16px clamp(14px, 2.6vw, 48px) calc(16px + env(safe-area-inset-bottom, 0px));position:relative;isolation:isolate;color:var(--ice);font-size:13px;line-height:1.5}
 .bx-footer ul{display:flex;flex-wrap:wrap;gap:2px 20px}
 .bx-footer a{display:inline-flex;align-items:center;min-height:32px;color:#FFF}
+.bx-footer__contact{display:none}
+@media (max-width: 759px){.bx-footer__contact{display:block}} /* on phones the header has no room for it */
 .bx-footer a:hover{color:#FFF;text-decoration:underline;text-underline-offset:4px}
 .bx-footer :focus-visible{outline-color:#FFF}
 

@@ -21,6 +21,6 @@ const links: Array<[href: string, tr: string, en: string]> = [
 <footer class="bx-footer">
   <p>© {year} {COMPANY.brand}. {en ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}</p>
   <nav aria-label={en ? 'Help and legal' : 'Yardım ve yasal metinler'}>
-    <ul>{links.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
+    <ul><li class="bx-footer__contact"><a href={en ? '/en/contact' : '/iletisim'}>{en ? 'Contact' : 'İletişim'}</a></li>{links.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
   </nav>
 </footer>
