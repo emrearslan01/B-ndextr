@@ -2,9 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Field from './Field.astro';
 import IstanbulMap from './IstanbulMap.astro';
-import { COMPANY } from '@bindex/shared';
 import { html, langKey, text, type Lang } from '../lib/content';
-import qrcode from '../vendor/qrcode.mjs';
 
 interface Props {
   lang: Lang;
@@ -12,14 +10,6 @@ interface Props {
 const { lang } = Astro.props;
 const en = lang === 'en';
 const k = (key: string): string => langKey(lang, key);
-
-// QR code of the site address, generated at build time
-const qr = qrcode(0, 'M');
-qr.addData(COMPANY.siteUrl);
-qr.make();
-const n = qr.getModuleCount();
-let qrPath = '';
-for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) qrPath += `M${c} ${r}h1v1h-1z`;
 ---
 <Base
   lang={lang}
@@ -29,7 +19,7 @@ for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) qrP
   alternate={en ? '/iletisim' : '/en/contact'}
 >
 <Fragment slot="head"><link rel="stylesheet" href="/css/pages.css"></Fragment>
-<main id="main" class="ct-main">
+<main id="main">
   <section class="ct">
     <h1 class="ct-title">{en ? 'Contact' : 'İletişim'}</h1>
     <div class="ct-place">
@@ -83,15 +73,6 @@ for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) qrP
     <div class="bx-alert bx-alert--ok" role="status" tabindex="-1" data-contact-ok hidden>Mesajın bize ulaştı. Teşekkürler, en kısa sürede dönüş yapacağız.</div>
   </section>
   )}
-
-  <div class="ct-qr">
-    <svg viewBox={`0 0 ${n} ${n}`} shape-rendering="crispEdges" role="img" aria-label={en ? 'QR code for bindextr.com' : 'bindextr.com adresine giden QR kodu'}><path fill="#1D1D1F" d={qrPath} /></svg>
-    <div>
-      <p class="ct-qr__title">{en ? 'Open on your phone.' : 'Telefonunla aç.'}</p>
-      <p>{en ? 'Scan the code and take BINDEX with you.' : 'QR’ı okut, BINDEX yanında gelsin.'}</p>
-      <a href={COMPANY.siteUrl}>bindextr.com ›</a>
-    </div>
-  </div>
 </main>
 
 <script>

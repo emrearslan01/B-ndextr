@@ -58,18 +58,6 @@
 .ct-list dd{margin:3px 0 0;font-size:17px;color:#000;-webkit-text-stroke:.4px;line-height:1.5;overflow-wrap:anywhere} /* the font has no medium weight */
 .ct-list a{color:inherit;text-decoration:underline;text-decoration-color:#6F7C86;text-underline-offset:4px}
 .ct-list a:hover{text-decoration-color:currentColor}
-/* the very last thing on the page, at the right edge; on wide screens in the corner beside the content */
-.ct-main{position:relative}
-.ct-qr{display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 40px);margin:0 clamp(20px, 2.6vw, 48px) 24px auto;font-size:10.5px;line-height:1.35;color:var(--muted)}
-@media (min-width: 1260px){
-  .ct-qr{position:absolute;right:clamp(20px, 2.6vw, 48px);bottom:24px;margin:0}
-  .ct:not(:has(+ .ct-form)){padding-bottom:130px}
-}
-.ct-qr svg{flex:0 0 84px;width:84px;height:84px}
-/* the texts stay between the top and the bottom edge of the code */
-.ct-qr div{display:flex;flex-direction:column;justify-content:space-between;height:84px;max-width:132px}
-.ct-qr__title{font-size:12px;font-weight:700;color:var(--ink)}
-.ct-qr a{align-self:start;padding-top:6px}
 .ct-form{border-top:1px solid #DCE3E8;padding-top:clamp(40px, 4vw, 60px)}
 
 @media (max-width: 899px){
