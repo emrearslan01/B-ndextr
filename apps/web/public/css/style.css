@@ -19,7 +19,7 @@
 :root{
   --ice-black:linear-gradient(180deg,#151A20 0%,#0B0E12 100%);  /* feature box, buttons */
   --ice:#EAF1F6;             /* text and icons on ice black */
-  --silver:linear-gradient(97deg,rgba(0,0,0,.065),rgba(0,0,0,0) 45%,rgba(255,255,255,.22)),#C9C9C9 url(/assets/img/leather-silver.webp) 0 0/511px 226px;  /* silver leather (the supplied photo): header and footer */
+  --bar:#111214 url(/assets/img/leather-bar.webp) 0 0/230px 102px;  /* black leather with a faint, fine grain: header and footer */
   --accent:#12171D;          /* buttons, focus, small marks */
   --accent-ink:#35505F;      /* links: steel blue, readable next to black text */
   --ink:#111111;
@@ -62,14 +62,14 @@ picture{display:contents}
 .bx-link-md{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:500;letter-spacing:0.01em}
 
 /* ---- Header ---- */
-.bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));background:var(--silver);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(20,24,30,.16),0 6px 16px -10px rgba(20,24,30,.45);color:var(--ink)}
-.bx-nav a,.bx-nav a:hover{color:var(--ink)}
-.bx-nav :focus-visible{outline-color:var(--ink)}
+.bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));background:var(--bar);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
+.bx-nav a,.bx-nav a:hover{color:var(--ice)}
+.bx-nav :focus-visible{outline-color:var(--ice)}
 .bx-nav__link{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:16px}
 .bx-nav__link:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
 .bx-nav__right{display:flex;align-items:center;gap:clamp(4px, 1vw, 18px)}
-.bx-nav__icon{position:relative;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;padding:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;transition:background-color .2s}
-.bx-nav__icon:hover{background:rgba(20,24,30,.1)}
+.bx-nav__icon{position:relative;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;padding:0;border-radius:50%;background:transparent;color:var(--ice);cursor:pointer;transition:background-color .2s}
+.bx-nav__icon:hover{background:rgba(255,255,255,.1)}
 .bx-nav__shop svg{width:23px;height:23px}
 .bx-nav__icon svg{width:20px;height:20px}
 .bx-nav__lang span{font-size:12px;font-weight:700}
@@ -80,11 +80,11 @@ picture{display:contents}
 }
 
 /* ---- Footer ---- */
-.bx-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 40px;padding:16px clamp(14px, 2.6vw, 48px) calc(16px + env(safe-area-inset-bottom, 0px));background:var(--silver);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(20,24,30,.16);color:var(--ink);font-size:13px;line-height:1.5}
+.bx-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 40px;padding:16px clamp(14px, 2.6vw, 48px) calc(16px + env(safe-area-inset-bottom, 0px));background:var(--bar);color:var(--ice);font-size:13px;line-height:1.5}
 .bx-footer ul{display:flex;flex-wrap:wrap;gap:2px 20px}
-.bx-footer a{display:inline-flex;align-items:center;min-height:32px;color:var(--ink)}
-.bx-footer a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.bx-footer :focus-visible{outline-color:var(--ink)}
+.bx-footer a{display:inline-flex;align-items:center;min-height:32px;color:#FFF}
+.bx-footer a:hover{color:#FFF;text-decoration:underline;text-underline-offset:4px}
+.bx-footer :focus-visible{outline-color:#FFF}
 
 /* ---- Reduced motion ---- */
 html{scroll-behavior:smooth}
