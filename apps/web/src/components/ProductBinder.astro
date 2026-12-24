@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { CUSTOM_NAME_MAX } from '@bindex/shared';
 import { DEFAULT_SELECTION, PULLS } from '../scripts/config';
 import { html, langKey, type Lang } from '../lib/content';
+import { SHOWCASE } from '../lib/showcase';
 
 interface Props {
   lang: Lang;
@@ -46,7 +47,7 @@ const promises = [
 <Base
   lang={lang}
   title="Binder | BINDEX"
-  description={en ? 'See the BINDEX binder from every side, with its capacity and sizes, and order it online.' : 'BINDEX binder’ın fotoğrafları, kapasitesi ve ölçüleri. Online sipariş ver.'}
+  description={en ? 'See the BINDEX binder from every side, with its capacity and sizes.' : 'BINDEX binder’ın fotoğrafları, kapasitesi ve ölçüleri.'}
   path={en ? '/en/shop/binder' : '/magaza/binder'}
   alternate={en ? '/magaza/binder' : '/en/shop/binder'}
 >
@@ -75,8 +76,8 @@ const promises = [
       <div class="sp-head">
         <nav class="sp-crumbs" aria-label={en ? 'Breadcrumb' : 'Sayfa yolu'}><a href={en ? '/en/shop' : '/magaza'} data-content={k('shop.list.title')} set:html={html(k('shop.list.title'))} /> <span aria-hidden="true">›</span> <span aria-current="page" data-content={k('shop.binder.name')} set:html={html(k('shop.binder.name'))} /></nav>
         <h1 id="sp-title" data-content={k('shop.title')} set:html={html(k('shop.title'))} />
-        <p class="sp-price" data-offer-price></p>
-        <p class="sp-status" data-offer-status aria-live="polite">{en ? 'Loading price…' : 'Fiyat yükleniyor…'}</p>
+        {!SHOWCASE && <p class="sp-price" data-offer-price></p>}
+        {SHOWCASE ? <p class="sp-status">{en ? 'On sale soon' : 'Yakında satışta'}</p> : <p class="sp-status" data-offer-status aria-live="polite">{en ? 'Loading price…' : 'Fiyat yükleniyor…'}</p>}
       </div>
 
       <div class="sp-cap">
@@ -112,14 +113,14 @@ const promises = [
         </div>
       </div>
 
-      <div class="sp-offer" data-offer>
+      {!SHOWCASE && <div class="sp-offer" data-offer>
         <div class="sp-qty" role="group" aria-label={en ? 'Quantity' : 'Adet'}>
           <button type="button" data-qty-step="-1" disabled aria-label={en ? 'Decrease quantity' : 'Adedi azalt'}>−</button>
           <span data-qty-value aria-live="polite">1</span>
           <button type="button" data-qty-step="1" disabled aria-label={en ? 'Increase quantity' : 'Adedi artır'}>+</button>
         </div>
         <button type="button" class="bx-btn bx-btn--accent" data-offer-add disabled>{en ? 'Add to cart' : 'Sepete ekle'}</button>
-      </div>
+      </div>}
     </section>
   </div>
 
@@ -145,7 +146,7 @@ const promises = [
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={p.icon} /></svg>
         <h2 data-content={k(`shop.promise${i + 1}.title`)} set:html={html(k(`shop.promise${i + 1}.title`))} />
         {p.href && <p data-content={k(`shop.promise${i + 1}.text`)} set:html={html(k(`shop.promise${i + 1}.text`))} />}
-        {p.href && <a href={p.href}>{en ? p.en : p.tr} ›</a>}
+        {p.href && !SHOWCASE && <a href={p.href}>{en ? p.en : p.tr} ›</a>}
       </li>
     ))}
   </ul>

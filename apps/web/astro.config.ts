@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import securityHeaders from './integrations/security-headers';
+import showcase from './integrations/showcase';
 
 // Static build served by the Worker through Workers Static Assets (see /wrangler.toml).
 export default defineConfig({
@@ -17,6 +18,6 @@ export default defineConfig({
       assetsInlineLimit: 0,
     },
   },
-  integrations: [securityHeaders()],
+  integrations: [...(process.argv.includes('showcase') ? [showcase()] : []), securityHeaders()],
   devToolbar: { enabled: false },
 });

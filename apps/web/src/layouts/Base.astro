@@ -3,6 +3,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import type { Lang } from '../lib/content';
+import { SHOWCASE } from '../lib/showcase';
 
 interface Props {
   title: string;
@@ -27,10 +28,11 @@ const {
   noindex = false,
   lang = 'tr',
   alternate,
-  showCart = true,
+  showCart: cartWanted = true,
   titleKey,
   descriptionKey,
 } = Astro.props;
+const showCart = cartWanted && !SHOWCASE;
 const canonical = path ? new URL(path, 'https://bindextr.com').toString() : undefined;
 ---
 <!doctype html>

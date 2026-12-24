@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:showcase": "astro build --mode showcase --outDir dist-showcase",
     "preview": "astro preview",
     "typecheck": "astro check"
   },

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Field from './Field.astro';
 import IstanbulMap from './IstanbulMap.astro';
 import { html, langKey, text, type Lang } from '../lib/content';
+import { SHOWCASE } from '../lib/showcase';
 
 interface Props {
   lang: Lang;
@@ -45,7 +46,7 @@ const k = (key: string): string => langKey(lang, key);
     </dl>
   </section>
 
-  {!en && (
+  {!en && !SHOWCASE && (
   <section class="bx-page bx-page--narrow ct-form" aria-labelledby="h-form">
     <header class="bx-page__head">
       <h2 class="bx-page__title" id="h-form">Bize yaz</h2>

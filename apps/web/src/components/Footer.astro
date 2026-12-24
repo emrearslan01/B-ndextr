@@ -2,6 +2,7 @@
 import { COMPANY } from '@bindex/shared';
 import { WORDMARK } from '../lib/brand';
 import { html, langKey, text, type Lang } from '../lib/content';
+import { SHOWCASE } from '../lib/showcase';
 
 interface Props {
   lang: Lang;
@@ -18,7 +19,7 @@ const help: Link[] = [
   ['/sss', 'Sık sorulan sorular', 'FAQ'],
   ['/yasal/iade-ve-degisim', 'İade ve değişim', 'Returns'],
   [en ? '/en/contact' : '/iletisim', 'İletişim', 'Contact'],
-];
+].filter(([href]) => !SHOWCASE || !/^\/(sss|yasal)/.test(href!)) as Link[];
 const legal: Link[] = [
   ['/yasal/mesafeli-satis-sozlesmesi', 'Mesafeli satış sözleşmesi', 'Distance sales contract'],
   ['/yasal/on-bilgilendirme-formu', 'Ön bilgilendirme', 'Pre-information form'],
@@ -27,7 +28,7 @@ const legal: Link[] = [
   ['/yasal/kullanim-kosullari', 'Kullanım koşulları', 'Terms of use'],
 ];
 ---
-<footer class="bx-footer">
+<footer class:list={['bx-footer', SHOWCASE && 'bx-footer--short']}>
   <div class="ft-top">
     <div class="ft-brand">
       <a href={en ? '/en' : '/'} aria-label={en ? 'BINDEX home' : 'BINDEX ana sayfa'}><svg viewBox={WORDMARK.viewBox} fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={WORDMARK.d} /></svg></a>
@@ -50,10 +51,10 @@ const legal: Link[] = [
       <h2 id="ft-help">{en ? 'Help' : 'Yardım'}</h2>
       <ul>{help.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
     </nav>
-    <nav aria-labelledby="ft-legal">
+    {!SHOWCASE && <nav aria-labelledby="ft-legal">
       <h2 id="ft-legal">{en ? 'Legal' : 'Yasal'}</h2>
       <ul>{legal.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
-    </nav>
+    </nav>}
     <section aria-labelledby="ft-contact">
       <h2 id="ft-contact">{en ? 'Reach us' : 'Bize ulaş'}</h2>
       <dl>

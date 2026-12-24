@@ -5,5 +5,5 @@
     "allowJs": false
   },
   "include": [".astro/types.d.ts", "src", "astro.config.ts", "integrations"],
-  "exclude": ["dist"]
+  "exclude": ["dist", "dist-showcase"]
 }
