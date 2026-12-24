@@ -130,6 +130,7 @@ test('coming soon: the products to come, and an address is taken once it is vali
   await stubTurnstile(page);
   await page.goto('/');
   await expect(page.locator('.sn-line li')).toHaveCount(5);
+  await expect(page.locator('.sn-line strong')).toHaveText(['FAZ 1', 'FAZ 2', 'FAZ 3']);
   await page.getByRole('button', { name: 'HABER VER' }).click();
   const field = page.getByLabel('E-posta', { exact: true });
   await field.fill('ayse');

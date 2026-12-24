@@ -52,7 +52,7 @@ const f = (group: string, key: string, label: string, def: string, kind: Content
 });
 
 /** Products to come, in the order of the timeline on the home page. */
-const SOON_NAMES = ['Bindex Colors', 'Bindex Mini', 'Bindex Daily', 'Bindex Tokens', 'Bindex Mega'];
+const SOON_NAMES = ['Bindex Colors', 'Bindex Mini', 'Bindex Daily', 'Bindex Tokens', 'Bindex Mega & More'];
 
 export const CONTENT_FIELDS: readonly ContentField[] = [
   f('SEO (ana sayfa)', 'seo.home.title', 'Sayfa başlığı (sekme ve Google)', 'BINDEX | Daha fazlasını sunan premium binder', 'text', 70, 'Google’da en fazla ~60 karakter görünür.'),
@@ -71,6 +71,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
 
   f('Çok yakında', 'soon.title', 'Başlık', 'ÇOK YAKINDA', 'text', 40),
   f('Çok yakında', 'soon.text', 'Metin', 'Yeni ürünler üzerinde çalışıyoruz.\nHazır olduklarında ilk sen haberdar ol.', 'multiline', 160),
+  ...[1, 2, 3].map((n) => f('Çok yakında', `soon.phase${n}`, `${n}. faz`, `FAZ ${n}`, 'text', 20)),
   ...SOON_NAMES.map((t, i) => f('Çok yakında', `soon.item${i + 1}`, `${i + 1}. ürün`, t, 'text', 30)),
   f('Mağaza sayfası', 'shop.list.title', 'Ürün listesi, başlık', 'Mağaza', 'text', 40),
   f('Mağaza sayfası', 'shop.soon', 'Ürün listesi, gelecek ürünlerin yazısı', 'Çok yakında', 'text', 30),
@@ -107,6 +108,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.hero.lead', 'Slogan', 'Bindex is all you need, so trust the journey', 'text', 80),
   f('İngilizce sayfa', 'en.soon.title', 'Çok yakında, başlık', 'COMING SOON', 'text', 40),
   f('İngilizce sayfa', 'en.soon.text', 'Çok yakında, metin', 'We are working on new products.\nBe the first to know when they are ready.', 'multiline', 160),
+  ...[1, 2, 3].map((n) => f('İngilizce sayfa', `en.soon.phase${n}`, `Çok yakında, ${n}. faz`, `PHASE ${n}`, 'text', 20)),
   ...SOON_NAMES.map((t, i) => f('İngilizce sayfa', `en.soon.item${i + 1}`, `Çok yakında, ${i + 1}. ürün`, t, 'text', 30)),
   f('İngilizce sayfa', 'en.shop.list.title', 'Ürün listesi, başlık', 'Shop', 'text', 40),
   f('İngilizce sayfa', 'en.shop.soon', 'Ürün listesi, gelecek ürünlerin yazısı', 'Coming soon', 'text', 30),

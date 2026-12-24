@@ -174,16 +174,34 @@
 .sn-form [data-turnstile]{display:flex;justify-content:center;margin-top:12px}
 .sn-text>.sn-ok{margin-top:26px;font-weight:600;outline:0}
 
-/* Labels take turns above and below the line. */
-.sn-line{--dot:clamp(14px, 1.5vw, 22px);position:relative;display:grid;grid-template-columns:repeat(5,1fr);max-width:1080px;margin:clamp(64px, 7vw, 116px) auto 0;padding:0 clamp(8px, 2vw, 32px);list-style:none}
+/* Three phases, parted by upright lines. Names take turns above and below the line. */
+.sn-line{--dot:clamp(14px, 1.5vw, 22px);position:relative;display:grid;grid-template-columns:repeat(4,1fr) 1.35fr;max-width:1120px;margin:clamp(116px, 11vw, 168px) auto clamp(28px, 3vw, 48px);padding:0 clamp(8px, 2vw, 32px);list-style:none}
 .sn-line::before{content:"";position:absolute;left:clamp(12px, 2vw, 24px);right:clamp(12px, 2vw, 24px);top:50%;height:2px;margin-top:-1px;background:#000;transform-origin:0 50%}
 .sn-line li{position:relative;height:var(--dot)}
 .sn-line li::before{content:"";position:absolute;left:50%;top:0;width:var(--dot);height:var(--dot);margin-left:calc(var(--dot) / -2);border-radius:50%;background:#000}
 .sn-line span{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);font-size:clamp(11.5px, 1.45vw, 21px);font-weight:700;font-style:italic;line-height:1.2;white-space:nowrap}
 .sn-line li:nth-child(even) span{bottom:auto;top:calc(100% + 12px)}
+.sn-line strong{position:absolute;left:0;bottom:calc(100% + clamp(44px, 4.3vw, 62px));padding-left:clamp(8px, 1vw, 14px);font-size:clamp(16px, 1.9vw, 27px);font-weight:700;font-style:italic;line-height:1.1;letter-spacing:-.01em;white-space:nowrap;color:#666}
+.sn-line li:first-child strong{padding-left:0}
+.sn-line li:not(:first-child):has(strong)::after{content:"";position:absolute;left:0;top:calc(-1 * clamp(66px, 6.4vw, 96px));bottom:calc(-1 * clamp(56px, 5.6vw, 84px));width:1px;background:#000}
 @keyframes sn-name{from{opacity:0}to{opacity:1}}
 .is-waiting.sn-line::before,.is-waiting.sn-line li{opacity:0}
 .is-drawing.sn-line::before{animation:hm-line 1.6s linear backwards}
 .is-drawing.sn-line li::before{animation:hm-pop .6s ease-out calc(.16s + var(--i) * .32s) backwards}
+.is-drawing.sn-line strong,.is-drawing.sn-line li::after{animation:sn-name .8s ease-out calc(var(--i) * .32s) backwards}
 .is-drawing.sn-line span{animation:sn-name .6s ease-out calc(.3s + var(--i) * .32s) backwards}
 @media (max-width: 420px){.sn-row{flex-direction:column}.sn-row .sn-btn{width:100%}}
+/* Phone: the line runs downwards, the phases stand below each other. */
+@media (max-width: 619px){
+  .sn-line{grid-template-columns:auto;justify-content:center;margin:48px auto 0;--dot:16px}
+  .sn-line::before{left:50%;right:auto;top:0;bottom:0;width:2px;height:auto;margin:0 0 0 -1px;transform-origin:50% 0}
+  .sn-line li{width:min(calc(100vw - 48px), 340px);height:52px}
+  .sn-line li:has(strong){height:104px}
+  .sn-line li::before{top:auto;bottom:18px}
+  .sn-line span,.sn-line li:nth-child(even) span{top:auto;bottom:18px;left:calc(50% + 22px);transform:none;font-size:min(15px, 3.9vw);line-height:16px}
+  .sn-line li:nth-child(even) span{left:auto;right:calc(50% + 22px)}
+  .sn-line strong{bottom:62px;padding:0;font-size:18px}
+  .sn-line li:not(:first-child):has(strong)::after{left:0;right:0;top:4px;bottom:auto;width:auto;height:1px}
+  @keyframes sn-down{from{transform:scaleY(0)}to{transform:none}}
+  .is-drawing.sn-line::before{animation-name:sn-down}
+}

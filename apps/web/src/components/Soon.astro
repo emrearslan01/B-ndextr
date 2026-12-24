@@ -8,7 +8,8 @@ interface Props {
 const { lang } = Astro.props;
 const en = lang === 'en';
 const k = (key: string): string => langKey(lang, key);
-const items = [1, 2, 3, 4, 5].map((n) => k(`soon.item${n}`));
+// The first product of each phase carries the phase title: 1–2, 3–4, 5.
+const items = [1, 2, 3, 4, 5].map((n) => ({ key: k(`soon.item${n}`), phase: n % 2 ? k(`soon.phase${(n + 1) / 2}`) : null }));
 ---
 
 <section class="sn" aria-labelledby="h-soon">
@@ -38,7 +39,9 @@ const items = [1, 2, 3, 4, 5].map((n) => k(`soon.item${n}`));
   </div>
 
   <ol class="sn-line" data-soon-line aria-label={en ? 'Products to come' : 'Gelecek ürünler'}>
-    {items.map((key, i) => <li style={`--i:${i}`}><span data-content={key} set:html={html(key)} /></li>)}
+    {items.map(({ key, phase }, i) => (
+      <li style={`--i:${i}`}>{phase && <strong data-content={phase} set:html={html(phase)} />}<span data-content={key} set:html={html(key)} /></li>
+    ))}
   </ol>
   <a class="hm-up" href="#top" aria-label={en ? 'Back to top' : 'Başa dön'}></a>
 </section>
