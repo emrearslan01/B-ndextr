@@ -7,7 +7,7 @@
    Everything runs --loop long; --reach is when the line gets to a capsule. */
 @keyframes hm-bubble{0%{opacity:0;transform:translateY(34px) scale(.3)}5%{opacity:1}8%{transform:translateY(-4px) scale(1.05,1.03)}10.5%{transform:translateY(0) scale(.98,.99)}13%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
 @keyframes hm-dot{0%{opacity:1;transform:scale(0)}6%{transform:scale(1.35)}8%{transform:scale(.88)}10%,64%{opacity:1;transform:none}72%,100%{opacity:0;transform:none}}
-@keyframes hm-draw{0%{clip-path:inset(0 100% 0 0)}25%,66%{clip-path:inset(0)}91%,100%{clip-path:inset(0 0 0 100%)}}
+@keyframes hm-draw{0%{clip-path:inset(0 100% 0 0)}27%,66%{clip-path:inset(0)}93%,100%{clip-path:inset(0 0 0 100%)}}
 @keyframes hm-line{from{transform:scaleX(0)}to{transform:none}}
 @keyframes hm-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}80%{transform:scale(.88)}100%{transform:none}}
 
@@ -23,7 +23,7 @@
 .hm-hero__logo svg{width:100%;height:auto}
 .hm-hero__lead{padding:0 20px;text-align:center;font-size:clamp(16px, 1.25vw, 22px);font-style:italic;line-height:1.4;letter-spacing:.02em;text-wrap:balance}
 
-.hm-comb{--loop:10s;--draw:2.5s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
+.hm-comb{--loop:7s;--draw:1.9s;--v:1;--sand:#A99F92;container-type:inline-size;overflow:hidden;margin:-20px 0;padding:20px 0}
 .hm-comb__track{--k:min(74cqw / 1051, 1160px / 1051, max(200px, 100vh - 350px) / 412);position:relative;margin:0 auto;width:calc(var(--k) * 1051);height:calc(var(--k) * var(--v) * 412)}
 .hm-cell,.hm-comb__dot{--reach:calc((var(--x) + var(--w) / 2) / 1051 * var(--draw))}
 .hm-cell{position:absolute;left:calc(var(--k) * var(--x));top:calc(var(--k) * var(--v) * var(--y));width:calc(var(--k) * var(--w));height:calc(var(--k) * var(--v) * var(--h));overflow:hidden;border:max(1.5px, calc(var(--k) * 2)) solid var(--sand);border-radius:calc(var(--k) * 64);background:#1A1A1B;animation:hm-bubble var(--loop) ease-out var(--reach) infinite backwards}
