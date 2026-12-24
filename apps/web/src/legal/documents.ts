@@ -5,7 +5,7 @@ import * as C from './clauses';
  * The legal pages, and the pre-contractual information form and distance sales
  * contract (6502 sayılı Kanun, Mesafeli Sözleşmeler Yönetmeliği). The wording that
  * holds for every order is in clauses.ts.
- * The same functions render the static /yasal pages (with blanks) and the filled
+ * The same functions render the static /yasal pages (without order data) and the filled
  * versions shown in the checkout modal. All dynamic values are HTML-escaped.
  */
 
@@ -26,8 +26,6 @@ export interface LegalOrderData {
 export const esc = (v: string | number): string =>
   String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] ?? ch);
 
-const blank = (label: string) => `<em>[${esc(label)}]</em>`;
-
 const SITE = COMPANY.siteUrl.replace(/^https?:\/\//, '');
 
 function sellerTable(): string {
@@ -42,25 +40,22 @@ function sellerTable(): string {
 </table>`;
 }
 
-function buyerTable(d: LegalOrderData | null): string {
+function buyerTable(d: LegalOrderData): string {
   return `<table>
-<tr><th>Ad soyad</th><td>${d ? esc(d.buyerName) : blank('Alıcı adı soyadı')}</td></tr>
-<tr><th>Teslimat adresi</th><td>${d ? esc(d.deliveryAddress) : blank('Teslimat adresi')}</td></tr>
-<tr><th>Telefon</th><td>${d ? esc(d.buyerPhone) : blank('Telefon')}</td></tr>
-<tr><th>E-posta</th><td>${d ? esc(d.buyerEmail) : blank('E-posta')}</td></tr>
-<tr><th>Fatura bilgileri</th><td>${d ? esc(d.billingSummary) : blank('Fatura bilgileri')}</td></tr>
+<tr><th>Ad soyad</th><td>${esc(d.buyerName)}</td></tr>
+<tr><th>Teslimat adresi</th><td>${esc(d.deliveryAddress)}</td></tr>
+<tr><th>Telefon</th><td>${esc(d.buyerPhone)}</td></tr>
+<tr><th>E-posta</th><td>${esc(d.buyerEmail)}</td></tr>
+<tr><th>Fatura bilgileri</th><td>${esc(d.billingSummary)}</td></tr>
 </table>`;
 }
 
+/** On the pages there is no order yet: one sentence stands for the details of buyer, product and price. */
+const BUYER_ON_PAGE = '<p>Alıcı, siparişi veren müşteridir. Adı, adresi, iletişim ve fatura bilgileri sipariş sırasında bu metne eklenir.</p>';
+const orderDate = (d: LegalOrderData | null): string => (d ? `\n<p><small>Tarih: ${esc(d.date)}</small></p>` : '');
+
 function productTable(d: LegalOrderData | null): string {
-  if (!d) {
-    return `<table>
-<tr><th>Ürün</th><td>${blank('Ürün adı ve çekecek seçimi')}</td></tr>
-<tr><th>Adet / Birim fiyat</th><td>${blank('Adet')} / ${blank('KDV dahil birim fiyat')}</td></tr>
-<tr><th>Kargo ücreti</th><td>${blank('Kargo ücreti')}</td></tr>
-<tr><th>Toplam (KDV dahil)</th><td>${blank('Toplam tutar')}</td></tr>
-</table>`;
-  }
+  if (!d) return '<p>Ürünün adı ve seçenekleri, adedi, KDV dahil fiyatı, kargo ücreti ve toplam tutar sipariş sırasında bu metne eklenir ve onaydan önce gösterilir.</p>';
   const rows = d.lines
     .map(
       (l) =>
@@ -95,7 +90,7 @@ export function preInformationForm(d: LegalOrderData | null): string {
 <h2>1. Satıcı bilgileri</h2>
 ${sellerTable()}
 <h2>2. Alıcı bilgileri</h2>
-${buyerTable(d)}
+${d ? buyerTable(d) : BUYER_ON_PAGE}
 <h2>3. Sözleşme konusu ürün ve fiyat</h2>
 ${productTable(d)}
 <p>Fiyatlara KDV dahildir. Ödeme kredi kartı / banka kartı ile ödeme kuruluşu aracılığıyla alınır.</p>
@@ -107,17 +102,15 @@ ${returnTerms(d)}
 <h2>6. Ayıplı ürün</h2>
 ${C.DEFECT_RIGHTS}
 <h2>7. Şikâyet ve itiraz</h2>
-${C.DISPUTES}
-<p><small>Tarih: ${d ? esc(d.date) : blank('Sipariş tarihi')}</small></p>`;
+${C.DISPUTES}${orderDate(d)}`;
 }
 
 export function distanceSalesContract(d: LegalOrderData | null): string {
   return `
 <h2>Madde 1 — Taraflar</h2>
-<h3>1.1 Satıcı</h3>
+${d ? '<h3>1.1 Satıcı</h3>' : ''}
 ${sellerTable()}
-<h3>1.2 Alıcı</h3>
-${buyerTable(d)}
+${d ? `<h3>1.2 Alıcı</h3>\n${buyerTable(d)}` : BUYER_ON_PAGE}
 <h2>Madde 2 — Konu</h2>
 <p>İşbu sözleşmenin konusu, Alıcı’nın Satıcı’ya ait ${esc(SITE)} internet sitesinden elektronik ortamda siparişini verdiği aşağıda nitelikleri ve satış fiyatı belirtilen ürünün satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri gereğince tarafların hak ve yükümlülüklerinin belirlenmesidir.</p>
 <h2>Madde 3 — Ürün, fiyat ve ödeme</h2>
@@ -136,8 +129,7 @@ ${C.FORCE_MAJEURE}
 <h2>Madde 8 — Uyuşmazlıkların çözümü</h2>
 ${C.DISPUTES}
 <h2>Madde 9 — Yürürlük</h2>
-<p>Alıcı, işbu sözleşmeyi elektronik ortamda onaylamakla Ön Bilgilendirme Formu’nu okuduğunu ve sözleşmenin tüm koşullarını kabul ettiğini beyan eder.</p>
-<p><small>Tarih: ${d ? esc(d.date) : blank('Sipariş tarihi')}</small></p>`;
+<p>Alıcı, işbu sözleşmeyi elektronik ortamda onaylamakla Ön Bilgilendirme Formu’nu okuduğunu ve sözleşmenin tüm koşullarını kabul ettiğini beyan eder.</p>${orderDate(d)}`;
 }
 
 export function kvkkNotice(): string {

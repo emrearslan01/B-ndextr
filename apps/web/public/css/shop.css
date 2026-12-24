@@ -174,15 +174,6 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-status{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:980px;background:#FFF;font-size:13px;font-weight:600}
 .bx-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
 
-/* ---- FAQ ---- */
-.bx-faq{display:flex;flex-direction:column;border-top:1px solid var(--line)}
-.bx-faq details{border-bottom:1px solid var(--line)}
-.bx-faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font-size:17px;font-weight:600;cursor:pointer}
-.bx-faq summary::-webkit-details-marker{display:none}
-.bx-faq summary::after{content:"+";font-size:22px;font-weight:300;color:var(--accent);transition:transform .25s var(--ease)}
-.bx-faq details[open] summary::after{transform:rotate(45deg)}
-.bx-faq summary:focus-visible{outline-offset:4px}
-.bx-faq__a{padding:0 0 22px;max-width:680px;color:#3A3A3C;font-size:16px;line-height:1.65}
 
 /* ---- Order timeline ---- */
 .bx-timeline{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--line);padding-left:16px}

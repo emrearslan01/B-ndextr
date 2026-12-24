@@ -1,4 +1,4 @@
-import { contentDefault, contentHtml, faqHtml, parseFaq } from '@bindex/shared';
+import { contentDefault, contentHtml } from '@bindex/shared';
 
 export type Lang = 'tr' | 'en';
 
@@ -12,4 +12,3 @@ export const langKey = (lang: Lang, key: string): string => (lang === 'en' ? `en
  */
 export const html = (key: string): string => contentHtml(contentDefault(key));
 export const text = (key: string): string => contentDefault(key);
-export const faq = (key: string): string => faqHtml(parseFaq(contentDefault(key)));

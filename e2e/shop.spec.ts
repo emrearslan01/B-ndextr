@@ -383,7 +383,7 @@ test('legal pages: the footer leads to delivery and returns, and no section wait
   for (const slug of ['kvkk-aydinlatma-metni', 'mesafeli-satis-sozlesmesi', 'on-bilgilendirme-formu', 'gizlilik-ve-cerez-politikasi']) {
     await page.goto(`/yasal/${slug}`);
     await expect(page.locator('.bx-prose h2').first()).toBeVisible();
-    await expect(page.locator('.bx-prose')).not.toContainText(/\[[^\]]{70,}\]/); // short [ ] = company and order details
+    await expect(page.locator('.bx-prose')).not.toContainText('['); // nothing left to fill in
   }
 });
 

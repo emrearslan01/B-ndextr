@@ -12,11 +12,10 @@ const k = (key: string): string => langKey(lang, key);
 const year = new Date().getFullYear();
 const shop = en ? '/en/shop' : '/magaza';
 
-// Questions and legal texts exist in Turkish only.
+// The about page and the legal texts exist in Turkish only.
 type Link = [href: string, tr: string, en: string];
 const help: Link[] = [
   ['/hakkimizda', 'Hakkımızda', 'About us'],
-  ['/sss', 'Sık sorulan sorular', 'FAQ'],
   ['/yasal/iade-ve-degisim', 'Teslimat ve iade', 'Delivery and returns'],
   [en ? '/en/contact' : '/iletisim', 'İletişim', 'Contact'],
 ];
