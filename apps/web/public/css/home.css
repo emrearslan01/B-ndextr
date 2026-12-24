@@ -124,7 +124,7 @@
 
 @media (min-width: 1100px) and (max-height: 719px){.hm-pick .hm-mark{display:none}} /* no room beside the button */
 /* The zipper starts just below the top of the closed binder, the price ends level with its bottom. Without a price the name follows the colours and stays above that line (the binder fills 80% of the stage). */
-@media (min-width: 1100px){.hm-buy{align-self:stretch;justify-content:space-between;padding:calc(var(--stage) * .1) 0 calc(var(--stage) * .1 + 44px)}.hm-buy .hm-picker,.hm-buy .nm,.hm-buy .hm-offer{margin-top:0}.hm-buy:has(.hm-offer[hidden]){justify-content:flex-start}.hm-buy:has(.hm-offer[hidden]) .nm{margin-top:clamp(24px, calc(30vh - 150px), 120px)}}
+@media (min-width: 1100px){.hm-buy{align-self:stretch;justify-content:space-between;padding:calc(var(--stage) * .1) 0 calc(var(--stage) * .1 + 44px)}.hm-buy .hm-picker,.hm-buy .nm,.hm-buy .hm-offer{margin-top:0}.hm-buy:has(.hm-offer[hidden]){justify-content:flex-start}.hm-buy .hm-picker{margin-top:10px}.hm-buy:has(.hm-offer[hidden]) .hm-picker{margin-top:20px}.hm-buy:has(.hm-offer[hidden]) .nm{margin-top:clamp(22px, calc(30vh - 170px), 100px)}}
 /* short windows: with the price on top of that, the column takes the whole height */
 @media (min-width: 1100px) and (max-height: 779px){.hm-buy:has(.hm-offer:not([hidden])){padding:24px 0 0}.hm-buy:has(.hm-offer:not([hidden])) .hm-picker{margin-top:-20px}}
 @media (max-width: 1099px){
