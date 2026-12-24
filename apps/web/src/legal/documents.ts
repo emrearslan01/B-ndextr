@@ -38,9 +38,7 @@ function sellerTable(): string {
 <tr><th>Marka</th><td>${esc(COMPANY.brand)}</td></tr>
 <tr><th>Unvan</th><td>${esc(COMPANY.legalName)}</td></tr>
 <tr><th>Adres</th><td>${esc(COMPANY.address)}</td></tr>
-<tr><th>MERSİS No</th><td>${esc(COMPANY.mersisNo)}</td></tr>
 <tr><th>Vergi dairesi / No</th><td>${esc(COMPANY.taxOffice)} / ${esc(COMPANY.taxNumber)}</td></tr>
-<tr><th>KEP adresi</th><td>${esc(COMPANY.kepAddress)}</td></tr>
 <tr><th>Telefon</th><td>${esc(COMPANY.phone)}</td></tr>
 <tr><th>E-posta</th><td>${esc(COMPANY.email)}</td></tr>
 <tr><th>İnternet sitesi</th><td>${esc(SITE)}</td></tr>

@@ -7,10 +7,8 @@ export const COMPANY = {
   brand: 'BINDEX',
   legalName: '[ŞİRKET UNVANI A.Ş.]',
   address: '[Açık adres, İlçe / İl]',
-  mersisNo: '[MERSİS NO]',
   taxOffice: '[VERGİ DAİRESİ]',
   taxNumber: '[VERGİ NO]',
-  kepAddress: '[kep-adresi@hs01.kep.tr]',
   phone: '[0 (212) 000 00 00]',
   email: 'bindex.contact@gmail.com',
   /** Carrier for free returns; the contract must name it. */

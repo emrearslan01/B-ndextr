@@ -196,7 +196,7 @@ export const DATA_RIGHTS =
     'Kişisel verilerin hukuka aykırı işlenmesi nedeniyle uğradığı zararın giderilmesini talep etme.',
   ) +
   p(
-    `KVKK kapsamındaki başvurular ${COMPANY.email} adresi, ${COMPANY.kepAddress} KEP adresi veya ${COMPANY.address} posta adresi üzerinden iletilebilir.`,
+    `KVKK kapsamındaki başvurular ${COMPANY.email} adresi veya ${COMPANY.address} posta adresi üzerinden iletilebilir.`,
     'Başvurular, ilgili mevzuat kapsamında en geç 30 gün içerisinde sonuçlandırılır.',
   );
 
