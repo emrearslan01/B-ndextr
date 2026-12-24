@@ -26,6 +26,8 @@ const PAGES = 7;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => { const x = clamp01(v); return x * x * x * (x * (x * 6 - 15) + 10); };
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+/** Lets the page draw a frame between two heavy steps of building the model. */
+const breathe = () => new Promise<void>((done) => { setTimeout(done, 0); });
 /** Progress of one part of a longer animation. */
 const part = (v: number, from: number, to: number) => smooth((v - from) / (to - from));
 
@@ -299,7 +301,11 @@ export async function createBinder(T: Three) {
     stitch(g, [...freeEdge(0.26, side, 0.13), [side * 0.13, H / 2 - 0.26]], LINER);
     return g;
   };
-  const front = makeCover(-1), rear = makeCover(1);
+  await breathe();
+  const front = makeCover(-1);
+  await breathe();
+  const rear = makeCover(1);
+  await breathe();
   const mid = 1.61; // centre of the inside panel
 
   // ---- the customer's name, lower right of the front cover
@@ -310,8 +316,11 @@ export async function createBinder(T: Three) {
   const print = (cover: Three, logo: Logo, width: number, x: number, y: number, z: number) => {
     const m = pressed(T, logo, width); m.position.set(x, y, z); if (z < 0) m.rotation.y = Math.PI; cover.add(m);
   };
+  await breathe();
   print(front, MARK, 0.62, -W / 2 - 0.05, 0, -BOARD - 0.003);
+  await breathe();
   print(rear, WORDMARK, 1.18, W / 2 + 0.05, -1.55, -BOARD - 0.003);
+  await breathe();
   print(front, WORDMARK, 0.92, -mid, -1.5, LINER + 0.003);
 
   // ---- inside the front cover: name label behind a stitched frame
@@ -345,7 +354,11 @@ export async function createBinder(T: Three) {
   // ---- card pages
   const pageMat = (map: Three, side: Three) => new T.MeshPhysicalMaterial({ map, side, envMapIntensity: 0.55, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 });
   const SEG = 14;
-  const frontMat = pageMat(pageTexture(T), T.FrontSide), backMat = pageMat(pageTexture(T, true), T.BackSide);
+  await breathe();
+  const frontMat = pageMat(pageTexture(T), T.FrontSide);
+  await breathe();
+  const backMat = pageMat(pageTexture(T, true), T.BackSide);
+  await breathe();
   const pages = Array.from({ length: PAGES }, () => {
     const geo = new T.PlaneGeometry(PAGE.length, PAGE.height, SEG, 1);
     const g = new T.Group(); mesh(g, geo, frontMat); mesh(g, geo, backMat); book.add(g);
