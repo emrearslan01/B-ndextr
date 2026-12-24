@@ -93,7 +93,10 @@ input,button,select,textarea,code{font-family:inherit}
 .bx-nav__logo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:44px}
 .bx-nav__logo svg{height:16px;width:auto;aspect-ratio:2400/344}
 @media (max-width: 759px){
-  .bx-nav:has(.bx-nav__logo) .bx-nav__link span,.bx-nav:has(.bx-nav__logo) .bx-nav__right .bx-nav__link{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .bx-nav:has(.bx-nav__logo) .bx-nav__right .bx-nav__link{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .bx-nav__shop{gap:5px;font-size:clamp(13.5px, 4vw, 16px)}
+  .bx-nav__shop svg{width:20px;height:20px}
+  @media (max-width: 349px){.bx-nav__logo svg{height:13px}}
 }
 
 /* ---- Footer ---- */

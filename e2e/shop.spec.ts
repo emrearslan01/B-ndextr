@@ -304,3 +304,16 @@ test('the black dot in the last section leads back to the top', async ({ page })
   await dot.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('phone: the shop word stays in the header, clear of the logo', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto('/');
+    const word = (await page.locator('.bx-nav__shop span').boundingBox())!;
+    const logo = (await page.locator('.bx-nav__logo').boundingBox())!;
+    const lang = (await page.locator('.bx-nav__lang').boundingBox())!;
+    expect(word.width).toBeGreaterThan(40);
+    expect(word.x + word.width).toBeLessThan(logo.x);
+    expect(logo.x + logo.width).toBeLessThan(lang.x);
+  }
+});
