@@ -31,8 +31,8 @@ for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) qrP
 <Fragment slot="head"><link rel="stylesheet" href="/css/pages.css"></Fragment>
 <main id="main" class="ct-main">
   <section class="ct">
+    <h1 class="ct-title">{en ? 'Contact' : 'İletişim'}</h1>
     <div class="ct-place">
-      <h1 class="ct-title">{en ? 'Contact' : 'İletişim'}</h1>
       <IstanbulMap label={en ? 'Map of Istanbul with pins in Sariyer and Kadikoy' : 'Sarıyer ve Kadıköy işaretli İstanbul haritası'} />
     </div>
     <dl class="ct-list">
