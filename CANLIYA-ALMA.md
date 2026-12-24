@@ -25,7 +25,7 @@ Kod tarafı hazır. Aşağıda ✅ olanlar yapıldı ve test edildi. ⬜ olanlar
 
 ### 1. İçerik ve hukuk
 
-- ⬜ `packages/shared/src/company.ts`: şirket unvanı, adres, MERSİS, vergi dairesi ve no, KEP, telefon.
+- ⬜ `packages/shared/src/company.ts`: girildi; yalnızca `ownerName` (vergi levhasındaki ad soyad) eksik.
 - ⬜ `/yasal/*` metinlerini avukata onaylat (`apps/web/src/legal/documents.ts`). Hepsinde `[HUKUKİ METİN – avukat onayı gerekli]` uyarısı var. Onaydan sonra uyarıyı kaldır.
 - ⬜ **Açık kararlar** (aşağıda). Bunlar netleşmeden canlıya alma.
 

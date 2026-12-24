@@ -1,0 +1,30 @@
+---
+/** Who sells: the law and the payment provider want this on the contact page. */
+import { COMPANY } from '@bindex/shared';
+import type { Lang } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const en = Astro.props.lang === 'en';
+const rows = [
+  [en ? 'Business name' : 'İşletme adı', COMPANY.legalName],
+  [en ? 'Owner' : 'Ad soyad', COMPANY.ownerName],
+  [en ? 'Brand' : 'Marka', COMPANY.brand],
+  [en ? 'Address' : 'Adres', COMPANY.address],
+  [en ? 'Tax office / number' : 'Vergi dairesi / no', `${COMPANY.taxOffice} / ${COMPANY.taxNumber}`],
+];
+const tel = `tel:+9${COMPANY.phone.replace(/\D/g, '')}`;
+---
+<section class="bx-page bx-page--narrow ct-form" aria-labelledby="h-seller">
+  <header class="bx-page__head"><h2 class="bx-page__title" id="h-seller">{en ? 'Seller details' : 'Satıcı bilgileri'}</h2></header>
+  <div class="bx-prose">
+    <table>
+      <tbody>
+        {rows.map(([label, value]) => <tr><th scope="row">{label}</th><td>{value}</td></tr>)}
+        <tr><th scope="row">{en ? 'Phone' : 'Telefon'}</th><td><a href={tel}>{COMPANY.phone}</a></td></tr>
+        <tr><th scope="row">{en ? 'E-mail' : 'E-posta'}</th><td><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

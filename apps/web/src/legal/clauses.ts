@@ -8,7 +8,7 @@ import { COMPANY } from '@bindex/shared';
 const p = (...texts: string[]): string => texts.map((t) => `<p>${t}</p>`).join('\n');
 const ul = (...items: string[]): string => `<ul>\n${items.map((i) => `<li>${i}</li>`).join('\n')}\n</ul>`;
 
-/** INTRO and COMMITMENT are for the coming "Hakkımızda" page. */
+/** INTRO and COMMITMENT are the "Hakkımızda" page. */
 export const INTRO = p(
   'BINDEX olarak koleksiyon ürünlerinin yalnızca maddi değil, aynı zamanda manevi değer taşıdığının bilincindeyiz. Ürünlerimizi yüksek kalite, dayanıklılık, estetik, kullanım konforu ve koleksiyon güvenliği ilkeleri doğrultusunda geliştirmeyi amaçlıyoruz.',
   'Müşteri memnuniyeti, güvenli alışveriş, şeffaflık ve tüketici haklarının korunması temel önceliklerimiz arasındadır.',
@@ -50,7 +50,8 @@ export const RETURN_STEPS = p(
 );
 
 export const RETURN_SHIPPING = p(
-  `BINDEX tarafından belirtilen anlaşmalı kargo firması (${COMPANY.returnCarrier}) aracılığıyla gerçekleştirilen cayma hakkı kapsamındaki iadelerde müşterilerden iade kargo ücreti talep edilmez.`,
+  'İade adresi ve anlaşmalı kargo firması, iade bildiriminizin ardından size iletilir.',
+  `BINDEX tarafından belirtilen anlaşmalı kargo firması aracılığıyla gerçekleştirilen cayma hakkı kapsamındaki iadelerde müşterilerden iade kargo ücreti talep edilmez.`,
   'Ayıplı, kusurlu, eksik, hasarlı veya yanlış gönderilen ürünlere ilişkin iade ve değişim masrafları BINDEX tarafından karşılanır.',
   'İade gönderimlerine ilişkin diğer hususlarda yürürlükteki tüketici mevzuatı uygulanır.',
 );

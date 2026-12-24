@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Field from './Field.astro';
+import SellerInfo from './SellerInfo.astro';
 import IstanbulMap from './IstanbulMap.astro';
 import { html, langKey, text, type Lang } from '../lib/content';
 import { SHOWCASE } from '../lib/showcase';
@@ -45,6 +46,8 @@ const k = (key: string): string => langKey(lang, key);
       </div>
     </dl>
   </section>
+
+  <SellerInfo lang={lang} />
 
   {!en && !SHOWCASE && (
   <section class="bx-page bx-page--narrow ct-form" aria-labelledby="h-form">

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { COMMITMENT, INTRO } from '../legal/clauses';
+---
+<Base title="Hakkımızda | BINDEX" description="BINDEX kimdir, ürünlerini hangi ilkelerle geliştirir?" path="/hakkimizda">
+  <main id="main" class="bx-page bx-page--narrow">
+    <header class="bx-page__head">
+      <p class="bx-page__eyebrow">BINDEX</p>
+      <h1 class="bx-page__title">Hakkımızda</h1>
+    </header>
+    <article class="bx-prose">
+      <Fragment set:html={INTRO} />
+      <h2>Kalite ve müşteri memnuniyeti taahhüdümüz</h2>
+      <Fragment set:html={COMMITMENT} />
+    </article>
+    <p class="bx-page__lead"><a class="bx-link-md" href="/magaza">Mağazaya git ›</a></p>
+  </main>
+</Base>

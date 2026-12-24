@@ -5,14 +5,14 @@
  */
 export const COMPANY = {
   brand: 'BINDEX',
-  legalName: '[ŞİRKET UNVANI A.Ş.]',
-  address: '[Açık adres, İlçe / İl]',
-  taxOffice: '[VERGİ DAİRESİ]',
-  taxNumber: '[VERGİ NO]',
-  phone: '[0 (212) 000 00 00]',
+  legalName: 'C&B Design',
+  /** Sole proprietorship: the owner's name as on the tax certificate. */
+  ownerName: '[Vergi levhasındaki ad soyad]',
+  address: 'Caddebostan Mah. Ressam Vecihi Bereketoğlu Sk. No: 19/6, Kadıköy / İstanbul',
+  taxOffice: 'Göztepe',
+  taxNumber: '2030933818',
+  phone: '0535 354 86 00',
   email: 'bindex.contact@gmail.com',
-  /** Carrier for free returns; the contract must name it. */
-  returnCarrier: '[ANLAŞMALI KARGO FİRMASI]',
   siteUrl: 'https://bindextr.com',
   /** Withdrawal (cayma) period in days, Mesafeli Sözleşmeler Yönetmeliği md. 9. */
   withdrawalDays: 14,
