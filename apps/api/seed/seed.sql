@@ -4,7 +4,7 @@
 --   remote: pnpm db:seed:remote
 
 INSERT INTO products (id, slug, name, description, image_url, active)
-VALUES ('bindex-organizer', 'bindex-organizer', 'BINDEX Organizer',
+VALUES ('bindex-organizer', 'bindex-organizer', 'BINDEX Standart',
         'Laptop, tablet, belgeler ve kablolar için Saffiano dokulu premium deri organizer.',
         '/assets/img/bindex-black-640.webp', 1)
 ON CONFLICT (id) DO NOTHING;

@@ -47,7 +47,7 @@ function lineView(line: CartLine, v: PublicVariant | undefined, imageUrl: string
   li.append(img);
 
   const info = el('div', { class: 'bx-line__info' });
-  info.append(el('p', { class: 'bx-line__name' }, 'BINDEX Organizer'));
+  info.append(el('p', { class: 'bx-line__name' }, document.documentElement.lang === 'en' ? 'BINDEX Standard' : 'BINDEX Standart'));
   info.append(el('p', { class: 'bx-line__variant' }, v ? variantLabel(v) : line.sku));
   if (line.customName) {
     const name = el('p', { class: 'bx-line__variant' }, t('İsim: ', 'Name: '));
