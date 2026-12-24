@@ -2,8 +2,6 @@ import { COMPANY, formatKurus, withCustomName } from '@bindex/shared';
 import * as C from './clauses';
 
 /**
- * [HUKUKİ METİN – avukat onayı gerekli]
- *
  * The legal pages, and the pre-contractual information form and distance sales
  * contract (6502 sayılı Kanun, Mesafeli Sözleşmeler Yönetmeliği). The wording that
  * holds for every order is in clauses.ts.
@@ -30,7 +28,6 @@ export const esc = (v: string | number): string =>
 
 const blank = (label: string) => `<em>[${esc(label)}]</em>`;
 
-export const LEGAL_WARNING = '[HUKUKİ METİN – avukat onayı gerekli]';
 const SITE = COMPANY.siteUrl.replace(/^https?:\/\//, '');
 
 function sellerTable(): string {
@@ -158,7 +155,7 @@ ${sections(
 }
 
 export function marketingConsentText(): string {
-  return `<p>${esc(COMPANY.brand)} tarafından kampanya, yeni ürün ve duyurulara ilişkin ticari elektronik iletilerin tarafıma e-posta ve SMS yoluyla gönderilmesine izin veriyorum. Bu izni dilediğim zaman ücretsiz olarak geri alabilirim. ${LEGAL_WARNING}</p>
+  return `<p>${esc(COMPANY.brand)} tarafından kampanya, yeni ürün ve duyurulara ilişkin ticari elektronik iletilerin tarafıma e-posta ve SMS yoluyla gönderilmesine izin veriyorum. Bu izni dilediğim zaman ücretsiz olarak geri alabilirim.</p>
 ${C.MARKETING}`;
 }
 
@@ -172,7 +169,7 @@ ${sections(
 <tr><th>Sepet (localStorage, <code>bindex.cart.v1</code>)</th><td>Sepetinizdeki ürün kodları ve adetleri. Fiyat veya kişisel veri içermez; siz silene kadar tarayıcınızda kalır.</td></tr>
 <tr><th>Oylama (localStorage, <code>bindex.votes.v1</code>)</th><td>Ana sayfadaki sorulara oy verirseniz oluşturulan rastgele bir numara ve cevaplarınız. Kimliğinizle ilişkilendirilmez; numara, aynı soruya bir kez oy verilmesi için oyunuzla birlikte sunucuda saklanır.</td></tr>
 <tr><th>Ödeme oturumu (sessionStorage)</th><td>Sipariş numarası ve sipariş sonucunu görmenizi sağlayan tek kullanımlık anahtar. Sekme kapanınca silinir.</td></tr>
-<tr><th>Cloudflare Turnstile</th><td>Ödeme ve iletişim formunda robot doğrulaması için Cloudflare tarafından işlenen teknik veriler. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare gizlilik politikası</a></td></tr>
+<tr><th>Cloudflare Turnstile</th><td>Ödeme formunda robot doğrulaması için Cloudflare tarafından işlenen teknik veriler. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare gizlilik politikası</a></td></tr>
 <tr><th>Çevrimdışı önbellek (Service Worker)</th><td>Sitenin hızlı açılması için görseller ve stil dosyaları. Kişisel veri içermez.</td></tr>
 </table>
 <p>Zorunlu teknik depolama için onay alınmaz; tarayıcı ayarlarınızdan dilediğiniz zaman silebilirsiniz.</p>`],

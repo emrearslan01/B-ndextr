@@ -41,7 +41,7 @@ const DEFAULT_FAQ: FaqItem[] = [
   { q: 'Ürünüm kusurlu çıkarsa ne olur?', a: 'Sipariş numaranla bize yaz. Fermuar, dikiş, sayfa veya kaplamadaki üretim kusurlarında ücret iadesi, değişim, ücretsiz onarım ya da indirim isteyebilirsin. Ayrıntılar Teslimat, İade ve Değişim sayfasında.' },
   { q: 'Binder’ıma nasıl bakmalıyım?', a: 'Uzun süre güneşte, aşırı sıcakta ve nemde bırakma, kapasitesinden fazla doldurma ve fermuarı zorlama. Suya dayanıklıdır ama suya batırılmamalıdır.' },
   { q: 'Siparişimi iptal edebilir miyim?', a: 'Siparişin kargoya verilmediyse sipariş numaranla bize yaz; iptal edip ödemenin tamamını iade ederiz.' },
-  { q: 'Kurumsal / toplu alım yapıyor musunuz?', a: 'Evet. Adet ve teslim tarihi bilgisiyle İletişim formundan yazarsan teklif hazırlarız.' },
+  { q: 'Kurumsal / toplu alım yapıyor musunuz?', a: 'Evet. Adet ve teslim tarihi bilgisiyle bize e-posta atarsan teklif hazırlarız.' },
 ];
 
 const f = (group: string, key: string, label: string, def: string, kind: ContentKind = 'text', maxLength = 160, help?: string): ContentField => ({
@@ -166,7 +166,6 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İletişim', 'contact.delivery', 'Teslim noktaları', 'Kadıköy – Sarıyer', 'text', 100),
   f('İletişim', 'contact.instagram', 'Instagram bağlantısı', 'https://www.instagram.com/bindex.tr', 'url', 200, 'https:// ile başlayan tam adres.'),
   f('İletişim', 'contact.instagramName', 'Instagram kullanıcı adı', 'bindex.tr', 'text', 40),
-  f('İletişim', 'contact.lead', 'İletişim sayfası açıklaması', 'Siparişin, kurumsal alım ya da ürün hakkında sorun için formu doldur; genellikle bir iş günü içinde dönüyoruz.', 'multiline', 300),
 
   f('SSS', 'faq.items', 'Sıkça sorulan sorular', JSON.stringify(DEFAULT_FAQ), 'faq', 20_000),
 ];

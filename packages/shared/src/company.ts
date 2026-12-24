@@ -7,7 +7,7 @@ export const COMPANY = {
   brand: 'BINDEX',
   legalName: 'C&B Design',
   /** Sole proprietorship: the owner's name as on the tax certificate. */
-  ownerName: '[Vergi levhasındaki ad soyad]',
+  ownerName: 'Can Tanyeri',
   address: 'Caddebostan Mah. Ressam Vecihi Bereketoğlu Sk. No: 19/6, Kadıköy / İstanbul',
   taxOffice: 'Göztepe',
   taxNumber: '2030933818',

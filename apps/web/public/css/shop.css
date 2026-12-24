@@ -101,7 +101,6 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-prose table{width:100%;border-collapse:collapse;font-size:15px}
 .bx-prose th,.bx-prose td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .bx-prose th{width:38%;font-weight:600;color:var(--ink)}
-.bx-legal-warning{margin:0 0 28px;padding:14px 18px;border-radius:12px;background:#FFF4E5;border:1px solid #F2C98B;color:#7A4A00;font-size:14px;font-weight:600}
 
 /* ---- Forms ---- */
 .bx-form{display:flex;flex-direction:column;gap:28px}

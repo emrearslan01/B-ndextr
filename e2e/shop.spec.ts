@@ -390,7 +390,8 @@ test('legal pages: the footer leads to delivery and returns, and no section wait
 test('the contact page names the seller, and the footer leads to the about page', async ({ page }) => {
   await page.goto('/iletisim');
   const seller = page.locator('section', { has: page.getByRole('heading', { name: 'Satıcı bilgileri' }) });
-  for (const text of ['C&B Design', 'Kadıköy / İstanbul', 'Göztepe', 'bindex.contact@gmail.com']) await expect(seller).toContainText(text);
+  for (const text of ['C&B Design', 'Can Tanyeri', 'Kadıköy / İstanbul', 'Göztepe', 'bindex.contact@gmail.com']) await expect(seller).toContainText(text);
+  await expect(page.locator('main form')).toHaveCount(0);
   await page.locator('.bx-footer').getByRole('link', { name: 'Hakkımızda' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hakkımızda');
 });

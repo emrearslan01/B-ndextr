@@ -44,7 +44,7 @@ export function layout(opts: { preheader: string; body: string; siteUrl: string 
 <tr><td style="background:#FFFFFF;border-radius:24px;padding:36px 32px">${opts.body}</td></tr>
 <tr><td align="center" style="padding:24px 16px 0;font:400 12px/1.6 ${FONT};color:${MUTED}">
 ${esc(COMPANY.legalName)} · ${esc(COMPANY.address)}<br>
-Sorunuz mu var? Bu e-postayı yanıtlayın ya da <a href="${esc(opts.siteUrl)}/iletisim" style="color:${ACCENT}">iletişim formunu</a> kullanın.
+Sorunuz mu var? Bu e-postayı yanıtlayın ya da <a href="${esc(opts.siteUrl)}/iletisim" style="color:${ACCENT}">iletişim sayfamızdan</a> bize ulaşın.
 </td></tr>
 </table></td></tr></table></body></html>`;
 }

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 
-/** Pages about ordering, and legal texts still waiting for a lawyer's approval. */
-const LEFT_OUT = ['odeme', 'siparis-takip', 'sss', 'yasal'];
+/** Pages for ordering. */
+const LEFT_OUT = ['odeme', 'siparis-takip'];
 
 /** Showcase build only (see src/lib/showcase.ts): removes those pages and their sitemap entries. */
 export default function showcase(): AstroIntegration {
