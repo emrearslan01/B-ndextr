@@ -62,7 +62,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
 
   f('Açılış', 'hero.lead', 'Slogan (galerinin altında)', 'İhtiyacın olan tek şey Bindex... Yolculuğa güven !', 'text', 80),
 
-  f('Ürün seçici', 'chooser.lead1', '1. dönen başlık', '%100 yerli üretim', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
+  f('Ürün seçici', 'chooser.lead1', '1. dönen başlık', '%100 Yerli üretim', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
   f('Ürün seçici', 'chooser.title2', '2. dönen başlık', 'Daha fazlasını sunan tek binder', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
   f('Ürün seçici', 'chooser.title3', '3. dönen başlık', 'Koleksiyonuna koruma sağla', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
   ...['Kalem yuvası', 'Ekstra saklama cepleri', 'Bindex’ini etiketle', 'Güçlü, dayanıklı sayfalar', 'Yumuşak deri dokusu', 'Premium fermuar kalitesi', 'Suya dayanıklı', 'Yandan yüklemeli, güvenli tasarım'].map((t, i) =>
@@ -140,7 +140,7 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.shop.promise3.text', '3. güvence, açıklama', 'We never store your card details.', 'text', 80),
   f('İngilizce sayfa', 'en.contact.location', 'Ana konum', 'Istanbul, Kadikoy, Caddebostan', 'text', 100),
   f('İngilizce sayfa', 'en.contact.delivery', 'Teslim noktaları', 'Kadikoy – Sariyer', 'text', 100),
-  f('İngilizce sayfa', 'en.chooser.lead1', '1. dönen başlık', '100% local made', 'text', 40),
+  f('İngilizce sayfa', 'en.chooser.lead1', '1. dönen başlık', '100% Local made', 'text', 40),
   f('İngilizce sayfa', 'en.chooser.title2', '2. dönen başlık', 'The only binder that offers more', 'text', 40),
   f('İngilizce sayfa', 'en.chooser.title3', '3. dönen başlık', 'Offer protection to your collection', 'text', 40),
   ...['Pencil holder', 'Extra pockets for storage', 'Label your Bindex', 'Strong durable pages', 'Soft leather touch', 'Premium zipper quality', 'Water-resistant', 'Side loading and secure design'].map((t, i) =>

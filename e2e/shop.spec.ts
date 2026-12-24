@@ -290,9 +290,9 @@ test('a click on the zipper pull leads to the top of the home page, letting go a
 test('the headline above the features changes every three seconds', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('[data-headlines]');
-  await expect(box.locator('p').first()).toContainText('%100 yerli'); // a slow page may already show the next one
+  await expect(box.locator('p').first()).toContainText('%100 Yerli'); // a slow page may already show the next one
   await expect(box.locator('.is-on')).toContainText('tek binder', { timeout: 12_000 });
-  await expect(box.getByText('%100 yerli')).toBeHidden();
+  await expect(box.getByText('%100 Yerli')).toBeHidden();
   await expect(page.locator('[data-features] li')).toHaveCount(8);
 });
 
