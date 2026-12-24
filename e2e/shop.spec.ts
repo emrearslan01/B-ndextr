@@ -186,7 +186,7 @@ test('the headline above the features changes every three seconds', async ({ pag
   await expect(box.getByText('%100 YERLİ')).toBeVisible();
   await expect(box.locator('.is-on')).toContainText('tek binder', { timeout: 6000 });
   await expect(box.getByText('%100 YERLİ')).toBeHidden();
-  await expect(page.locator('[data-features] li')).toHaveCount(7);
+  await expect(page.locator('[data-features] li')).toHaveCount(8);
 });
 
 test('the black dot in the last section leads back to the top', async ({ page }) => {

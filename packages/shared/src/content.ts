@@ -60,11 +60,10 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
 
   f('Açılış', 'hero.lead', 'Slogan (galerinin altında)', 'İhtiyacın olan tek şey Bindex, yolculuğa güven', 'text', 80),
 
-  f('Ürün seçici', 'chooser.lead1', '1. dönen başlık, 1. satır', '%100 YERLİ', 'text', 40),
-  f('Ürün seçici', 'chooser.lead2', '1. dönen başlık, 2. satır', 'ÜRETİM', 'text', 40),
-  f('Ürün seçici', 'chooser.title2', '2. dönen başlık', 'Daha fazlasını sunan\ntek binder', 'multiline', 80, 'Başlıklar 3 saniyede bir değişir. En fazla iki satır.'),
-  f('Ürün seçici', 'chooser.title3', '3. dönen başlık', 'Koleksiyonuna\nkoruma sağla', 'multiline', 80, 'Başlıklar 3 saniyede bir değişir. En fazla iki satır.'),
-  ...['Kalem yuvası', 'Ekstra saklama cepleri', 'Bindex’ini etiketle', 'Güçlü, dayanıklı sayfalar', 'Yumuşak deri dokusu', 'Premium fermuar kalitesi', 'Suya dayanıklı'].map((t, i) =>
+  f('Ürün seçici', 'chooser.lead1', '1. dönen başlık', '%100 YERLİ ÜRETİM', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
+  f('Ürün seçici', 'chooser.title2', '2. dönen başlık', 'Daha fazlasını sunan tek binder', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
+  f('Ürün seçici', 'chooser.title3', '3. dönen başlık', 'Koleksiyonuna koruma sağla', 'text', 40, 'Başlıklar 3 saniyede bir değişir, her biri tek satır.'),
+  ...['Kalem yuvası', 'Ekstra saklama cepleri', 'Bindex’ini etiketle', 'Güçlü, dayanıklı sayfalar', 'Yumuşak deri dokusu', 'Premium fermuar kalitesi', 'Suya dayanıklı', 'Yandan yüklemeli, güvenli tasarım'].map((t, i) =>
     f('Ürün seçici', `chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
 
@@ -93,11 +92,10 @@ export const CONTENT_FIELDS: readonly ContentField[] = [
   f('İngilizce sayfa', 'en.shop.promise3.text', '3. güvence, açıklama', 'We never store your card details.', 'text', 80),
   f('İngilizce sayfa', 'en.contact.location', 'Ana konum', 'Istanbul, Kadikoy, Caddebostan', 'text', 100),
   f('İngilizce sayfa', 'en.contact.delivery', 'Teslim noktaları', 'Kadikoy – Sariyer', 'text', 100),
-  f('İngilizce sayfa', 'en.chooser.lead1', '1. dönen başlık, 1. satır', '100% LOCAL', 'text', 40),
-  f('İngilizce sayfa', 'en.chooser.lead2', '1. dönen başlık, 2. satır', 'MADE', 'text', 40),
-  f('İngilizce sayfa', 'en.chooser.title2', '2. dönen başlık', 'The only binder\nthat offers more', 'multiline', 80),
-  f('İngilizce sayfa', 'en.chooser.title3', '3. dönen başlık', 'Offer protection\nto your collection', 'multiline', 80),
-  ...['Pencil holder', 'Extra pockets for storage', 'Label your Bindex', 'Strong durable pages', 'Soft leather touch', 'Premium zipper quality', 'Water-resistant'].map((t, i) =>
+  f('İngilizce sayfa', 'en.chooser.lead1', '1. dönen başlık', '100% LOCAL MADE', 'text', 40),
+  f('İngilizce sayfa', 'en.chooser.title2', '2. dönen başlık', 'The only binder that offers more', 'text', 40),
+  f('İngilizce sayfa', 'en.chooser.title3', '3. dönen başlık', 'Offer protection to your collection', 'text', 40),
+  ...['Pencil holder', 'Extra pockets for storage', 'Label your Bindex', 'Strong durable pages', 'Soft leather touch', 'Premium zipper quality', 'Water-resistant', 'Side loading and secure design'].map((t, i) =>
     f('İngilizce sayfa', `en.chooser.feature${i + 1}`, `${i + 1}. özellik`, t, 'text', 60),
   ),
 
