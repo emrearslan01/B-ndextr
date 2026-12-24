@@ -8,7 +8,10 @@
 @keyframes hm-line{from{transform:scaleX(0)}to{transform:none}}
 @keyframes hm-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}80%{transform:scale(.88)}100%{transform:none}}
 
-.hm-mark{position:absolute;right:clamp(16px, 2.6vw, 48px);bottom:clamp(18px, 2vw, 32px);width:clamp(52px, 4.4vw, 76px);height:auto}
+/* Back to the top, in the corner of the last section: a plain black dot for now */
+.hm-up{position:absolute;z-index:2;right:clamp(16px, 2.6vw, 48px);bottom:18px;width:44px;height:44px;border-radius:50%;background:#000;transition:transform .3s var(--ease)}
+.hm-up:hover{transform:translateY(-4px)}
+.hm-hero{scroll-margin-top:56px} /* the header */
 
 /* ---- Opening ---- */
 .hm-hero{position:relative;min-height:calc(100vh - 56px);display:flex;flex-direction:column;justify-content:center;gap:clamp(28px, 3.4vw, 60px);padding:clamp(24px, 2vw, 40px) 0 clamp(64px, 4.4vw, 84px)}
@@ -28,10 +31,10 @@
 
 /* ---- Product chooser ---- */
 /* Desktop: texts on the left, the big binder in the middle, zipper and price on the right. */
-.hm-pick{--stage:clamp(340px, min(calc(100vh - 150px), 46vw), 760px);position:relative;scroll-margin-top:56px;display:grid;grid-template-columns:minmax(240px,290px) minmax(0,1fr) 322px;grid-template-rows:1fr auto auto 1fr;grid-template-areas:". view buy" "lead view buy" "feat view buy" ". view buy";gap:0 clamp(20px, 2.6vw, 44px);padding:12px max(24px, (100% - 1320px) / 2) 28px}
+.hm-pick{--stage:clamp(340px, min(calc(100vh - 150px), 46vw), 760px);position:relative;scroll-margin-top:56px;display:grid;grid-template-columns:clamp(300px, 29vw, 404px) minmax(0,1fr) 322px;grid-template-rows:1fr auto auto 1fr;grid-template-areas:". view buy" "lead view buy" "feat view buy" ". view buy";gap:0 clamp(20px, 2.6vw, 44px);padding:12px max(24px, (100% - 1320px) / 2) 28px}
 /* Headlines on top of each other; each time the thin line has filled up, scripts/headline.ts shows the next one */
 @keyframes hm-fill{0%{transform:scaleX(0)}92%,100%{transform:none}}
-.hm-pick__lead{grid-area:lead;margin-bottom:24px;display:grid;align-items:end;font-size:21px;font-weight:700;font-style:italic;line-height:1.28;letter-spacing:-.005em}
+.hm-pick__lead{grid-area:lead;margin-bottom:24px;display:grid;align-items:end;font-size:28px;font-weight:700;font-style:italic;line-height:1.2;letter-spacing:-.01em}
 .hm-pick__lead p{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(12px);filter:blur(5px);transition:opacity .7s var(--ease),transform .7s var(--ease),filter .7s var(--ease),visibility 0s .7s}
 .hm-pick__lead .is-on{opacity:1;visibility:visible;transform:none;filter:none;transition-delay:.2s,.2s,.2s,0s}
 .hm-pick__lead .is-gone{transform:translateY(-12px)}
@@ -85,9 +88,11 @@
 .hm-pull[aria-pressed="true"] i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 2.5px #FFF,0 0 0 4.5px var(--ink)}
 /* Feature bubbles */
 @keyframes hm-chip{0%{opacity:0;transform:translateY(18px) scale(.6)}60%{opacity:1;transform:translateY(-3px) scale(1.04)}80%{transform:scale(.985)}100%{opacity:1;transform:none}}
-.hm-features{grid-area:feat;display:flex;flex-direction:column;gap:clamp(6px, 1.5vh, 13px)}
-.hm-features li{display:flex;align-items:center;gap:9px;width:248px;max-width:100%;padding:3px 12px 3px 3px;border-radius:99px;background:linear-gradient(90deg,#FFF 30%,#F3F6F8);box-shadow:0 0 0 1px rgba(20,35,50,.07),0 12px 22px -14px rgba(20,35,50,.38);font-size:12px;line-height:1.25;letter-spacing:.012em;color:var(--ink);transition:transform .45s var(--ease),box-shadow .45s}
-.hm-features li:hover{transform:translateX(6px);box-shadow:0 0 0 1px rgba(20,35,50,.12),0 16px 26px -14px rgba(20,35,50,.5)}
+/* three on the left, three on the right, the last one in the middle below them */
+.hm-features{grid-area:feat;display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px, 2vh, 16px) 10px}
+.hm-features li:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;width:calc(50% - 5px)}
+.hm-features li{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 10px 4px 4px;border-radius:99px;background:linear-gradient(90deg,#FFF 30%,#F3F6F8);box-shadow:0 0 0 1px rgba(20,35,50,.07),0 12px 22px -14px rgba(20,35,50,.38);font-size:12px;line-height:1.25;letter-spacing:.012em;color:var(--ink);transition:transform .45s var(--ease),box-shadow .45s}
+.hm-features li:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(20,35,50,.12),0 16px 26px -14px rgba(20,35,50,.5)}
 /* stitched leather badge with a silver line icon */
 .hm-features svg{flex:none;width:30px;height:30px;padding:7.5px;border-radius:50%;background:radial-gradient(circle at 35% 20%,rgba(255,255,255,.2),rgba(255,255,255,0) 60%),#1B1C1F url(/assets/img/leather-saffiano-fine.webp) center/300px;background-blend-mode:normal,multiply;outline:1px dashed rgba(255,255,255,.3);outline-offset:-3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 8px -3px rgba(15,25,35,.6);fill:none;stroke:#E6E9ED;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .hm-features.is-waiting li{opacity:0}
@@ -127,7 +132,6 @@
   .hm-pick__lead,.hm-features,.hm-buy,.hm-inside{position:relative;z-index:1}
 }
 
-@media (min-width: 1100px) and (max-height: 719px){.hm-pick .hm-mark{display:none}} /* no room beside the button */
 /* The frames stand centred beside the binder (44px: the button below it). */
 @media (min-width: 1100px){.hm-buy{align-self:stretch;justify-content:center;gap:clamp(12px, 2.6vh, 24px);padding-bottom:44px}}
 @media (max-width: 1099px){

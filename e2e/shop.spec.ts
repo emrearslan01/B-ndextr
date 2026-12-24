@@ -183,8 +183,17 @@ test('the name field writes capitals, drops what cannot be printed and stops at 
 test('the headline above the features changes every three seconds', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('[data-headlines]');
-  await expect(box.getByText('tek premium binder')).toBeVisible();
-  await expect(box.locator('.is-on')).toContainText('Fermuarının rengini', { timeout: 6000 });
-  await expect(box.getByText('tek premium binder')).toBeHidden();
+  await expect(box.getByText('%100 YERLİ')).toBeVisible();
+  await expect(box.locator('.is-on')).toContainText('tek binder', { timeout: 6000 });
+  await expect(box.getByText('%100 YERLİ')).toBeHidden();
   await expect(page.locator('[data-features] li')).toHaveCount(7);
+});
+
+test('the black dot in the last section leads back to the top', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // jumps instead of gliding
+  await page.goto('/');
+  const dot = page.getByRole('link', { name: 'Başa dön' });
+  await expect(dot).toHaveCount(1);
+  await dot.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });

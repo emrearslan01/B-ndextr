@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import NameField from './NameField.astro';
-import { MARK, WORDMARK } from '../lib/brand';
+import { WORDMARK } from '../lib/brand';
 import { html, langKey, text, type Lang } from '../lib/content';
 
 interface Props {
@@ -80,7 +80,6 @@ const features = [
       </div>
     </div>
     <p class="hm-hero__lead" data-content={k('hero.lead')} set:html={html(k('hero.lead'))} />
-    <svg class="hm-mark" viewBox={MARK.viewBox} aria-hidden="true"><path fill-rule="evenodd" d={MARK.d} /></svg>
   </section>
 
   <!-- Ürün seçici: 3D model, renkler, çekecek, sepete ekle -->
@@ -139,7 +138,7 @@ const features = [
       </div>
       <p class="sr-only" aria-live="polite" data-bind="liveStatus"></p>
     </div>
-    <svg class="hm-mark" viewBox={MARK.viewBox} aria-hidden="true"><path fill-rule="evenodd" d={MARK.d} /></svg>
+    <a class="hm-up" href="#top" aria-label={en ? 'Back to top' : 'Başa dön'}></a>
   </section>
 </main>
 
