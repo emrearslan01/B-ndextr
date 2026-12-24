@@ -184,12 +184,6 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 .bx-faq summary:focus-visible{outline-offset:4px}
 .bx-faq__a{padding:0 0 22px;max-width:680px;color:#3A3A3C;font-size:16px;line-height:1.65}
 
-/* ---- Footer additions ---- */
-.bx-footer__legal{display:flex;flex-wrap:wrap;gap:6px 18px}
-.bx-footer__legal a{color:var(--muted)}
-.bx-footer__legal a:hover{color:var(--ink)}
-.bx-footer--compact{padding-top:clamp(56px, 6vw, 88px)}
-
 /* ---- Order timeline ---- */
 .bx-timeline{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--line);padding-left:16px}
 .bx-timeline li{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:14px}

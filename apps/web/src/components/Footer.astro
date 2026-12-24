@@ -1,26 +1,77 @@
 ---
 import { COMPANY } from '@bindex/shared';
-import type { Lang } from '../lib/content';
+import { WORDMARK } from '../lib/brand';
+import { html, langKey, text, type Lang } from '../lib/content';
 
 interface Props {
   lang: Lang;
 }
-const en = Astro.props.lang === 'en';
+const { lang } = Astro.props;
+const en = lang === 'en';
+const k = (key: string): string => langKey(lang, key);
 const year = new Date().getFullYear();
-// Orders, contracts and legal texts exist in Turkish only.
-const links: Array<[href: string, tr: string, en: string]> = [
-  ['/sss', 'SSS', 'FAQ'],
+const shop = en ? '/en/shop' : '/magaza';
+
+// Questions and legal texts exist in Turkish only.
+type Link = [href: string, tr: string, en: string];
+const help: Link[] = [
+  ['/sss', 'Sık sorulan sorular', 'FAQ'],
   ['/yasal/iade-ve-degisim', 'İade ve değişim', 'Returns'],
+  [en ? '/en/contact' : '/iletisim', 'İletişim', 'Contact'],
+];
+const legal: Link[] = [
   ['/yasal/mesafeli-satis-sozlesmesi', 'Mesafeli satış sözleşmesi', 'Distance sales contract'],
   ['/yasal/on-bilgilendirme-formu', 'Ön bilgilendirme', 'Pre-information form'],
   ['/yasal/kvkk-aydinlatma-metni', 'KVKK', 'Data protection (KVKK)'],
   ['/yasal/gizlilik-ve-cerez-politikasi', 'Gizlilik', 'Privacy'],
-  ['/yasal/kullanim-kosullari', 'Kullanım Koşulları', 'Terms of use'],
+  ['/yasal/kullanim-kosullari', 'Kullanım koşulları', 'Terms of use'],
 ];
 ---
 <footer class="bx-footer">
-  <p>© {year} {COMPANY.brand}. {en ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}</p>
-  <nav aria-label={en ? 'Help and legal' : 'Yardım ve yasal metinler'}>
-    <ul><li class="bx-footer__contact"><a href={en ? '/en/contact' : '/iletisim'}>{en ? 'Contact' : 'İletişim'}</a></li>{links.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
-  </nav>
+  <div class="ft-top">
+    <div class="ft-brand">
+      <a href={en ? '/en' : '/'} aria-label={en ? 'BINDEX home' : 'BINDEX ana sayfa'}><svg viewBox={WORDMARK.viewBox} fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d={WORDMARK.d} /></svg></a>
+      <p data-content={k('hero.lead')} set:html={html(k('hero.lead'))} />
+      <a class="ft-insta" href={text('contact.instagram')} data-content-attr="href={contact.instagram}" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.200" /><circle cx="12" cy="12" r="4.200" /><circle cx="17.200" cy="6.800" r="1.200" fill="currentColor" stroke="none" /></svg>
+        <span data-content="contact.instagramName" set:html={html('contact.instagramName')} />
+      </a>
+    </div>
+
+    <nav aria-labelledby="ft-shop">
+      <h2 id="ft-shop">{en ? 'Shop' : 'Mağaza'}</h2>
+      <ul>
+        <li><a href={shop}>{en ? 'All products' : 'Tüm ürünler'}</a></li>
+        <li><a href={`${shop}/binder`} data-content={k('shop.binder.name')} set:html={html(k('shop.binder.name'))} /></li>
+        <li><a href={en ? '/en#experience' : '/#experience'}>{en ? 'Try it in 3D' : '3D olarak dene'}</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="ft-help">
+      <h2 id="ft-help">{en ? 'Help' : 'Yardım'}</h2>
+      <ul>{help.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
+    </nav>
+    <nav aria-labelledby="ft-legal">
+      <h2 id="ft-legal">{en ? 'Legal' : 'Yasal'}</h2>
+      <ul>{legal.map(([href, tr, enText]) => <li><a href={href}>{en ? enText : tr}</a></li>)}</ul>
+    </nav>
+    <section aria-labelledby="ft-contact">
+      <h2 id="ft-contact">{en ? 'Reach us' : 'Bize ulaş'}</h2>
+      <dl>
+        <dt>{en ? 'Location' : 'Konum'}</dt><dd data-content={k('contact.location')} set:html={html(k('contact.location'))} />
+        <dt>{en ? 'Delivery points' : 'Teslim noktaları'}</dt><dd data-content={k('contact.delivery')} set:html={html(k('contact.delivery'))} />
+        <dt>{en ? 'E-mail' : 'E-posta'}</dt><dd><a href={`mailto:${text('contact.email')}`} data-content="contact.email" data-content-attr="href=mailto:{contact.email}">{text('contact.email')}</a></dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="ft-end">
+    <p>© {year} {COMPANY.brand}. {en ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}</p>
+    <div class="ft-pay">
+      <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2" /><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" /></svg>{en ? 'Secure payment' : 'Güvenli ödeme'}</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" role="img" aria-label="Visa" style="width:38px"><path fill="#1434CB" d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z" /></svg></li>
+        <li><svg viewBox="0 0 38 24" role="img" aria-label="Mastercard" style="width:36px"><circle cx="13" cy="12" r="10" fill="#EB001B" /><circle cx="25" cy="12" r="10" fill="#F79E1B" /><path fill="#FF5F00" d="M19 4a10 10 0 0 1 0 16 10 10 0 0 1 0-16Z" /></svg></li>
+      </ul>
+    </div>
+  </div>
 </footer>

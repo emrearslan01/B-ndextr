@@ -147,7 +147,7 @@ test('the shop link leads to the products, the binder card to its page', async (
   await expect(page).toHaveURL(/\/magaza$/);
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/shop$/);
-  await page.getByRole('link', { name: 'BINDEX Standard', exact: true }).click();
+  await page.locator('.sl-card').getByRole('link', { name: 'BINDEX Standard', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/shop\/binder$/);
 });
 
