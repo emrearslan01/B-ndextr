@@ -83,6 +83,7 @@ button.bx-btn{border:0;cursor:pointer;font-family:var(--font)}
 
 /* ---- Content pages ---- */
 .bx-page{width:100%;max-width:1120px;margin:0 auto;padding:clamp(36px, 4.4vw, 64px) 20px clamp(56px, 6vw, 96px)}
+@media (max-width: 1279px){main.bx-page:not(.bx-page--center){padding-top:88px}} /* the zipper pull hangs over the left edge */
 .bx-page--narrow{max-width:760px}
 .bx-page--center{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
 .bx-page__eyebrow{font-size:13px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}

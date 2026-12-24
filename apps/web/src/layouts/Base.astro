@@ -66,6 +66,8 @@ const canonical = path ? new URL(path, 'https://bindextr.com').toString() : unde
 {showCart && <CartDrawer lang={lang} />}
 <script>
   import '../scripts/shop/global';
+  import { initZipPull } from '../scripts/zip-pull';
+  initZipPull();
 </script>
 </body>
 </html>

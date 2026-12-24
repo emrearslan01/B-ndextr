@@ -27,7 +27,7 @@
 @media (min-width: 1024px){.sl-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* ---- Shop: product page (.sp) ---- */
-.sp{max-width:1400px;margin:0 auto;padding:16px clamp(20px, 3.4vw, 60px) clamp(56px, 6vw, 96px)}
+.sp{max-width:1400px;margin:0 auto;padding:24px clamp(20px, 3.4vw, 60px) clamp(56px, 6vw, 96px)}
 .sp-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(390px, 31vw, 460px);gap:clamp(24px, 3vw, 48px)}
 
 /* gallery: as high as the column next to it, small pictures on the left */
@@ -126,7 +126,7 @@
 /* low windows: the cart button stays in view */
 @media (max-height: 690px) and (min-width: 1000px){.sp-offer{position:sticky;bottom:0;z-index:2;padding:8px 0}}
 @media (max-width: 999px){
-  .sp{padding-top:16px}
+  .sp{padding-top:24px}
   .sp-top{grid-template-columns:minmax(0,1fr)}
   .sp-gallery{grid-template-columns:minmax(0,1fr);gap:10px}
   .sp-stage{grid-column:1;aspect-ratio:4/3;border-radius:26px}

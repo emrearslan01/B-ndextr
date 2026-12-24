@@ -245,6 +245,41 @@ test('the capsules of the opening come and go in a loop, and stand still with re
   expect(await cells.last().evaluate((el) => [el.getAnimations().length, getComputedStyle(el).opacity])).toEqual([0, '1']);
 });
 
+test('the zipper pull of the header can be dragged along the bar, stops at its end and slides home', async ({ page }) => {
+  await page.goto('/magaza');
+  const pull = page.locator('.nv-pull');
+  const start = (await pull.boundingBox())!;
+  const width = page.viewportSize()!.width;
+  await page.mouse.move(start.x + 11, start.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 161, start.y + 60, { steps: 5 });
+  expect((await pull.boundingBox())!.x).toBeCloseTo(start.x + 150, 0);
+  await page.mouse.move(width + 200, start.y + 60, { steps: 5 });
+  const end = (await pull.boundingBox())!;
+  expect(end.x + end.width).toBeLessThanOrEqual(width);
+  expect(end.x).toBeGreaterThan(width - 60);
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await pull.boundingBox())!.x)).toBe(Math.round(start.x));
+  await expect(page).toHaveURL(/\/magaza$/);
+});
+
+test('a click on the zipper pull leads back to the top, letting go after a drag does not', async ({ page }) => {
+  await page.goto('/magaza');
+  await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+  const from = await page.evaluate(() => scrollY); // less than 400 where the page is short
+  expect(from).toBeGreaterThan(50);
+  const pull = page.getByRole('button', { name: 'Sayfanın başına dön' });
+  const at = (await pull.boundingBox())!;
+  await page.mouse.move(at.x + 17, at.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 97, at.y + 60, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(from);
+  await pull.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
 test('the headline above the features changes every three seconds', async ({ page }) => {
   await page.goto('/');
   const box = page.locator('[data-headlines]');

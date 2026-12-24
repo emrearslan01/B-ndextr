@@ -62,12 +62,13 @@ picture{display:contents}
 .bx-link-md{display:inline-flex;align-items:center;min-height:48px;font-size:15px;font-weight:500;letter-spacing:0.01em}
 
 /* ---- Header ---- */
-.bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
+.bx-nav{position:sticky;top:0;z-index:20;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-right, 0px)) 10px max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 16px -10px rgba(20,24,30,.5);color:var(--ice)}
 /* the leather lets a little of the page through, darkened so the bar stays close to black */
 .bx-nav::before,.bx-footer::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);opacity:.75;pointer-events:none}
+.bx-nav::before{bottom:11px} /* below it the zipper, as see-through as the leather */
 .bx-footer::before{opacity:.91} /* only white behind it: the same tone as the header */
 /* Larger than the bar and cut to size: blur leaves a light rim at its own edges. */
-.bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(.38);backdrop-filter:blur(6px) saturate(1.9) brightness(.38);pointer-events:none}
+.bx-nav::after{content:"";position:absolute;inset:-24px;z-index:-2;clip-path:inset(24px 24px 13px);-webkit-backdrop-filter:blur(6px) saturate(1.9) brightness(.38);backdrop-filter:blur(6px) saturate(1.9) brightness(.38);pointer-events:none}
 .bx-nav a,.bx-nav a:hover{color:var(--ice)}
 .bx-nav :focus-visible{outline-color:var(--ice)}
 .bx-nav__link{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:16px}
@@ -78,14 +79,17 @@ picture{display:contents}
 .bx-nav__shop svg{width:23px;height:23px}
 .bx-nav__icon svg{width:20px;height:20px}
 .bx-nav__lang span{font-size:12px;font-weight:700}
-/* The bar ends in a fine black zipper; the yellow pull of the product hangs below the shop link and swings when the page opens and under the mouse. */
-.nv-zip{position:absolute;left:0;right:0;bottom:-3px;height:6px;background:url(/assets/img/zip-teeth.svg) 50% 0/6px 6px repeat-x;pointer-events:none}
-.bx-nav__shop{position:relative}
-.bx-nav .nv-pull{position:absolute;left:2px;bottom:-52px;width:18px;height:50px;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(20,25,40,.22))}
-.nv-pull__tag{transform-origin:9px 10px;animation:nv-swing 2.4s ease-in-out .5s backwards}
-.bx-nav__shop:hover .nv-pull__tag{animation:nv-swing-again 1.8s ease-in-out}
+/* The bar ends in a zipper: black teeth between two bands of woven fabric. The yellow pull hangs
+   below the shop link, swings when the page opens, can be dragged along (it slides home when let go) and leads back to the
+   top of the page (scripts/zip-pull.ts). */
+.nv-zip{position:absolute;left:0;right:0;bottom:-11px;height:22px;background:url(/assets/img/zip-teeth.svg) 50% 0/12px 22px repeat-x;opacity:.78;pointer-events:none}
+.nv-pull{position:absolute;left:calc(max(clamp(14px, 2.6vw, 48px), env(safe-area-inset-left, 0px)) - 5px);top:44px;width:34px;height:88px;padding:0;border:0;background:none;transform:translateX(var(--x, 0));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bx-nav .nv-pull:focus-visible{outline:2px solid #F2C80F;outline-offset:3px;border-radius:8px}
+.nv-pull.is-held{cursor:grabbing}
+.nv-pull svg{display:block;width:34px;height:88px;overflow:visible;filter:drop-shadow(0 3px 4px rgba(20,25,40,.3))}
+.nv-pull__tag{transform-origin:17px 17px;animation:nv-swing 2.4s ease-in-out .5s backwards}
+.nv-pull.is-free .nv-pull__tag{animation:none}
 @keyframes nv-swing{0%{transform:rotate(38deg)}22%{transform:rotate(-24deg)}42%{transform:rotate(15deg)}60%{transform:rotate(-8deg)}78%{transform:rotate(4deg)}100%{transform:none}}
-@keyframes nv-swing-again{0%{transform:none}18%{transform:rotate(-22deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}100%{transform:none}}
 .bx-nav__logo{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:44px}
 .bx-nav__logo svg{height:16px;width:auto;aspect-ratio:2400/344}
 @media (max-width: 759px){
