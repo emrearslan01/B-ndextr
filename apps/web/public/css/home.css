@@ -115,13 +115,6 @@
 .nm__input:focus::placeholder{opacity:.35}
 .nm__hint{margin-top:7px;font-size:11px;letter-spacing:.04em;color:#5B6871;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion: reduce){.nm__line::after{transition:none}}
-.hm-offer{display:flex;text-align:left;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:4px;padding-top:16px;border-top:1px solid #DCE3E8}
-.hm-offer .bx-btn{width:100%;justify-content:center}
-.hm-offer[hidden]{display:none}
-.hm-offer p{display:flex;flex-direction:column;gap:2px}
-.hm-offer__price{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-.hm-offer__status{font-size:13px;color:var(--muted)}
-.hm-offer__status[data-state="soldout"]{color:#B3261E}
 
 /* ---- Tablet: product on top, details below ---- */
 /* Desktop: the canvas reaches past its column, so nothing is cut while the binder turns or opens. */

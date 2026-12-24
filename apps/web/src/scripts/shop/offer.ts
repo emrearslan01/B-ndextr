@@ -17,18 +17,17 @@ export function stockLabel(v: PublicVariant): string {
 }
 
 /**
- * Connects the 3D configurator to the catalogue: shows the selected variant's
- * price and availability and adds it to the cart.
+ * Connects the shop page to the catalogue: shows the price and availability of
+ * the chosen variant and adds it to the cart.
  */
 export function initProductOffer(section: HTMLElement | null): void {
   if (!section) return;
-  const box = section.querySelector<HTMLElement>('[data-offer]');
   const price = section.querySelector<HTMLElement>('[data-offer-price]');
   const status = section.querySelector<HTMLElement>('[data-offer-status]');
   const button = section.querySelector<HTMLButtonElement>('[data-offer-add]');
-  if (!box || !price || !status || !button) return;
+  if (!price || !status || !button) return;
 
-  // Quantity stepper (shop page only)
+  // Quantity stepper
   const qtyValue = section.querySelector<HTMLElement>('[data-qty-value]');
   const qtyButtons = section.querySelectorAll<HTMLButtonElement>('[data-qty-step]');
   let qty = 1;
@@ -52,7 +51,6 @@ export function initProductOffer(section: HTMLElement | null): void {
   const render = (): void => {
     if (!data) return;
     current = data.product.variants.find((v) => v.color === selection.color && v.pull === selection.pull) ?? null;
-    box.hidden = false;
     renderQty();
     if (!current) {
       price.textContent = '';
@@ -73,19 +71,27 @@ export function initProductOffer(section: HTMLElement | null): void {
     render();
   });
 
+  let failed = false;
   button.addEventListener('click', () => {
+    if (failed) return load();
     if (!current?.purchasable) return;
     addToCart(current.sku, qty, customNameOf(section.querySelector<HTMLInputElement>('[data-name]')?.value ?? '', isEn));
     openCart();
   });
 
-  getProducts()
-    .then((res) => {
-      data = res;
-      render();
-    })
-    .catch(() => {
-      // Catalogue unavailable: hide the buy box.
-      box.hidden = true;
-    });
+  function load(): void {
+    failed = false;
+    getProducts()
+      .then((res) => {
+        data = res;
+        render();
+      })
+      .catch(() => {
+        failed = true;
+        status!.textContent = t('Fiyat yüklenemedi. Bağlantını kontrol et.', 'The price could not be loaded. Check your connection.');
+        button!.textContent = t('Tekrar dene', 'Try again');
+        button!.disabled = false;
+      });
+  }
+  load();
 }

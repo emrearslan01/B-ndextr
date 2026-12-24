@@ -18,12 +18,13 @@ test('buy → pay (mock) → admin API ships → shipping mail queued → tracki
   const shot = (name: string) => page.screenshot({ path: `test-results/screens/${info.project.name}-${name}.png`, fullPage: true });
   await stubTurnstile(page);
 
-  // 1. Landing: pick Mor çekecek in the configurator and add to cart.
+  // 1. The landing page is for trying out; buying happens on the shop page.
   await page.goto('/');
-  const configurator = page.locator('#experience');
-  await configurator.scrollIntoViewIfNeeded();
-  await configurator.getByRole('button', { name: 'Mor çekecek' }).click();
-  await configurator.getByLabel('İSİM / NUMARA YAZ').fill('ışıl');
+  await expect(page.locator('#experience')).toBeAttached();
+  await expect(page.locator('[data-offer-add]')).toHaveCount(0);
+  await page.goto('/magaza');
+  await page.getByRole('radio', { name: 'Mor çekecek' }).check();
+  await page.getByLabel('İsim / numara').fill('ışıl');
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
   await add.click();
@@ -125,22 +126,52 @@ test('failed payment keeps the cart and offers a retry', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toContain('BDX-BLK-GLD');
 });
 
-test('shop page: pick a zipper pull and quantity, in both languages', async ({ page }) => {
+test('shop page: the product goes into the cart and stays there, in both languages', async ({ page }) => {
   await page.goto('/magaza');
-  await page.getByRole('button', { name: 'Kırmızı çekecek' }).click();
+  await expect(page.locator('.sp-price')).toHaveText(/₺[\d.]+,\d\d/);
+  await expect(page.locator('.sp-specs li')).toHaveCount(8);
+  await expect(page.locator('.zip')).toHaveCount(0); // the 3D try-out stays on the landing page
   const add = page.locator('[data-offer-add]');
   await expect(add).toBeEnabled();
+  await page.getByRole('radio', { name: 'Kırmızı çekecek' }).check();
+  await expect(page.locator('[data-pull-name]')).toHaveText('Kırmızı');
+  await page.getByLabel('İsim / numara').fill('ışıl 7');
   await page.getByRole('button', { name: 'Adedi artır', exact: true }).click();
   await add.click();
   const drawer = page.locator('#bx-cart');
   await expect(drawer).toContainText('Gece Siyahı · Kırmızı çekecek');
+  await expect(drawer).toContainText('İsim: IŞIL 7');
   await expect(drawer.locator('.bx-qty__value')).toHaveText('2');
-  await drawer.getByRole('button', { name: 'Sepeti kapat' }).click();
 
+  await page.reload();
+  await expect(page.locator('[data-cart-count]').first()).toHaveText('2');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/shop$/);
   await page.getByRole('button', { name: /^Cart/ }).click();
   await expect(drawer).toContainText('Midnight Black · Red zipper pull');
+});
+
+test('shop page: every small photo brings its large one', async ({ page }) => {
+  await page.goto('/magaza');
+  const thumbs = page.locator('[data-gallery-thumb]');
+  const large = page.locator('[data-gallery-stage] img');
+  await expect(large.first()).toBeInViewport({ ratio: 0.5 });
+  for (const i of [1, 4, 0]) {
+    await thumbs.nth(i).click();
+    await expect(large.nth(i)).toBeInViewport({ ratio: 0.5 });
+    await expect(thumbs.nth(i)).toHaveAttribute('aria-current', 'true');
+  }
+});
+
+test('shop page: without prices nothing can be bought, and trying again works', async ({ page }) => {
+  let down = true;
+  await page.route('**/api/products', (route) => (down ? route.abort() : route.continue()));
+  await page.goto('/magaza');
+  await expect(page.locator('[data-offer-status]')).toContainText('Fiyat yüklenemedi');
+  down = false;
+  await page.getByRole('button', { name: 'Tekrar dene' }).click();
+  await expect(page.getByRole('button', { name: 'Sepete ekle' })).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem('bindex.cart.v1'))).toBeNull();
 });
 
 test('without WebGL the product photo replaces the 3D binder', async ({ page }) => {
@@ -151,7 +182,7 @@ test('without WebGL the product photo replaces the 3D binder', async ({ page }) 
 });
 
 test('the zipper slider runs to the chosen colour and can be dragged', async ({ page }) => {
-  await page.goto('/magaza');
+  await page.goto('/');
   const slider = page.locator('.zip__slider');
   const colour = (name: string) => page.getByRole('button', { name: `${name} çekecek` });
   await expect(colour('Sarı')).toHaveAttribute('aria-pressed', 'true');
@@ -171,7 +202,7 @@ test('the zipper slider runs to the chosen colour and can be dragged', async ({ 
 
 // Without WebGL: software rendering would redraw the binder on every key (e2e/binder.spec.ts covers the cover itself).
 test('the name field writes capitals, drops what cannot be printed and stops at 12', async ({ page }) => {
-  await page.goto('/magaza');
+  await page.goto('/');
   const field = page.getByLabel('İSİM / NUMARA YAZ');
   await field.pressSequentially('iz<');
   await expect(field).toHaveValue('İZ');
